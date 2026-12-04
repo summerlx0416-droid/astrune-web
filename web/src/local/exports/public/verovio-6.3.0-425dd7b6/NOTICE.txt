@@ -1,0 +1,26 @@
+Astrune uses the unmodified Verovio 6.3.0 JavaScript/WebAssembly toolkit by
+Laurent Pugin and contributors as a separately loaded module in a worker.
+Project: https://www.verovio.org/
+Source: https://github.com/rism-digital/verovio
+Runtime reports: 6.3.0-425dd7b
+Source commit: 425dd7b6ba26edcecbe345c10b15586d095743d9
+License: LGPL-3.0-or-later. See COPYING.LESSER and COPYING.
+
+The source archive for that exact commit is provided alongside this notice:
+verovio-source-425dd7b6.tar.gz (including source, build scripts and resources).
+The runtime is fetched only for an explicitly requested score render.
+
+FONT-AND-VENDOR-NOTICES.txt preserves actual font metadata and vendor notices.
+The music fonts Bravura, Gootville, Leipzig, Leland and Petaluma use the SIL
+Open Font License. Their notices and license text are included in that file.
+
+Important source correction: the embedded Liberation Serif reports Version 1.04
+and 2007 Ascender copyright. It is NOT identified here as an OFL 2.x font.
+It uses GPL v2 with the Liberation font exceptions. See
+LIBERATION-1.04-License.txt and LIBERATION-1.04-COPYING. Complete original
+release source, including preferred SFD files and build scripts, is provided as
+liberation-fonts-1.04-source.tar.gz. See SOURCE-AND-REBUILD.md for provenance.
+
+These upstream files are separate from the Astrune application. There is no
+restriction here on modifying these libraries or reverse engineering them for
+debugging such modifications, subject to their original license conditions.

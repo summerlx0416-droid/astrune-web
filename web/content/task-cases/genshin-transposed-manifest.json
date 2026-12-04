@@ -1,0 +1,457 @@
+{
+  "format": "astrune-category-score/1",
+  "category": "game",
+  "title": "game-input",
+  "sourceDocumentId": "b0a57b31-afe0-42ac-990e-c53ec71d2eb1",
+  "sourceRevisionId": "9f82e445-7a98-42c0-826a-3bb6011cdde6",
+  "settings": {
+    "bpm": 120,
+    "meter": "4/4",
+    "useSourceTiming": true,
+    "splitPitch": 60,
+    "tonicMidi": 62,
+    "gamePresetId": "genshin-windsong-lyre",
+    "octaveFit": false,
+    "keyFit": true
+  },
+  "assumptions": [
+    "采用 原神 · 风物之诗琴（未验证预设）；保持原八度，按键触发 0.05 秒。",
+    "键位只有C大调白键，全曲整体降 2 个半音后再配键；原曲音高保留在原工程。",
+    "此类乐器不使用来源中的钢琴踏板；原始事件保留在原工程。"
+  ],
+  "warnings": [
+    "预设未在实际游戏中验证。模拟音色不是游戏原音色。",
+    "1 个音没有键位（已尝试整体移调），在按键谱标 ?，不进入模拟演奏和 MIDI；原曲保留。"
+  ],
+  "document": {
+    "format": "shengxu-note-document/1",
+    "id": "6b97e8e8-ac35-4c89-84cd-0199629395ae",
+    "stage": "corrected",
+    "source": {
+      "kind": "midi",
+      "assetId": "59c3ac6a-8c3c-424f-82d2-d7382c2b91fa",
+      "sha256": "f574eea4d93638f1455ddb57779f03faffb3f34a2132a3a273d7a223f3810510"
+    },
+    "sourceRawRevisionId": "9f82e445-7a98-42c0-826a-3bb6011cdde6",
+    "parentRevisionId": "9f82e445-7a98-42c0-826a-3bb6011cdde6",
+    "durationSec": 5.2,
+    "voices": [
+      {
+        "id": "category-game",
+        "name": "风物之诗琴",
+        "channel": 0,
+        "program": 10
+      }
+    ],
+    "notes": [
+      {
+        "id": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e4",
+        "pitch": 48,
+        "pitchCents": 0,
+        "startSec": 0,
+        "durationSec": 0.05,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-game",
+        "sourceNoteIds": [
+          "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e4"
+        ]
+      },
+      {
+        "id": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e6",
+        "pitch": 52,
+        "pitchCents": 0,
+        "startSec": 0.4,
+        "durationSec": 0.05,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-game",
+        "sourceNoteIds": [
+          "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e6"
+        ]
+      },
+      {
+        "id": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e8",
+        "pitch": 55,
+        "pitchCents": 0,
+        "startSec": 0.8,
+        "durationSec": 0.05,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-game",
+        "sourceNoteIds": [
+          "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e8"
+        ]
+      },
+      {
+        "id": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e10",
+        "pitch": 60,
+        "pitchCents": 0,
+        "startSec": 1.2,
+        "durationSec": 0.05,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-game",
+        "sourceNoteIds": [
+          "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e10"
+        ]
+      },
+      {
+        "id": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e12",
+        "pitch": 62,
+        "pitchCents": 0,
+        "startSec": 1.6,
+        "durationSec": 0.05,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-game",
+        "sourceNoteIds": [
+          "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e12"
+        ]
+      },
+      {
+        "id": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e14",
+        "pitch": 64,
+        "pitchCents": 0,
+        "startSec": 2,
+        "durationSec": 0.05,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-game",
+        "sourceNoteIds": [
+          "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e14"
+        ]
+      },
+      {
+        "id": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e16",
+        "pitch": 65,
+        "pitchCents": 0,
+        "startSec": 2.4,
+        "durationSec": 0.05,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-game",
+        "sourceNoteIds": [
+          "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e16"
+        ]
+      },
+      {
+        "id": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e20",
+        "pitch": 67,
+        "pitchCents": 0,
+        "startSec": 3.2,
+        "durationSec": 0.05,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-game",
+        "sourceNoteIds": [
+          "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e20"
+        ]
+      },
+      {
+        "id": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e22",
+        "pitch": 69,
+        "pitchCents": 0,
+        "startSec": 3.6,
+        "durationSec": 0.05,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-game",
+        "sourceNoteIds": [
+          "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e22"
+        ]
+      },
+      {
+        "id": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e24",
+        "pitch": 71,
+        "pitchCents": 0,
+        "startSec": 4,
+        "durationSec": 0.05,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-game",
+        "sourceNoteIds": [
+          "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e24"
+        ]
+      },
+      {
+        "id": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e26",
+        "pitch": 72,
+        "pitchCents": 0,
+        "startSec": 4.4,
+        "durationSec": 0.05,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-game",
+        "sourceNoteIds": [
+          "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e26"
+        ]
+      },
+      {
+        "id": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e28",
+        "pitch": 76,
+        "pitchCents": 0,
+        "startSec": 4.8,
+        "durationSec": 0.05,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-game",
+        "sourceNoteIds": [
+          "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e28"
+        ]
+      }
+    ],
+    "tempoMap": [
+      {
+        "timeSec": 0,
+        "beat": 0,
+        "bpm": 150
+      }
+    ],
+    "timeSignatures": [
+      {
+        "beat": 0,
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "pedal": [],
+    "score": {
+      "ppq": 960,
+      "gridTicks": 240,
+      "notes": [
+        {
+          "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e4",
+          "startTick": 0,
+          "durationTick": 240
+        },
+        {
+          "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e6",
+          "startTick": 960,
+          "durationTick": 240
+        },
+        {
+          "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e8",
+          "startTick": 1920,
+          "durationTick": 240
+        },
+        {
+          "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e10",
+          "startTick": 2880,
+          "durationTick": 240
+        },
+        {
+          "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e12",
+          "startTick": 3840,
+          "durationTick": 240
+        },
+        {
+          "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e14",
+          "startTick": 4800,
+          "durationTick": 240
+        },
+        {
+          "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e16",
+          "startTick": 5760,
+          "durationTick": 240
+        },
+        {
+          "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e20",
+          "startTick": 7680,
+          "durationTick": 240
+        },
+        {
+          "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e22",
+          "startTick": 8640,
+          "durationTick": 240
+        },
+        {
+          "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e24",
+          "startTick": 9600,
+          "durationTick": 240
+        },
+        {
+          "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e26",
+          "startTick": 10560,
+          "durationTick": 240
+        },
+        {
+          "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e28",
+          "startTick": 11520,
+          "durationTick": 240
+        }
+      ]
+    }
+  },
+  "mappings": [
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e4",
+      "sourcePitch": 50,
+      "pitch": 48,
+      "startSec": 0,
+      "durationSec": 0.05,
+      "key": "Z",
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "octave"
+    },
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e6",
+      "sourcePitch": 54,
+      "pitch": 52,
+      "startSec": 0.4,
+      "durationSec": 0.05,
+      "key": "C",
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "octave"
+    },
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e8",
+      "sourcePitch": 57,
+      "pitch": 55,
+      "startSec": 0.8,
+      "durationSec": 0.05,
+      "key": "B",
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "octave"
+    },
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e10",
+      "sourcePitch": 62,
+      "pitch": 60,
+      "startSec": 1.2,
+      "durationSec": 0.05,
+      "key": "A",
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "octave"
+    },
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e12",
+      "sourcePitch": 64,
+      "pitch": 62,
+      "startSec": 1.6,
+      "durationSec": 0.05,
+      "key": "S",
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "octave"
+    },
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e14",
+      "sourcePitch": 66,
+      "pitch": 64,
+      "startSec": 2,
+      "durationSec": 0.05,
+      "key": "D",
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "octave"
+    },
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e16",
+      "sourcePitch": 67,
+      "pitch": 65,
+      "startSec": 2.4,
+      "durationSec": 0.05,
+      "key": "F",
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "octave"
+    },
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e18",
+      "sourcePitch": 68,
+      "pitch": 68,
+      "startSec": 2.8,
+      "durationSec": 0.31999999999999984,
+      "key": null,
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "unmapped"
+    },
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e20",
+      "sourcePitch": 69,
+      "pitch": 67,
+      "startSec": 3.2,
+      "durationSec": 0.05,
+      "key": "G",
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "octave"
+    },
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e22",
+      "sourcePitch": 71,
+      "pitch": 69,
+      "startSec": 3.6,
+      "durationSec": 0.05,
+      "key": "H",
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "octave"
+    },
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e24",
+      "sourcePitch": 73,
+      "pitch": 71,
+      "startSec": 4,
+      "durationSec": 0.05,
+      "key": "J",
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "octave"
+    },
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e26",
+      "sourcePitch": 74,
+      "pitch": 72,
+      "startSec": 4.4,
+      "durationSec": 0.05,
+      "key": "Q",
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "octave"
+    },
+    {
+      "noteId": "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e28",
+      "sourcePitch": 78,
+      "pitch": 76,
+      "startSec": 4.8,
+      "durationSec": 0.05,
+      "key": "E",
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "octave"
+    }
+  ],
+  "excludedNoteIds": [
+    "7670c71c-59a9-4d18-905c-6d58910d658c-t0-e18"
+  ],
+  "notationOptions": {
+    "title": "game-input",
+    "clefs": {
+      "category-game": {
+        "sign": "G",
+        "line": 2
+      }
+    }
+  },
+  "sourceNoteCount": 13,
+  "transposeSemitones": -2,
+  "sourceSha256": "c17d00cfbb261b16ff5d7dca74f3b2f87514999fe12a66ef3b78d05c80474208",
+  "timbreVersion": "astrune-synthesis/1",
+  "midiWarnings": [
+    {
+      "code": "DOCUMENT_METADATA_NOT_EXPORTED",
+      "message": "SMF preserves performance events, not source hashes, revision IDs, note IDs, or separate score quantization"
+    },
+    {
+      "code": "UTF8_TRACK_NAME",
+      "message": "Non-ASCII track name is encoded as UTF-8; SMF does not declare text encoding",
+      "details": {
+        "voiceId": "category-game"
+      }
+    },
+    {
+      "code": "PERFORMANCE_TIME_QUANTIZED",
+      "message": "Performance seconds were rounded to MIDI ticks and integer-tempo timing; the source document is unchanged",
+      "details": {
+        "maximumTickRounding": 9.094947017729282e-13,
+        "maximumPerformanceErrorSec": 4.440892098500626e-16
+      }
+    }
+  ],
+  "midiError": ""
+}

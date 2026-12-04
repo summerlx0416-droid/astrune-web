@@ -1,0 +1,6 @@
+.export-orbit {position:relative; width:176px; aspect-ratio:1; flex:none; color:var(--muted);}
+.export-orbit > svg {display:block; width:100%; height:100%; overflow:visible;}
+.export-orbit[data-compact="true"] {width:32px;}
+.web-shell .export-orbit-pause {position:absolute; right:0; bottom:2px; padding:0; min-width:28px; min-height:28px; border:1px solid #dce1e5; border-radius:50%; background:#fff; color:#717b83; font:12px var(--mono); opacity:.65;}
+.export-orbit-pause:is(:hover,:focus-visible) {opacity:1;}
+@media(max-width:640px) {.export-orbit {width:128px;}}

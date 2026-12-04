@@ -1,0 +1,90 @@
+{
+  "runtime": "verovio-6.3.0-425dd7b6",
+  "files": [
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/COPYING",
+      "bytes": 35148,
+      "sha256": "8b1ba204bb69a0ade2bfcf65ef294a920f6bb361b317dba43c7ef29d96332b9b"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/COPYING.LESSER",
+      "bytes": 7651,
+      "sha256": "a5681bf9b05db14d86776930017c647ad9e6e56ff6bbcfdf21e5848288dfaf1b"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/FONT-AND-VENDOR-NOTICES.txt",
+      "bytes": 20074,
+      "sha256": "7ace5446e9c2f7f6fd32eb36b499047f64508749f5cb97e59935b7041932b7ea"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/fonts-README.md",
+      "bytes": 2817,
+      "sha256": "a3f993d7809df8b1d770eb1662c48f0d969bc34ce931605ce30c6fea4be0acdc"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/include-json-LICENSE",
+      "bytes": 1055,
+      "sha256": "3e85b6b2dafb95819f34cabbf91f6faf79bcf107567d10486dec9935bd38c308"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/include-tuning-library-LICENSE.md",
+      "bytes": 1059,
+      "sha256": "ee3bd73591efbb9272e28d066fc430790a1e9eeb75b6658864f4377fe79dc558"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/LIBERATION-1.04-AUTHORS",
+      "bytes": 213,
+      "sha256": "1983698d88ce9de3ba41c62d4d1b6d4d11b3162da5ab283c84d6ac11b65aa1b0"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/LIBERATION-1.04-COPYING",
+      "bytes": 17992,
+      "sha256": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/LIBERATION-1.04-License.txt",
+      "bytes": 4009,
+      "sha256": "696c8257e24fbc158549191ab3e0ef2c5edc4582a3c3f0dd096e1efd281195bf"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/liberation-fonts-1.04-source.tar.gz",
+      "bytes": 2217376,
+      "sha256": "7d30d181e3fc439edb46c6e251cd3a65e64749084542e63da6c19f557c9b2527"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/NOTICE.txt",
+      "bytes": 1517,
+      "sha256": "30948f21079ee241dae3f28bcb3457233b9d2b31594ad03667f67e27261c237d"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/SOURCE-AND-REBUILD.md",
+      "bytes": 2779,
+      "sha256": "7a4df45ad9eb0c64f8f061b7ea72e4e34201d50cad31e2d627854534095475e8"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/upstream-package.json",
+      "bytes": 1108,
+      "sha256": "09de711e096d3235514312b479209816aac1b66fcf1eb9ec8b401eac92ce06a3"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/UPSTREAM-README.md",
+      "bytes": 2192,
+      "sha256": "b926542f5ee4186f441bbdc39a8513265e5532f0977078e9c07bfe5990c5dcad"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/verovio-module.mjs",
+      "bytes": 7296807,
+      "sha256": "cd7c77d0738e9359b9f77956ae398556bf9949f35e4c5b3471ab3198fd660431"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/verovio-source-425dd7b6.tar.gz",
+      "bytes": 6330110,
+      "sha256": "16b735c17609a9faf4b94880252e4dc0e402720904307b6a7879f4786ba11575"
+    },
+    {
+      "path": "web/src/local/exports/public/verovio-6.3.0-425dd7b6/verovio.mjs",
+      "bytes": 14478,
+      "sha256": "3db61c94295aeb4983baff06b5e03b2fc0e397fa405fa2461f81427954ec874b"
+    }
+  ]
+}

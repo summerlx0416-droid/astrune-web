@@ -1,0 +1,53 @@
+.funk-controls {
+  min-width: 0;
+}
+
+.remix-funk-settings,
+.remix-funk-local,
+.remix-funk-revision {
+  margin: 0 12px 12px;
+  min-width: 0;
+}
+
+.funk-controls h4,
+.funk-controls h5 {
+  margin: 8px 0;
+  color: var(--text);
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.funk-controls .funk-group + .funk-group {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.funk-controls .remix-field > label {
+  color: #a9b5af;
+  font-size: 10px;
+}
+
+.funk-controls .remix-field small.remix-error {
+  color: #edb1a8;
+}
+
+.funk-controls .funk-role-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  color: #a9b5af;
+  list-style: none;
+}
+
+.funk-controls :is(input, select, button):focus-visible {
+  outline: 2px solid #a9c4af;
+  outline-offset: 2px;
+}
+
+.funk-controls input[aria-invalid="true"],
+.funk-controls select[aria-invalid="true"] {
+  border-color: #edb1a8;
+}

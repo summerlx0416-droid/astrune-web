@@ -1,0 +1,343 @@
+{
+  "format": "astrune-category-score/1",
+  "category": "piano",
+  "title": "octave-after",
+  "sourceDocumentId": "826093a3-24d9-4ac5-ac2c-d8a4414a6a96",
+  "sourceRevisionId": "dbc76110-6838-41ee-8cc4-2de102262ad6",
+  "settings": {
+    "bpm": 120,
+    "meter": "4/4",
+    "useSourceTiming": true,
+    "splitPitch": 60,
+    "tonicMidi": 62,
+    "gamePresetId": "genshin-windsong-lyre",
+    "octaveFit": true,
+    "keyFit": true
+  },
+  "assumptions": [
+    "按 MIDI 60 分为高低音双谱表；保留全部音符，不自动添加伴奏。"
+  ],
+  "warnings": [
+    "自动分谱仍需核对左右手、跨度与节奏。"
+  ],
+  "document": {
+    "format": "shengxu-note-document/1",
+    "id": "9c10d4bf-aff8-429d-8f0d-21a88712ebc6",
+    "stage": "corrected",
+    "source": {
+      "kind": "midi",
+      "assetId": "7f26cd6b-fae7-47fb-9250-a9dbb593997f",
+      "sha256": "7d447c3de579ad637020201df3ef1331477ab592442d7543f1860a4d53a08848"
+    },
+    "sourceRawRevisionId": "dbc76110-6838-41ee-8cc4-2de102262ad6",
+    "parentRevisionId": "dbc76110-6838-41ee-8cc4-2de102262ad6",
+    "durationSec": 6.4,
+    "voices": [
+      {
+        "id": "category-right",
+        "name": "高音声部",
+        "channel": 0,
+        "program": 0
+      },
+      {
+        "id": "category-left",
+        "name": "低音声部",
+        "channel": 1,
+        "program": 0
+      }
+    ],
+    "notes": [
+      {
+        "id": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e6",
+        "pitch": 60,
+        "pitchCents": 0,
+        "startSec": 0,
+        "durationSec": 0.7,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-right",
+        "sourceNoteIds": [
+          "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e6"
+        ]
+      },
+      {
+        "id": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e8",
+        "pitch": 62,
+        "pitchCents": 0,
+        "startSec": 0.8,
+        "durationSec": 0.7,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-right",
+        "sourceNoteIds": [
+          "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e8"
+        ]
+      },
+      {
+        "id": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e10",
+        "pitch": 64,
+        "pitchCents": 0,
+        "startSec": 1.6,
+        "durationSec": 0.6999999999999997,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-right",
+        "sourceNoteIds": [
+          "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e10"
+        ]
+      },
+      {
+        "id": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e12",
+        "pitch": 65,
+        "pitchCents": 0,
+        "startSec": 2.4,
+        "durationSec": 0.7000000000000002,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-right",
+        "sourceNoteIds": [
+          "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e12"
+        ]
+      },
+      {
+        "id": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e14",
+        "pitch": 67,
+        "pitchCents": 0,
+        "startSec": 3.2,
+        "durationSec": 0.6999999999999997,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-right",
+        "sourceNoteIds": [
+          "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e14"
+        ]
+      },
+      {
+        "id": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e16",
+        "pitch": 69,
+        "pitchCents": 0,
+        "startSec": 4,
+        "durationSec": 0.7000000000000002,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-right",
+        "sourceNoteIds": [
+          "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e16"
+        ]
+      },
+      {
+        "id": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e18",
+        "pitch": 71,
+        "pitchCents": 0,
+        "startSec": 4.8,
+        "durationSec": 0.7000000000000002,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-right",
+        "sourceNoteIds": [
+          "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e18"
+        ]
+      },
+      {
+        "id": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e20",
+        "pitch": 72,
+        "pitchCents": 0,
+        "startSec": 5.6,
+        "durationSec": 0.7000000000000002,
+        "velocity": 0.6614173228346457,
+        "voiceId": "category-right",
+        "sourceNoteIds": [
+          "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e20"
+        ]
+      }
+    ],
+    "tempoMap": [
+      {
+        "timeSec": 0,
+        "beat": 0,
+        "bpm": 75
+      }
+    ],
+    "timeSignatures": [
+      {
+        "beat": 0,
+        "numerator": 4,
+        "denominator": 4
+      }
+    ],
+    "pedal": [],
+    "score": {
+      "ppq": 960,
+      "gridTicks": 240,
+      "notes": [
+        {
+          "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e6",
+          "startTick": 0,
+          "durationTick": 960
+        },
+        {
+          "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e8",
+          "startTick": 960,
+          "durationTick": 960
+        },
+        {
+          "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e10",
+          "startTick": 1920,
+          "durationTick": 960
+        },
+        {
+          "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e12",
+          "startTick": 2880,
+          "durationTick": 960
+        },
+        {
+          "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e14",
+          "startTick": 3840,
+          "durationTick": 960
+        },
+        {
+          "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e16",
+          "startTick": 4800,
+          "durationTick": 960
+        },
+        {
+          "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e18",
+          "startTick": 5760,
+          "durationTick": 960
+        },
+        {
+          "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e20",
+          "startTick": 6720,
+          "durationTick": 960
+        }
+      ]
+    }
+  },
+  "mappings": [
+    {
+      "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e6",
+      "sourcePitch": 60,
+      "pitch": 60,
+      "startSec": 0,
+      "durationSec": 0.7,
+      "key": null,
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "kept"
+    },
+    {
+      "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e8",
+      "sourcePitch": 62,
+      "pitch": 62,
+      "startSec": 0.8,
+      "durationSec": 0.7,
+      "key": null,
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "kept"
+    },
+    {
+      "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e10",
+      "sourcePitch": 64,
+      "pitch": 64,
+      "startSec": 1.6,
+      "durationSec": 0.6999999999999997,
+      "key": null,
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "kept"
+    },
+    {
+      "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e12",
+      "sourcePitch": 65,
+      "pitch": 65,
+      "startSec": 2.4,
+      "durationSec": 0.7000000000000002,
+      "key": null,
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "kept"
+    },
+    {
+      "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e14",
+      "sourcePitch": 67,
+      "pitch": 67,
+      "startSec": 3.2,
+      "durationSec": 0.6999999999999997,
+      "key": null,
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "kept"
+    },
+    {
+      "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e16",
+      "sourcePitch": 69,
+      "pitch": 69,
+      "startSec": 4,
+      "durationSec": 0.7000000000000002,
+      "key": null,
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "kept"
+    },
+    {
+      "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e18",
+      "sourcePitch": 71,
+      "pitch": 71,
+      "startSec": 4.8,
+      "durationSec": 0.7000000000000002,
+      "key": null,
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "kept"
+    },
+    {
+      "noteId": "93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e20",
+      "sourcePitch": 72,
+      "pitch": 72,
+      "startSec": 5.6,
+      "durationSec": 0.7000000000000002,
+      "key": null,
+      "stringPosition": null,
+      "pressSemitones": null,
+      "status": "kept"
+    }
+  ],
+  "excludedNoteIds": [],
+  "notationOptions": {
+    "title": "octave-after",
+    "clefs": {
+      "category-right": {
+        "sign": "G",
+        "line": 2
+      },
+      "category-left": {
+        "sign": "F",
+        "line": 4
+      }
+    },
+    "pianoGrandStaff": {
+      "rightVoiceId": "category-right",
+      "leftVoiceId": "category-left"
+    }
+  },
+  "sourceNoteCount": 8,
+  "transposeSemitones": 0,
+  "sourceSha256": "08b0220ebe2a640273a090c531b2b813837f8e7b609a2f8b43df2625d7f85cc5",
+  "timbreVersion": "astrune-synthesis/1",
+  "musicXml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<score-partwise version=\"4.0\"><work><work-title>octave-after</work-title></work><identification><encoding><software>ShengXu MusicXML subset1</software></encoding><miscellaneous><miscellaneous-field name=\"shengxu-note-document\">{&quot;format&quot;:&quot;shengxu-note-document/1&quot;,&quot;id&quot;:&quot;9c10d4bf-aff8-429d-8f0d-21a88712ebc6&quot;,&quot;stage&quot;:&quot;corrected&quot;,&quot;source&quot;:{&quot;kind&quot;:&quot;midi&quot;,&quot;assetId&quot;:&quot;7f26cd6b-fae7-47fb-9250-a9dbb593997f&quot;,&quot;sha256&quot;:&quot;7d447c3de579ad637020201df3ef1331477ab592442d7543f1860a4d53a08848&quot;},&quot;sourceRawRevisionId&quot;:&quot;dbc76110-6838-41ee-8cc4-2de102262ad6&quot;,&quot;parentRevisionId&quot;:&quot;dbc76110-6838-41ee-8cc4-2de102262ad6&quot;,&quot;durationSec&quot;:6.4,&quot;voices&quot;:[{&quot;id&quot;:&quot;category-right&quot;,&quot;name&quot;:&quot;高音声部&quot;,&quot;channel&quot;:0,&quot;program&quot;:0},{&quot;id&quot;:&quot;category-left&quot;,&quot;name&quot;:&quot;低音声部&quot;,&quot;channel&quot;:1,&quot;program&quot;:0}],&quot;notes&quot;:[{&quot;id&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e6&quot;,&quot;pitch&quot;:60,&quot;pitchCents&quot;:0,&quot;startSec&quot;:0,&quot;durationSec&quot;:0.7,&quot;velocity&quot;:0.6614173228346457,&quot;voiceId&quot;:&quot;category-right&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e6&quot;]},{&quot;id&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e8&quot;,&quot;pitch&quot;:62,&quot;pitchCents&quot;:0,&quot;startSec&quot;:0.8,&quot;durationSec&quot;:0.7,&quot;velocity&quot;:0.6614173228346457,&quot;voiceId&quot;:&quot;category-right&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e8&quot;]},{&quot;id&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e10&quot;,&quot;pitch&quot;:64,&quot;pitchCents&quot;:0,&quot;startSec&quot;:1.6,&quot;durationSec&quot;:0.6999999999999997,&quot;velocity&quot;:0.6614173228346457,&quot;voiceId&quot;:&quot;category-right&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e10&quot;]},{&quot;id&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e12&quot;,&quot;pitch&quot;:65,&quot;pitchCents&quot;:0,&quot;startSec&quot;:2.4,&quot;durationSec&quot;:0.7000000000000002,&quot;velocity&quot;:0.6614173228346457,&quot;voiceId&quot;:&quot;category-right&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e12&quot;]},{&quot;id&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e14&quot;,&quot;pitch&quot;:67,&quot;pitchCents&quot;:0,&quot;startSec&quot;:3.2,&quot;durationSec&quot;:0.6999999999999997,&quot;velocity&quot;:0.6614173228346457,&quot;voiceId&quot;:&quot;category-right&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e14&quot;]},{&quot;id&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e16&quot;,&quot;pitch&quot;:69,&quot;pitchCents&quot;:0,&quot;startSec&quot;:4,&quot;durationSec&quot;:0.7000000000000002,&quot;velocity&quot;:0.6614173228346457,&quot;voiceId&quot;:&quot;category-right&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e16&quot;]},{&quot;id&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e18&quot;,&quot;pitch&quot;:71,&quot;pitchCents&quot;:0,&quot;startSec&quot;:4.8,&quot;durationSec&quot;:0.7000000000000002,&quot;velocity&quot;:0.6614173228346457,&quot;voiceId&quot;:&quot;category-right&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e18&quot;]},{&quot;id&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e20&quot;,&quot;pitch&quot;:72,&quot;pitchCents&quot;:0,&quot;startSec&quot;:5.6,&quot;durationSec&quot;:0.7000000000000002,&quot;velocity&quot;:0.6614173228346457,&quot;voiceId&quot;:&quot;category-right&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e20&quot;]}],&quot;tempoMap&quot;:[{&quot;timeSec&quot;:0,&quot;beat&quot;:0,&quot;bpm&quot;:75}],&quot;timeSignatures&quot;:[{&quot;beat&quot;:0,&quot;numerator&quot;:4,&quot;denominator&quot;:4}],&quot;pedal&quot;:[],&quot;score&quot;:{&quot;ppq&quot;:960,&quot;gridTicks&quot;:240,&quot;notes&quot;:[{&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e6&quot;,&quot;startTick&quot;:0,&quot;durationTick&quot;:960},{&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e8&quot;,&quot;startTick&quot;:960,&quot;durationTick&quot;:960},{&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e10&quot;,&quot;startTick&quot;:1920,&quot;durationTick&quot;:960},{&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e12&quot;,&quot;startTick&quot;:2880,&quot;durationTick&quot;:960},{&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e14&quot;,&quot;startTick&quot;:3840,&quot;durationTick&quot;:960},{&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e16&quot;,&quot;startTick&quot;:4800,&quot;durationTick&quot;:960},{&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e18&quot;,&quot;startTick&quot;:5760,&quot;durationTick&quot;:960},{&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e20&quot;,&quot;startTick&quot;:6720,&quot;durationTick&quot;:960}]}}</miscellaneous-field><miscellaneous-field name=\"shengxu-note-links\">[{&quot;xmlId&quot;:&quot;N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e6-S-0&quot;,&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e6&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e6&quot;],&quot;sourceVoiceId&quot;:&quot;category-right&quot;,&quot;musicXmlVoice&quot;:&quot;1&quot;,&quot;partId&quot;:&quot;P-piano-category-right&quot;,&quot;staff&quot;:1,&quot;startTick&quot;:0,&quot;durationTick&quot;:960,&quot;silent&quot;:false,&quot;tieStop&quot;:false,&quot;tieStart&quot;:false},{&quot;xmlId&quot;:&quot;N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e8-S-0&quot;,&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e8&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e8&quot;],&quot;sourceVoiceId&quot;:&quot;category-right&quot;,&quot;musicXmlVoice&quot;:&quot;1&quot;,&quot;partId&quot;:&quot;P-piano-category-right&quot;,&quot;staff&quot;:1,&quot;startTick&quot;:960,&quot;durationTick&quot;:960,&quot;silent&quot;:false,&quot;tieStop&quot;:false,&quot;tieStart&quot;:false},{&quot;xmlId&quot;:&quot;N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e10-S-0&quot;,&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e10&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e10&quot;],&quot;sourceVoiceId&quot;:&quot;category-right&quot;,&quot;musicXmlVoice&quot;:&quot;1&quot;,&quot;partId&quot;:&quot;P-piano-category-right&quot;,&quot;staff&quot;:1,&quot;startTick&quot;:1920,&quot;durationTick&quot;:960,&quot;silent&quot;:false,&quot;tieStop&quot;:false,&quot;tieStart&quot;:false},{&quot;xmlId&quot;:&quot;N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e12-S-0&quot;,&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e12&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e12&quot;],&quot;sourceVoiceId&quot;:&quot;category-right&quot;,&quot;musicXmlVoice&quot;:&quot;1&quot;,&quot;partId&quot;:&quot;P-piano-category-right&quot;,&quot;staff&quot;:1,&quot;startTick&quot;:2880,&quot;durationTick&quot;:960,&quot;silent&quot;:false,&quot;tieStop&quot;:false,&quot;tieStart&quot;:false},{&quot;xmlId&quot;:&quot;N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e14-S-0&quot;,&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e14&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e14&quot;],&quot;sourceVoiceId&quot;:&quot;category-right&quot;,&quot;musicXmlVoice&quot;:&quot;1&quot;,&quot;partId&quot;:&quot;P-piano-category-right&quot;,&quot;staff&quot;:1,&quot;startTick&quot;:3840,&quot;durationTick&quot;:960,&quot;silent&quot;:false,&quot;tieStop&quot;:false,&quot;tieStart&quot;:false},{&quot;xmlId&quot;:&quot;N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e16-S-0&quot;,&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e16&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e16&quot;],&quot;sourceVoiceId&quot;:&quot;category-right&quot;,&quot;musicXmlVoice&quot;:&quot;1&quot;,&quot;partId&quot;:&quot;P-piano-category-right&quot;,&quot;staff&quot;:1,&quot;startTick&quot;:4800,&quot;durationTick&quot;:960,&quot;silent&quot;:false,&quot;tieStop&quot;:false,&quot;tieStart&quot;:false},{&quot;xmlId&quot;:&quot;N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e18-S-0&quot;,&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e18&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e18&quot;],&quot;sourceVoiceId&quot;:&quot;category-right&quot;,&quot;musicXmlVoice&quot;:&quot;1&quot;,&quot;partId&quot;:&quot;P-piano-category-right&quot;,&quot;staff&quot;:1,&quot;startTick&quot;:5760,&quot;durationTick&quot;:960,&quot;silent&quot;:false,&quot;tieStop&quot;:false,&quot;tieStart&quot;:false},{&quot;xmlId&quot;:&quot;N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e20-S-0&quot;,&quot;noteId&quot;:&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e20&quot;,&quot;sourceNoteIds&quot;:[&quot;93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e20&quot;],&quot;sourceVoiceId&quot;:&quot;category-right&quot;,&quot;musicXmlVoice&quot;:&quot;1&quot;,&quot;partId&quot;:&quot;P-piano-category-right&quot;,&quot;staff&quot;:1,&quot;startTick&quot;:6720,&quot;durationTick&quot;:960,&quot;silent&quot;:false,&quot;tieStop&quot;:false,&quot;tieStart&quot;:false}]</miscellaneous-field><miscellaneous-field name=\"shengxu-piano-grand-staff\">{&quot;format&quot;:&quot;shengxu-piano-grand-staff/1&quot;,&quot;partId&quot;:&quot;P-piano-category-right&quot;,&quot;rightVoiceId&quot;:&quot;category-right&quot;,&quot;leftVoiceId&quot;:&quot;category-left&quot;}</miscellaneous-field></miscellaneous></identification><part-list><score-part id=\"P-piano-category-right\"><part-name>Piano</part-name><score-instrument id=\"I-category-right\"><instrument-name>高音声部</instrument-name></score-instrument><score-instrument id=\"I-category-left\"><instrument-name>低音声部</instrument-name></score-instrument><midi-instrument id=\"I-category-right\"><midi-channel>1</midi-channel><midi-program>1</midi-program></midi-instrument><midi-instrument id=\"I-category-left\"><midi-channel>2</midi-channel><midi-program>1</midi-program></midi-instrument></score-part></part-list><part id=\"P-piano-category-right\"><measure number=\"1\"><attributes><divisions>960</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><part-symbol top-staff=\"1\" bottom-staff=\"2\">brace</part-symbol><clef number=\"1\"><sign>G</sign><line>2</line></clef><clef number=\"2\"><sign>F</sign><line>4</line></clef></attributes><direction placement=\"above\"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>75</per-minute></metronome></direction-type><offset sound=\"yes\">0</offset><sound tempo=\"75\"/></direction><note id=\"N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e6-S-0\" dynamics=\"93.333333333\"><pitch><step>C</step><octave>4</octave></pitch><duration>960</duration><instrument id=\"I-category-right\"/><voice>1</voice><type>quarter</type><staff>1</staff></note><note id=\"N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e8-S-0\" dynamics=\"93.333333333\"><pitch><step>D</step><octave>4</octave></pitch><duration>960</duration><instrument id=\"I-category-right\"/><voice>1</voice><type>quarter</type><staff>1</staff></note><note id=\"N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e10-S-0\" dynamics=\"93.333333333\"><pitch><step>E</step><octave>4</octave></pitch><duration>960</duration><instrument id=\"I-category-right\"/><voice>1</voice><type>quarter</type><staff>1</staff></note><note id=\"N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e12-S-0\" dynamics=\"93.333333333\"><pitch><step>F</step><octave>4</octave></pitch><duration>960</duration><instrument id=\"I-category-right\"/><voice>1</voice><type>quarter</type><staff>1</staff></note><backup><duration>3840</duration></backup><note id=\"R-category-left-0\"><rest/><duration>3840</duration><voice>2</voice><type>whole</type><staff>2</staff></note></measure><measure number=\"2\"><note id=\"N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e14-S-0\" dynamics=\"93.333333333\"><pitch><step>G</step><octave>4</octave></pitch><duration>960</duration><instrument id=\"I-category-right\"/><voice>1</voice><type>quarter</type><staff>1</staff></note><note id=\"N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e16-S-0\" dynamics=\"93.333333333\"><pitch><step>A</step><octave>4</octave></pitch><duration>960</duration><instrument id=\"I-category-right\"/><voice>1</voice><type>quarter</type><staff>1</staff></note><note id=\"N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e18-S-0\" dynamics=\"93.333333333\"><pitch><step>B</step><octave>4</octave></pitch><duration>960</duration><instrument id=\"I-category-right\"/><voice>1</voice><type>quarter</type><staff>1</staff></note><note id=\"N-93498be8-cb5c-436a-a1d2-ee6a695337e0-t1-e20-S-0\" dynamics=\"93.333333333\"><pitch><step>C</step><octave>5</octave></pitch><duration>960</duration><instrument id=\"I-category-right\"/><voice>1</voice><type>quarter</type><staff>1</staff></note><backup><duration>3840</duration></backup><note id=\"R-category-left-1\"><rest/><duration>3840</duration><voice>2</voice><type>whole</type><staff>2</staff></note></measure></part></score-partwise>\n",
+  "midiWarnings": [
+    {
+      "code": "DOCUMENT_METADATA_NOT_EXPORTED",
+      "message": "SMF preserves performance events, not source hashes, revision IDs, note IDs, or separate score quantization"
+    },
+    {
+      "code": "UTF8_TRACK_NAME",
+      "message": "Non-ASCII track name is encoded as UTF-8; SMF does not declare text encoding",
+      "details": {
+        "voiceId": "category-right"
+      }
+    },
+    {
+      "code": "UTF8_TRACK_NAME",
+      "message": "Non-ASCII track name is encoded as UTF-8; SMF does not declare text encoding",
+      "details": {
+        "voiceId": "category-left"
+      }
+    }
+  ],
+  "midiError": ""
+}

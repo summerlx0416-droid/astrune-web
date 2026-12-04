@@ -1,0 +1,301 @@
+{
+  "cases": [
+    {
+      "id": "game-midi",
+      "evidenceToInsert": [
+        "同一输入文件与生成设置",
+        "整体移调关闭与开启的结果对照",
+        "各预设的移调、未匹配音与映射结果",
+        "实际下载资产与界面记录"
+      ],
+      "zh": {
+        "path": "/examples/game-midi.html",
+        "title": "MIDI转原神与光遇琴谱：移调与15键配键实例",
+        "description": "下载自制教学 MIDI、原神与光遇示例谱包和逐音键位表，对照移调、折八度与未匹配音。包含风物之诗琴、镜花之琴和光遇15键的结果；需要自行在游戏内试弹。",
+        "intro": "这个例子从自制 MIDI 开始：旋律中有升降音，也有低于光遇预设音域的音。它适合观察配键怎样改变输出，不涉及录音识别。目标是把同一段旋律分别交给三个预设，保留设置和结果，弄清哪些音有键可弹、哪些音需要处理。",
+        "steps": [
+          {
+            "title": "固定输入，先看原样配键",
+            "text": "导入这份 MIDI，进入“游戏谱”，选“原神 · 风物之诗琴”。展开“乐谱设置”，先关闭整体移调与折八度，点击“一键生成游戏乐谱”。记录问号的位置，并保存这一版，作为后续对照。"
+          },
+          {
+            "title": "分开观察移调和折八度",
+            "text": "开启“整体移调，让升降音落到键位”，重新生成，查看页面报告的升降方向与问号变化。再开启“音域不合时就近折八度”，检查超音域音的去向。每次只改一项，才知道变化来自哪里。"
+          },
+          {
+            "title": "换预设，保留同一来源",
+            "text": "依次选“原神 · 镜花之琴”和“光遇 · 15键”，沿用同一来源和对应设置，分别重新生成。两个原神预设采用相同音高布局；光遇的可用音域与键位不同。不能只看标题，要对照实际映射。"
+          },
+          {
+            "title": "听完再保存练习版本",
+            "text": "用“试听模拟演奏”听同一乐句，随后在“下载与保存”下载完整谱包。查看 SVG 与逐音键位对照，再按需下载 MIDI 或打印。文件名写清预设和设置，便于回到这一版。"
+          }
+        ],
+        "limits": [
+          "问号表示没有匹配键位，该音不进入试听和 MIDI。听起来顺畅不等于没有漏音；整体移调也不保证所有变音都能配键。",
+          "派生结果可以移调、折八度并使用短触发时长，来源音符保持。预设尚未在游戏内逐键实测，仍需自己试弹；模拟音色不等于游戏音色，也不会向游戏发送按键。"
+        ],
+        "faq": [
+          {
+            "question": "两个原神版本看起来相同，是不是没切换？",
+            "answer": "当前两者采用同一套音高与键位布局。核对预设名称和生成说明，再判断结果，不能预设它们一定不同。"
+          },
+          {
+            "question": "游戏谱 MIDI 可以代替原文件吗？",
+            "answer": "不能。它保存当前配键后的音符。保留输入 MIDI，并用“备份原工程”保存继续校对所需的工程。"
+          }
+        ],
+        "keywords": [
+          "MIDI转原神琴谱案例",
+          "风物之诗琴MIDI",
+          "镜花之琴按键谱",
+          "光遇15键MIDI",
+          "游戏谱自动移调"
+        ]
+      },
+      "en": {
+        "path": "/en/examples/game-midi.html",
+        "title": "MIDI to Genshin and Sky sheet music: a key-mapping example",
+        "description": "Download the original teaching MIDI, Genshin and Sky key-score ZIPs, and per-note key maps. Compare transposition, octave fitting and unmatched notes; in-game playability still needs checking.",
+        "intro": "This example starts with a MIDI exercise written for the demonstration. Its melody includes accidentals and notes below the Sky preset range. That makes it useful for inspecting key mapping without involving audio transcription. The aim is to use the same source with three presets, keep each set of settings and outputs, and identify which notes have playable keys and which need attention.",
+        "steps": [
+          {
+            "title": "Keep the input fixed and start without fitting",
+            "text": "Import the MIDI, open Game score and select Genshin · Windsong Lyre. In Score settings, turn off both whole-piece transposition and octave fitting, then choose Generate game score. Note the positions marked with a question mark and save this version as the baseline for comparison."
+          },
+          {
+            "title": "Inspect transposition and octave fitting separately",
+            "text": "Enable Transpose the whole piece onto the keys and generate again. Read the reported direction of the shift and check whether the question marks change. Then enable Fit notes to the nearest octave and inspect where the out-of-range notes go. Change one setting at a time so each difference has an identifiable cause."
+          },
+          {
+            "title": "Compare presets using the same source",
+            "text": "Select Genshin · Floral Zither and then Sky · 15 keys, regenerating each with the same source and corresponding settings. The two Genshin presets use the same pitch layout. Sky has a different range and key layout. Compare the actual mappings, rather than relying on the score title."
+          },
+          {
+            "title": "Listen and keep a practice version",
+            "text": "Use Hear simulated performance to compare the same phrase. Open Download and save and choose Download score package. Inspect the SVG pages and per-note key mapping, then download MIDI or print if needed. Include the preset and settings in your filenames so you can identify each version later."
+          }
+        ],
+        "limits": [
+          "A question mark means there is no matching key. That note is omitted from playback and MIDI, so smooth playback does not prove the melody is complete. Whole-piece transposition cannot guarantee a key for every accidental.",
+          "The derivative can transpose pitches, fold octaves and use short trigger durations while keeping the source notes intact. Presets have not been checked key by key inside the games. Try them yourself; synthesized playback neither reproduces the game instruments nor sends keys to a game."
+        ],
+        "faq": [
+          {
+            "question": "Why can the two Genshin scores look the same?",
+            "answer": "They currently share a pitch and key layout. Check the selected preset and generation details before deciding whether anything went wrong."
+          },
+          {
+            "question": "Can the game-score MIDI replace the input?",
+            "answer": "No. It contains the mapped output notes. Keep the input MIDI and use Back up project to retain the project for further corrections."
+          }
+        ],
+        "keywords": [
+          "MIDI to Genshin sheet music example",
+          "Windsong Lyre MIDI",
+          "Floral Zither key score",
+          "Sky 15 key MIDI",
+          "game score transposition"
+        ]
+      }
+    },
+    {
+      "id": "piano-midi",
+      "evidenceToInsert": [
+        "自制双声部输入文件与参考音",
+        "实际高低音分谱设置及生成谱面",
+        "实际下载包中的 SVG、MusicXML 与 MIDI",
+        "浏览器打印入口记录及实际保存状态"
+      ],
+      "zh": {
+        "path": "/examples/piano-midi.html",
+        "title": "MIDI转钢琴双谱表：谱图与下载实例",
+        "description": "用自制的低音加高音旋律 MIDI，检查钢琴分谱界线、双谱表和模拟演奏，再分别保存 SVG、MusicXML、MIDI 与打印版本。",
+        "intro": "这份教学 MIDI 同时写入低音与高音旋律，声部和音符都由作者安排。例子要观察的是已有音符如何进入钢琴双谱表，以及下载后能带走什么；它不展示从歌曲录音识别伴奏，也不把上下两行当作自动完成双手编配。",
+        "steps": [
+          {
+            "title": "先确认两个声部确实存在",
+            "text": "导入自制 MIDI，进入“钢琴谱”。先确认输入中既有低音也有高音，保留原文件用于对照。若只有一条高音旋律，生成页面不会凭空补出左手伴奏；空的低音谱表也不一定是故障。"
+          },
+          {
+            "title": "用分界决定音符放在哪一行",
+            "text": "展开“乐谱设置”，核对来源速度、拍号与“高低音分界 / MIDI（C4 = 60）”，再点击“一键生成钢琴谱”。逐句查看低于分界的音是否进入下谱表，其余音是否进入上谱表。"
+          },
+          {
+            "title": "把读谱与试听放在一起核对",
+            "text": "用“试听模拟演奏”跟着谱面检查低音进入的位置、旋律走向和同时发声的音。分界只负责分谱；遇到跨度太大或旋律频繁换行，仍需判断实际演奏是否合适。修改音符或设置后重新生成。"
+          },
+          {
+            "title": "按用途打开下载文件",
+            "text": "在“下载与保存”选择“下载完整谱包”，查看 SVG 谱页与 MusicXML，检查包内是否附带通过校验的 MIDI。也可单独“下载 MIDI”。继续打谱时导入 MusicXML，固定版面则用“打印 / 另存 PDF”。"
+          }
+        ],
+        "limits": [
+          "本例的伴奏来自输入 MIDI，程序按音高分界分谱，不会自动补伴奏或判断最佳指法。合成试听能帮助核对音符，不能证明双手容易演奏。",
+          "打印入口打开浏览器打印流程，不代表 PDF 已保存。打开下载后的文件核对页面、声部和小节；其他软件的排版可能不同，清除浏览器数据前应备份原工程。"
+        ],
+        "faq": [
+          {
+            "question": "改分界会改变低音或旋律的音高吗？",
+            "answer": "不会。分界改变音符所在谱表；音高修改要进入“编辑音符”，提交后再生成。"
+          },
+          {
+            "question": "为什么既要保存 MusicXML，又要保存 MIDI？",
+            "answer": "MusicXML 供继续打谱和调整版面；MIDI 供继续处理音符事件。两者都不是输入录音，也不能代替完整工程备份。"
+          }
+        ],
+        "keywords": [
+          "MIDI转钢琴双谱表案例",
+          "双声部MIDI钢琴谱",
+          "钢琴谱MusicXML下载",
+          "钢琴谱SVG",
+          "MIDI钢琴谱打印"
+        ]
+      },
+      "en": {
+        "path": "/en/examples/piano-midi.html",
+        "title": "MIDI to piano sheet music: a grand-staff example",
+        "description": "Turn a two-voice teaching MIDI into piano sheet music. Review the staff split, then download SVG, MusicXML and MIDI or print to PDF.",
+        "intro": "This teaching MIDI contains a bass part and a higher melody, with both parts written by the author. The example examines how existing notes are placed on a piano grand staff and what the download formats contain. It does not extract accompaniment from a song recording, and two staves do not by themselves establish a finished arrangement for two hands.",
+        "steps": [
+          {
+            "title": "Confirm that both parts are in the input",
+            "text": "Import the original MIDI and open Piano score. Check that the input actually includes both bass and melody, and keep the source file for comparison. If a file contains only a high melody, generation will not invent a left-hand accompaniment. An empty bass staff is not necessarily an error."
+          },
+          {
+            "title": "Use the split to place the notes",
+            "text": "Open Score settings and check the source tempo, meter and Staff split / MIDI (C4 = 60). Choose Generate piano score. Read through each phrase: notes below the split should go to the lower staff, while notes at or above it should go to the upper staff."
+          },
+          {
+            "title": "Review the notation while listening",
+            "text": "Use Hear simulated performance to follow the bass entries, melody and simultaneous notes on the page. The split determines staff placement. Large stretches or a melody that frequently crosses the split still require a playing decision. If you edit notes or change settings, generate the score again before reviewing the new version."
+          },
+          {
+            "title": "Open each download for its intended use",
+            "text": "In Download and save, choose Download score package. Inspect its SVG pages and MusicXML, and check whether it includes MIDI that passed export validation. Download MIDI is also available separately. Import MusicXML into a notation editor for further engraving, or use Print / save as PDF to keep a fixed page layout."
+          }
+        ],
+        "limits": [
+          "The accompaniment in this example comes from the input MIDI. Generation splits existing notes by pitch; it does not add accompaniment or choose optimal fingering. Synthesized playback helps inspect notes but does not prove that both hands can play them comfortably.",
+          "The print action opens the browser's printing workflow; it does not establish that a PDF was saved. Open the downloaded files and review pages, voices and measures. Other applications can lay out notation differently. Back up the project before clearing browser data."
+        ],
+        "faq": [
+          {
+            "question": "Does moving the split change a note's pitch?",
+            "answer": "No. It changes staff placement. To change pitch, use Edit notes, submit the change and generate again."
+          },
+          {
+            "question": "Why keep both MusicXML and MIDI?",
+            "answer": "MusicXML supports further notation and layout work; MIDI supports further note-event editing. Neither is an audio recording or a replacement for a complete project backup."
+          }
+        ],
+        "keywords": [
+          "MIDI to piano grand staff example",
+          "two voice MIDI piano score",
+          "piano MusicXML download",
+          "piano score SVG",
+          "print MIDI sheet music"
+        ]
+      }
+    },
+    {
+      "id": "octave-correction",
+      "evidenceToInsert": [
+        "已知参考旋律、自制正确 MIDI 与人为错音 MIDI",
+        "实际所选音符和编辑前后属性",
+        "提交后的工程读回与重新生成记录",
+        "实际下载 MIDI 的内容核对"
+      ],
+      "zh": {
+        "path": "/examples/octave-correction.html",
+        "title": "MIDI八度错误怎么改：单音校对前后对照",
+        "description": "在已知参考旋律的教学 MIDI 中人为放入一个八度错音，练习定位、修改音高、提交和重新下载；不把构造样例当成模型识别错误。",
+        "intro": "这是一道预先知道答案的校对练习。先写好短旋律，再把其中一个音人为移高一个八度，起止时间保持不变。正确 MIDI 与合成参考音用于对照。错误来自作者的教学设置，不是星弦转录出来的，也不能用这个例子评价真实歌曲的识别准确率。",
+        "steps": [
+          {
+            "title": "把正确参考与待改文件分开",
+            "text": "保留正确 MIDI，另存带八度错音的练习文件，导入后进入“原曲与校对”，点击“一键转为 MIDI”。这里读取的是已有音符，不进行录音识别。先听同一乐句，找到与参考旋律不一致的位置。"
+          },
+          {
+            "title": "只选中需要改的那个音",
+            "text": "点击“编辑音符”，在音符区选中目标，核对音高、开始、结束与声部。将音高改回参考旋律对应的 MIDI 值，暂不修改起止和力度。一次只改一个因素，便于确认差别确实来自八度。"
+          },
+          {
+            "title": "提交后听当前音符",
+            "text": "点击“提交音符修改”，等待工程读回后再次查看所选音符。用“参考音色 · 随音符修改变化”试听同一句，并和正确参考比较。只在输入框里改数值还不算提交；这份 MIDI 本身也不包含原录音。"
+          },
+          {
+            "title": "重新生成并核对下载版本",
+            "text": "返回“原曲与校对”，再次生成，再从“下载与保存”选择“下载 MIDI”。给修正后的文件单独命名，打开它核对目标音与其他音符，避免把先前下载的版本当成新结果。需要以后继续修改，再备份原工程。"
+          }
+        ],
+        "limits": [
+          "本例只演示已知答案下的单音修正。真实录音中的错音、漏音、和弦与节奏，需要分别听审；完成这道练习不代表模型在歌曲上达到某种准确率。",
+          "音符编辑改变可编辑副本，不改只读原始快照，也不会改写另外保存的参考音频。分类页的旧结果需要重新生成；已下载文件不会随工程编辑自动更新。"
+        ],
+        "faq": [
+          {
+            "question": "为什么不直接修改整段的调高？",
+            "answer": "这里仅人为放错一个音。整体移调会同时移动原本正确的音，不符合这道练习的目标。"
+          },
+          {
+            "question": "听起来更顺，就能认定修好了吗？",
+            "answer": "还要对照已知参考和提交后的音高，再检查下载文件。本例的判断依据是预先写好的旋律，不只是听感更顺。"
+          }
+        ],
+        "keywords": [
+          "MIDI八度错误修正案例",
+          "单音校对练习",
+          "MIDI音高修改",
+          "校对后重新导出MIDI",
+          "人为构造八度错音"
+        ]
+      },
+      "en": {
+        "path": "/en/examples/octave-correction.html",
+        "title": "Fix a MIDI octave error: a one-note correction example",
+        "description": "Fix one octave error in a teaching MIDI: select the note, edit its pitch and export again. Compare the original and corrected files.",
+        "intro": "This correction exercise has a known answer. Write a short reference melody, then deliberately move one note up an octave while keeping its timing unchanged. Keep the correct MIDI and a synthesized reference for comparison. The author introduces the error for teaching; Astrune did not produce it through transcription. The example therefore cannot measure transcription accuracy on real songs.",
+        "steps": [
+          {
+            "title": "Separate the reference from the file to correct",
+            "text": "Keep the correct MIDI and save a separate copy containing the octave error. Import the altered copy, open Audio and notes and choose Convert to MIDI. This reads existing notes rather than recognizing a recording. Listen to the same phrase and locate the point that differs from the known reference."
+          },
+          {
+            "title": "Select only the note that needs changing",
+            "text": "Choose Edit notes and select the target in the note area. Check its pitch, start, end and voice. Set its pitch to the MIDI value specified by the reference melody, leaving timing and velocity unchanged for this exercise. Changing one factor makes it easier to attribute the difference to the octave correction."
+          },
+          {
+            "title": "Submit and listen to the current notes",
+            "text": "Choose Submit note changes, wait for the project to read back the change, and inspect the selected note again. Listen with Reference tone · follows note edits and compare the phrase with the correct reference. Typing a value into the field is not the same as submitting it. The imported MIDI itself contains no original audio recording."
+          },
+          {
+            "title": "Generate again and check the exported version",
+            "text": "Return to Audio and notes and generate again. In Download and save, choose Download MIDI. Give the corrected file its own name and open it to check the target note and the surrounding notes. This avoids confusing an earlier download with the updated result. Back up the project if you want to continue editing later."
+          }
+        ],
+        "limits": [
+          "This example demonstrates one correction against a known answer. Wrong pitches, missing notes, chords and timing in real recordings need separate review. Completing the exercise establishes no level of song-transcription accuracy.",
+          "Editing changes the editable copy, not the read-only original snapshot or a separately saved reference audio file. A previous category result must be regenerated. Files already downloaded do not update when the project changes."
+        ],
+        "faq": [
+          {
+            "question": "Why not transpose the whole phrase?",
+            "answer": "Only one note was deliberately changed. Transposing the phrase would also move notes that already match the reference."
+          },
+          {
+            "question": "Is smoother playback enough to call it corrected?",
+            "answer": "Compare the submitted pitch with the known reference and inspect the downloaded file too. The reference melody, not smoothness alone, provides the answer in this exercise."
+          }
+        ],
+        "keywords": [
+          "correct MIDI octave error example",
+          "single note correction exercise",
+          "edit MIDI pitch",
+          "export corrected MIDI",
+          "deliberate octave error"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+/* Workspace page shell: category heading, work context, empty state, intake hint.
+   Loaded after orbit.css so these rules refine the existing white/silver language. */
+.web-project-heading {display: grid; grid-template-columns: minmax(0, max-content) minmax(280px, 1fr); column-gap: 32px; padding: 2px 0 0;}
+.web-project-heading > .web-project-title {grid-column: 1; min-width: 0;}
+.web-project-heading > .web-work-context {grid-column: 1 / -1;}
+.web-page-trail {display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: -4px 0 12px;}
+.web-empty-copy .web-page-trail {margin-bottom: 16px;}
+.web-page-trail .web-eyebrow {margin: 0; padding-left: 14px; border-left: 1px solid var(--border); line-height: 1.6;}
+.web-back-button {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 32px; padding: 0 4px 0 0;
+  border: 0; background: none; color: #4f5862; font-size: 12px; cursor: pointer;
+}
+.web-back-mark {
+  display: grid; place-items: center; width: 30px; height: 30px; flex: none;
+  border: 1px solid #cfd5db; border-radius: 50%; background: #fff;
+  transition: border-color .2s ease, transform .3s cubic-bezier(.2, .7, .2, 1);
+}
+.web-back-mark svg {width: 14px; height: 14px; transform: scaleX(-1);}
+.web-back-button:hover:not(:disabled) {color: var(--accent);}
+.web-back-button:hover:not(:disabled) .web-back-mark {border-color: var(--accent); transform: translateX(-3px);}
+.web-back-button:focus-visible {outline: none;}
+.web-back-button:focus-visible .web-back-mark {outline: 2px solid var(--accent); outline-offset: 2px;}
+.web-back-button:disabled {cursor: not-allowed; opacity: .45;}
+.web-project-heading h1 {font-size: clamp(28px, 2.5vw, 36px); font-weight: 600; letter-spacing: -.01em;}
+.web-project-title > p {max-width: 40em; margin: 8px 0 0; color: var(--muted); font-size: 13px;}
+.web-work-context {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  margin: 20px 0 18px; padding: 11px 0; border-block: 1px solid var(--border);
+  color: var(--muted); font-size: 12px; min-width: 0;
+}
+.web-work-label {color: #7b858f; font: 10px var(--mono); letter-spacing: .12em;}
+.web-work-context > strong {max-width: min(26em, 100%); overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap;}
+.web-source-chip {padding: 0 8px; border: 1px solid var(--border); color: var(--accent); font-size: 11px; line-height: 1.9;}
+.web-source-chip:is([data-stage="raw"], [data-stage="none"]) {color: var(--muted);}
+.web-work-source {max-width: 24em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.web-work-context .web-save {flex-direction: row; align-items: center; gap: 10px; margin-left: auto;}
+
+.web-empty-music {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, .6fr);
+  grid-template-areas: "copy art" "chart chart" "steps steps"; column-gap: 40px;
+  max-width: 1080px; min-height: 0; padding-top: 10px;
+}
+.web-empty-copy {grid-area: copy; align-self: center; min-width: 0;}
+.web-empty-art {grid-area: art; position: relative; justify-self: center; align-self: center; width: min(100%, 290px); aspect-ratio: 1; margin: 0;}
+.web-empty-art > svg {position: absolute; inset: 0; width: 100%; height: 100%; stroke: #9ba4ac; stroke-width: .7; opacity: .7; overflow: visible;}
+.web-empty-art > svg ellipse {stroke-dasharray: 2 5;}
+.web-empty-art > svg circle:first-of-type {stroke-dasharray: 1.4 4.5;}
+.web-empty-art > svg circle:not(:first-of-type) {fill: #8a939c; stroke: none;}
+.web-empty-art > img {position: absolute; left: 50%; top: 50%; width: 46%; height: auto; transform: translate(-50%, -50%); animation: specimen-rise 900ms ease-out both;}
+.web-empty-steps {
+  grid-area: steps; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;
+  margin: 30px 0 0; padding: 26px 0 0; border-top: 1px solid var(--border); list-style: none;
+}
+.web-empty-steps li {position: relative; display: grid; justify-items: start; gap: 4px; min-width: 0;}
+.web-empty-steps li:not(:last-child)::after {content: ''; position: absolute; top: 23px; left: 58px; right: -12px; border-top: 1px dashed #c9d0d6;}
+.web-empty-step-icon {display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 8px; border: 1px solid #cfd5db; border-radius: 50%; background: #fff;}
+.web-empty-step-icon .category-icon {width: 22px; height: 22px; color: #6b7680;}
+.web-empty-steps li:nth-child(2) .web-empty-step-icon {border-color: var(--accent);}
+.web-empty-steps li:nth-child(2) .category-icon {color: var(--accent);}
+.web-empty-steps .web-step {font-size: 10px;}
+.web-empty-steps strong {font-size: 14px; font-weight: 600;}
+.web-empty-steps small {color: var(--muted); font-size: 11.5px;}
+
+.web-intake-target {display: flex; align-items: center; gap: 12px; margin: 22px 0 0; padding: 11px 14px; background: #f6f7f8; border-left: 2px solid var(--accent); font-size: 13px;}
+.web-intake-target .category-icon {flex: none; width: 24px; height: 24px; color: var(--accent);}
+.web-dialog {isolation: isolate;}
+.web-dialog-decoration {position: absolute; left: 0; bottom: 0; z-index: -1; width: 132px; height: auto; opacity: .34; pointer-events: none; transform: scaleX(-1);}
+
+/* The sticky sidebar already lists every page on wide screens; keep only back-to-top there. */
+@media (min-width: 761px) {.web-floating-toggle {display: none;}}
+
+@keyframes specimen-rise {from {opacity: 0; transform: translate(-50%, -46%);} to {opacity: 1; transform: translate(-50%, -50%);}}
+
+@media (max-width: 1100px) {.web-project-heading {grid-template-columns: minmax(0, 1fr);}}
+@media (max-width: 900px) {
+  .web-empty-music {grid-template-columns: minmax(0, 1fr) minmax(150px, .5fr); column-gap: 20px;}
+}
+@media (max-width: 640px) {
+  .web-project-heading h1 {font-size: 27px;}
+  .web-work-context {gap: 4px 10px; margin-top: 16px;}
+  .web-work-context > strong {max-width: 100%;}
+  .web-work-context .web-save {width: 100%; margin-left: 0;}
+  .web-work-source {max-width: 100%;}
+  .web-empty-music {grid-template-columns: minmax(0, 1fr) 112px; column-gap: 8px;}
+  .web-empty-art {width: 112px; align-self: start; margin-top: 30px;}
+  .web-empty-steps {grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 22px; padding-top: 8px;}
+  .web-empty-steps li {grid-template-columns: 46px minmax(0, 1fr); column-gap: 14px; padding: 12px 0; align-items: center;}
+  .web-empty-steps li:not(:last-child)::after {top: 58px; bottom: -12px; left: 23px; right: auto; border-top: 0; border-left: 1px dashed #c9d0d6;}
+  .web-empty-step-icon {grid-row: 1 / 4; margin: 0;}
+  .web-empty-steps .web-step, .web-empty-steps strong, .web-empty-steps small {grid-column: 2;}
+}

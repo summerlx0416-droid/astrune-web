@@ -1,0 +1,98 @@
+{
+  "status": "PASS_PUBLIC_API_TRANSCRIPTION_CORRECTION_MIDI_EXPORT",
+  "capturedAtUTC": "2026-10-31T18:44:46Z",
+  "source": "https://asavingtoken.com",
+  "durationSec": 6.4,
+  "expectedNotes": 8,
+  "rawNotes": 8,
+  "correctedNotes": 8,
+  "editActions": 10,
+  "correctionMethod": "根据自制参考事件逐音更新音高/起点/时长，删除多余预测、补足漏音并确认速度拍号。",
+  "transcriptionInput": "actual MP3 upload, not WAV input",
+  "humanMusicQualityAcceptance": "NOT_RUN",
+  "scope": "单声部合成教学音频；不代表混音、人声、真实乐器录音准确率。",
+  "license": "CC0-1.0",
+  "privateSongUsed": false,
+  "files": [
+    {
+      "name": "corrected-notes.json",
+      "bytes": 2970,
+      "sha256": "2418f6577ccc04bc81673424eb73ff4a54803033ebb6c14a420f1a4d8e329fd6"
+    },
+    {
+      "name": "eight-notes-corrected.mid",
+      "bytes": 156,
+      "sha256": "8cde555cd5bcb7d7a7fe56526b425edd3e80f8ee6c1772894f19ff2d9a22d9ea"
+    },
+    {
+      "name": "eight-notes.mp3",
+      "bytes": 103280,
+      "sha256": "fd4029abfa7c292cd7b39235261453754b961adba95959e80d8048ceaa7afc93"
+    },
+    {
+      "name": "eight-notes.wav",
+      "bytes": 282284,
+      "sha256": "14a0f02df12224b003c099f0906429b42691cc2a57fd6b380be22c38581361ab"
+    },
+    {
+      "name": "raw-notes.json",
+      "bytes": 2502,
+      "sha256": "82c94dbd22d7f1ef0563403d52a0a43c155d9157b0e11d2d4a23fbf211db9845"
+    },
+    {
+      "name": "reference-notes.json",
+      "bytes": 962,
+      "sha256": "bc9268047b41ebe7539aed8f4c1f3cf2776d47c4be62403754c8763c7910cce8"
+    }
+  ],
+  "midiReadback": {
+    "status": "PASS_STRUCTURAL_NOTE_READBACK",
+    "format": 1,
+    "tracks": 2,
+    "ppq": 960,
+    "tempoMicrosecondsPerBeat": 800000,
+    "notes": [
+      {
+        "pitch": 60,
+        "startSec": 0.0,
+        "durationSec": 0.65
+      },
+      {
+        "pitch": 64,
+        "startSec": 0.8,
+        "durationSec": 0.65
+      },
+      {
+        "pitch": 67,
+        "startSec": 1.6,
+        "durationSec": 0.65
+      },
+      {
+        "pitch": 72,
+        "startSec": 2.4,
+        "durationSec": 0.65
+      },
+      {
+        "pitch": 67,
+        "startSec": 3.2,
+        "durationSec": 0.65
+      },
+      {
+        "pitch": 64,
+        "startSec": 4.0,
+        "durationSec": 0.65
+      },
+      {
+        "pitch": 62,
+        "startSec": 4.8,
+        "durationSec": 0.65
+      },
+      {
+        "pitch": 60,
+        "startSec": 5.6,
+        "durationSec": 0.65
+      }
+    ],
+    "comparison": "Known generated reference; pitch exact, start/duration within 2ms; no listening claim"
+  }
+}

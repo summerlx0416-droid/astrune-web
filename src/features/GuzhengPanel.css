@@ -1,0 +1,37 @@
+.guzheng-panel { min-width: 0; }
+.guzheng-panel fieldset { min-width: 0; border: 0; padding: 0; margin: 16px 0; }
+.guzheng-panel legend { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.guzheng-panel h3 { font-size: 18px; line-height: 1.5; margin: 0 0 12px; }
+.guzheng-panel h4 { font-size: 14px; line-height: 1.6; margin: 16px 0 8px; }
+.guzheng-panel details { margin: 12px 0; }
+.guzheng-panel summary { cursor: pointer; line-height: 1.6; }
+.guzheng-panel pre { max-height: 280px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.55; }
+.guzheng-panel .gz-wide-field { flex: 1 1 260px; }
+.gz-section { border-top: 1px solid #3a423f; margin-top: 24px; padding-top: 24px; }
+.gz-voice-picker { margin: 16px 0; }
+.gz-voice-picker > label { display: inline-flex; gap: 8px; align-items: center; margin: 0 20px 8px 0; line-height: 1.6; }
+.gz-profile textarea { width: 100%; resize: vertical; font-family: var(--mono), Consolas, monospace; font-size: 12px; line-height: 1.55; }
+.gz-tuning-form > .field { margin: 12px 0; }
+.gz-tuning-form > .field input, .gz-tuning-form > .field textarea { width: 100%; }
+.gz-tuning-scroll { max-height: 460px; margin-top: 16px; }
+.gz-tuning-table { min-width: 600px; }
+.gz-tuning-table caption { text-align: left; font-size: 14px; font-weight: 600; padding: 8px 0; }
+.gz-tuning-table thead th { position: sticky; top: 0; z-index: 1; background: #202623; }
+.gz-tuning-table input, .gz-tuning-table select { width: 100%; min-width: 0; }
+.gz-tuning-table th:first-child, .gz-tuning-table td:first-child { width: 80px; }
+.gz-tuning-table th:nth-child(3), .gz-tuning-table td:nth-child(3) { width: 120px; }
+.gz-tuning-table th:nth-child(4), .gz-tuning-table td:nth-child(4) { width: 140px; }
+.gz-tuning-table th:last-child, .gz-tuning-table td:last-child { width: 64px; padding-right: 0; }
+.gz-rule-group { margin: 16px 0; }
+.gz-rule-group h5 { font-size: 13px; font-weight: 600; line-height: 1.6; margin: 0 0 8px; }
+.gz-rule-group .field { flex: 0 1 250px; }
+.gz-harmony-row { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #3a423f; }
+.gz-table-scroll { overflow-x: auto; max-width: 100%; }
+.gz-table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.6; }
+.gz-table th, .gz-table td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid #3a423f; }
+.gz-table thead th { color: #f2f4f3; font-weight: 600; }
+.gz-table tbody th { font-weight: 500; }
+.gz-table code { display: inline-block; max-width: 220px; overflow-wrap: anywhere; }
+.gz-score-sheet { margin: 16px 0 0; padding: 0; background: #fff; color: #111; overflow-x: auto; }
+.gz-score-sheet img { display: block; width: 100%; min-width: 600px; height: auto; background: #fff; }
+.gz-score-sheet figcaption { font-size: 12px; line-height: 1.5; padding: 12px 16px; color: #222; border-top: 1px solid #d5d5d5; }

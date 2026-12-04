@@ -1,0 +1,13 @@
+{
+  "name": "shengxu-web-score",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "星弦网页版：浏览器本机转录、原曲校订、游戏谱、钢琴谱与古筝谱",
+  "scripts": {
+    "dev": "node ../node_modules/vite/bin/vite.js --config vite.config.ts --host 127.0.0.1 --port 5180",
+    "build": "node ../node_modules/vite/bin/vite.js build --config vite.config.ts",
+    "typecheck": "node ../node_modules/typescript/bin/tsc -p tsconfig.json",
+    "preview": "node ../node_modules/vite/bin/vite.js preview --config vite.config.ts --host 127.0.0.1 --port 5181"
+  }
+}

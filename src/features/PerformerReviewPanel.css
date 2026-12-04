@@ -1,0 +1,15 @@
+.performer-review-panel { min-width: 0; }
+.performer-review-panel .pr-wide { flex: 1 1 320px; min-width: 0; }
+.performer-review-panel .field select { max-width: 100%; }
+.performer-review-panel .pr-notes { display: flex; flex-direction: column; margin: 16px 0; }
+.performer-review-panel textarea { width: 100%; resize: vertical; line-height: 1.6; }
+.performer-review-panel .pr-check { display: flex; align-items: flex-start; gap: 12px; line-height: 1.6; margin: 16px 0; }
+.performer-review-panel .pr-check input { flex: 0 0 auto; margin-top: 5px; }
+.performer-review-panel .pr-trial { margin: 16px 0; }
+.performer-review-panel .pr-history { border-top: 1px solid var(--border); margin-top: 24px; padding-top: 8px; }
+.performer-review-panel ol { padding: 0; list-style: none; }
+.performer-review-panel li { padding: 16px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.performer-review-panel li p { margin: 8px 0; line-height: 1.6; }
+.performer-review-panel .pr-status { font-size: 14px; line-height: 1.6; font-weight: 600; }
+.performer-review-panel .pr-preserve-text { white-space: pre-wrap; }
+.performer-review-panel code { overflow-wrap: anywhere; }

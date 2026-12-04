@@ -1,0 +1,267 @@
+.remix-panel {
+  padding: 15px 0 22px;
+  font-size: 11px;
+  color: var(--text);
+}
+.remix-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.remix-heading h3,
+.remix-heading h4 {
+  margin: 7px 0;
+  font-weight: 500;
+}
+.remix-pending {
+  color: #d8bc8a;
+  border: 1px solid #65533c;
+  padding: 4px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-size: 10px;
+}
+.remix-deployment {
+  margin: 12px 0;
+  padding: 10px;
+  background: #1a1e20;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+.remix-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 8px;
+}
+.remix-status-row span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #a6b5ad;
+}
+.remix-status-row b {
+  font-weight: 400;
+  color: #8d9896;
+}
+.remix-step {
+  margin: 8px 0;
+  border: 1px solid #3c4441;
+  border-radius: 5px;
+  background: #222729;
+}
+.remix-step > summary {
+  cursor: pointer;
+  padding: 11px 12px;
+  font-size: 11px;
+  color: #d5dfd8;
+}
+.remix-step > fieldset,
+.remix-step > .hint,
+.remix-step > .remix-grid,
+.remix-step > details,
+.remix-step > .remix-video-export {
+  margin: 0 12px 12px;
+}
+.remix-panel fieldset,
+.remix-video-export fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.remix-panel fieldset:disabled,
+.remix-video-export fieldset:disabled {
+  opacity: 0.65;
+}
+.remix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 9px;
+  align-items: end;
+  margin: 10px 0;
+}
+.remix-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0;
+  min-width: 0;
+}
+.remix-field > span {
+  color: #a9b5af;
+  font-size: 10px;
+}
+.remix-field input,
+.remix-field select {
+  width: 100%;
+  min-width: 0;
+  font-size: 11px;
+}
+.remix-field small {
+  overflow-wrap: anywhere;
+  font-size: 9px;
+  color: #8f9b96;
+}
+.remix-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 10px 0;
+  line-height: 1.5;
+  color: #bbc6bf;
+}
+.remix-check input {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-top: 2px;
+  accent-color: #a9c4af;
+}
+.remix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0;
+}
+.remix-panel button,
+.remix-video-export button {
+  font-size: 10px;
+  white-space: normal;
+}
+.remix-panel .hint,
+.remix-video-export .hint {
+  line-height: 1.65;
+  font-size: 10px;
+}
+.remix-warning {
+  color: #d7bd90;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.remix-error {
+  color: #edb1a8;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.remix-plans,
+.remix-candidates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.remix-plans > article,
+.remix-candidates > article {
+  padding: 12px;
+  min-width: 0;
+  border: 1px solid #465247;
+  border-radius: 5px;
+  background: #1d2421;
+}
+.remix-plans p,
+.remix-plans li {
+  line-height: 1.7;
+  font-size: 10px;
+}
+.remix-plans ul {
+  padding-left: 16px;
+}
+.remix-plans pre,
+.remix-step pre,
+.remix-result pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 210px;
+  overflow: auto;
+  font-size: 9px;
+  margin: 8px 0;
+  color: #aebfb2;
+}
+.remix-candidates p,
+.remix-candidates small,
+.remix-fixed {
+  overflow-wrap: anywhere;
+  font-size: 10px;
+  line-height: 1.7;
+}
+.remix-job {
+  border-left: 2px solid #91af97;
+  background: #1a211d;
+  margin: 10px 0;
+  padding: 10px;
+}
+.remix-job > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.remix-job strong {
+  font-weight: 500;
+}
+.remix-job small {
+  color: #95a59a;
+  overflow-wrap: anywhere;
+}
+.remix-job > button {
+  margin: 0 7px 0 0;
+}
+.remix-fixed {
+  padding: 9px;
+  background: #1c2520;
+  border: 1px solid #425746;
+  color: #b9cfbf;
+}
+.remix-video-export {
+  padding: 8px 0;
+  min-width: 0;
+}
+.video-settings .remix-video-export {
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+@media (max-width: 680px) {
+  .remix-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .remix-heading {
+    flex-wrap: wrap;
+  }
+  .remix-plans,
+  .remix-candidates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.remix-review {
+  padding: 8px 0;
+  border-top: 1px solid #405345;
+  overflow-wrap: anywhere;
+}
+.remix-review p {
+  margin: 4px 0;
+}
+.remix-field textarea {
+  min-height: 64px;
+  width: 100%;
+  resize: vertical;
+}
+.remix-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.remix-comparison-grid article {
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid #405345;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .remix-comparison-grid {
+    grid-template-columns: 1fr;
+  }
+}

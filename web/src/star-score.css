@@ -1,0 +1,43 @@
+/* Melody star chart: a WebGL plate printed on the white page. It never covers text or
+   controls; the canvas fades in once the scene is ready and stays empty when WebGL is missing. */
+.star-score {position: relative; min-width: 0;}
+.star-score-viewport {position: absolute; inset: 0; touch-action: pan-y; -webkit-tap-highlight-color: transparent;}
+.star-score-viewport > canvas {display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 900ms ease;}
+.star-score[data-scene-state="ready"] .star-score-viewport > canvas {opacity: 1;}
+.star-score-tip {
+  position: absolute; left: 0; top: 0; z-index: 2; padding: 1px 7px;
+  border: 1px solid #d5dade; background: #fff; color: var(--ink);
+  font: 10px/1.7 var(--mono); letter-spacing: .04em; white-space: nowrap; pointer-events: none;
+}
+.star-score-caption {
+  position: absolute; right: 0; bottom: 0; z-index: 1; padding: 0 0 0 10px; background: #fff;
+  color: #7b858f; font: 10px/1.6 var(--mono); letter-spacing: .08em; pointer-events: none;
+}
+.star-score-caption::before {content: ''; display: inline-block; width: 5px; height: 5px; margin: 0 8px 1px 0; border-radius: 50%; background: var(--accent);}
+
+/* Category heading: the chart takes the empty side of the title block (grid in workspace-depth.css). */
+.web-heading-stars {grid-column: 2; grid-row: 1; min-height: 136px; margin: 0 -6px 0 0;}
+.web-heading-stars .star-score-viewport, .web-empty-stars .star-score-viewport {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 96%, transparent 100%);
+}
+
+/* Empty category: the demo melody runs as a strip above the three steps. */
+.web-empty-stars {grid-area: chart; height: 132px; margin-top: 18px;}
+.web-empty-music .web-empty-steps {margin-top: 8px;}
+
+/* Home: each score type previews its own layout; the row under the pointer plays it. */
+.web-destination-list {position: relative;}
+.web-destination-stars {position: absolute; inset: 0; z-index: 1; pointer-events: none;}
+.web-destination-stars .star-score-viewport {touch-action: auto;}
+.web-destination-plate {flex: none; width: clamp(130px, 34%, 250px); height: 62px; margin-left: auto;}
+.web-destination-list > button > .web-destination-plate + svg {margin-left: 8px;}
+
+@media (max-width: 1100px) {
+  .web-heading-stars {grid-column: 1; grid-row: auto; min-height: 0; height: 112px; margin: 14px 0 0;}
+}
+@media (max-width: 760px) {
+  .web-destination-stars, .web-destination-plate {display: none;}
+  .web-heading-stars {height: 96px;}
+  .web-empty-stars {height: 104px; margin-top: 10px;}
+}

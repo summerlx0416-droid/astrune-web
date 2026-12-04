@@ -1,0 +1,227 @@
+{
+  "schema": "astrune-jianpu-readback/1",
+  "status": "PASS_CORE_READBACK",
+  "generatedAtUTC": "2026-11-06T13:06:50.226Z",
+  "bpm": 75,
+  "meter": "4/4",
+  "inputNotes": 8,
+  "inputSha256": "80cfb29b54b2919ae83922b6ded48278c9746b52b45789dbd33d3b3d3d13f3b1",
+  "performanceFieldsUnchanged": true,
+  "cases": [
+    {
+      "id": "c4",
+      "tonicMidi": 60,
+      "svg": "tonic-c4.svg",
+      "noteCount": 8,
+      "pageCount": 1,
+      "unmatchedStrings": 0,
+      "notes": [
+        {
+          "index": 1,
+          "pitch": 60,
+          "startSec": 0,
+          "durationSec": 0.7,
+          "degree": 1,
+          "accidental": 0,
+          "octave": 0,
+          "stringPosition": 11,
+          "pressSemitones": 0,
+          "status": "open"
+        },
+        {
+          "index": 2,
+          "pitch": 62,
+          "startSec": 0.8,
+          "durationSec": 0.7,
+          "degree": 2,
+          "accidental": 0,
+          "octave": 0,
+          "stringPosition": 10,
+          "pressSemitones": 0,
+          "status": "open"
+        },
+        {
+          "index": 3,
+          "pitch": 64,
+          "startSec": 1.6,
+          "durationSec": 0.6999999999999997,
+          "degree": 3,
+          "accidental": 0,
+          "octave": 0,
+          "stringPosition": 9,
+          "pressSemitones": 0,
+          "status": "open"
+        },
+        {
+          "index": 4,
+          "pitch": 65,
+          "startSec": 2.4,
+          "durationSec": 0.7000000000000002,
+          "degree": 4,
+          "accidental": 0,
+          "octave": 0,
+          "stringPosition": 9,
+          "pressSemitones": 1,
+          "status": "press"
+        },
+        {
+          "index": 5,
+          "pitch": 67,
+          "startSec": 3.2,
+          "durationSec": 0.6999999999999997,
+          "degree": 5,
+          "accidental": 0,
+          "octave": 0,
+          "stringPosition": 8,
+          "pressSemitones": 0,
+          "status": "open"
+        },
+        {
+          "index": 6,
+          "pitch": 69,
+          "startSec": 4,
+          "durationSec": 0.7000000000000002,
+          "degree": 6,
+          "accidental": 0,
+          "octave": 0,
+          "stringPosition": 7,
+          "pressSemitones": 0,
+          "status": "open"
+        },
+        {
+          "index": 7,
+          "pitch": 71,
+          "startSec": 4.8,
+          "durationSec": 0.7000000000000002,
+          "degree": 7,
+          "accidental": 0,
+          "octave": 0,
+          "stringPosition": 7,
+          "pressSemitones": 2,
+          "status": "press"
+        },
+        {
+          "index": 8,
+          "pitch": 72,
+          "startSec": 5.6,
+          "durationSec": 0.7000000000000002,
+          "degree": 1,
+          "accidental": 0,
+          "octave": 1,
+          "stringPosition": 6,
+          "pressSemitones": 0,
+          "status": "open"
+        }
+      ]
+    },
+    {
+      "id": "d4",
+      "tonicMidi": 62,
+      "svg": "tonic-d4.svg",
+      "noteCount": 8,
+      "pageCount": 1,
+      "unmatchedStrings": 0,
+      "notes": [
+        {
+          "index": 1,
+          "pitch": 60,
+          "startSec": 0,
+          "durationSec": 0.7,
+          "degree": 6,
+          "accidental": 1,
+          "octave": -1,
+          "stringPosition": 12,
+          "pressSemitones": 1,
+          "status": "press"
+        },
+        {
+          "index": 2,
+          "pitch": 62,
+          "startSec": 0.8,
+          "durationSec": 0.7,
+          "degree": 1,
+          "accidental": 0,
+          "octave": 0,
+          "stringPosition": 11,
+          "pressSemitones": 0,
+          "status": "open"
+        },
+        {
+          "index": 3,
+          "pitch": 64,
+          "startSec": 1.6,
+          "durationSec": 0.6999999999999997,
+          "degree": 2,
+          "accidental": 0,
+          "octave": 0,
+          "stringPosition": 10,
+          "pressSemitones": 0,
+          "status": "open"
+        },
+        {
+          "index": 4,
+          "pitch": 65,
+          "startSec": 2.4,
+          "durationSec": 0.7000000000000002,
+          "degree": 2,
+          "accidental": 1,
+          "octave": 0,
+          "stringPosition": 10,
+          "pressSemitones": 1,
+          "status": "press"
+        },
+        {
+          "index": 5,
+          "pitch": 67,
+          "startSec": 3.2,
+          "durationSec": 0.6999999999999997,
+          "degree": 4,
+          "accidental": 0,
+          "octave": 0,
+          "stringPosition": 9,
+          "pressSemitones": 1,
+          "status": "press"
+        },
+        {
+          "index": 6,
+          "pitch": 69,
+          "startSec": 4,
+          "durationSec": 0.7000000000000002,
+          "degree": 5,
+          "accidental": 0,
+          "octave": 0,
+          "stringPosition": 8,
+          "pressSemitones": 0,
+          "status": "open"
+        },
+        {
+          "index": 7,
+          "pitch": 71,
+          "startSec": 4.8,
+          "durationSec": 0.7000000000000002,
+          "degree": 6,
+          "accidental": 0,
+          "octave": 0,
+          "stringPosition": 7,
+          "pressSemitones": 0,
+          "status": "open"
+        },
+        {
+          "index": 8,
+          "pitch": 72,
+          "startSec": 5.6,
+          "durationSec": 0.7000000000000002,
+          "degree": 6,
+          "accidental": 1,
+          "octave": 0,
+          "stringPosition": 7,
+          "pressSemitones": 1,
+          "status": "press"
+        }
+      ]
+    }
+  ],
+  "scope": "Generated with the current category derivation and numbered-notation core from authored MIDI; SVG embedded metadata and renderer tokens checked. Not an MP3 transcription run or browser UI download.",
+  "humanListening": "NOT_RUN",
+  "realInstrumentPerformance": "NOT_RUN"
+}

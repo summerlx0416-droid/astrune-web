@@ -1,0 +1,87 @@
+{
+  "schema": "astrune-browser-transcription-assets/1",
+  "ort": {
+    "version": "1.31.1",
+    "published": "2026-10-26T20:01:38.254Z",
+    "dist": {
+      "shasum": "309e196c733e90a038e0380867dde308a994de92",
+      "tarball": "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.1.tgz",
+      "fileCount": 511,
+      "integrity": "sha512-5GeH+bWQ+HxM10z7erGlsWqryrwMbSvm/1tkIsKTT48g0fI19VXVVC435t4t7VsPdSQeS7NmuZPXrQ73k82URw==",
+      "signatures": [
+        {
+          "sig": "MEYCIQDzMJNJJ8DYAdYYRUFfS1fPUH50IiybWjMBQWwixZFySAIhAP0QHFsGc6QPTPsNvP4+Nuos5lOQudymf6CMq5CMKvF9",
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        },
+        {
+          "sig": "MEUCIQD1RctZDNNTHrJoKbFKhNN8rn2x1MYqW+6fk5SiH8J2+wIgOVGa26m6LH8O921WfmuS1+0+CY1elO1LojrUw7pETJU=",
+          "keyid": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+        }
+      ],
+      "unpackedSize": 150622959
+    },
+    "license": "MIT",
+    "repository": {
+      "url": "git+https://github.com/Microsoft/onnxruntime.git",
+      "type": "git"
+    }
+  },
+  "basicPitch": {
+    "version": "0.4.0",
+    "commit": "9991303bba609a3b93089d13ec80d1d495083596",
+    "source": "https://github.com/spotify/basic-pitch",
+    "license": "Apache-2.0"
+  },
+  "files": [
+    {
+      "name": "BasicPitch-LICENSE",
+      "bytes": 11384,
+      "sha256": "929c910bae2152fa87199a5d0660e09263419b7eee6d4b301d05ee2aaf211c37"
+    },
+    {
+      "name": "BasicPitch-NOTICE",
+      "bytes": 1034,
+      "sha256": "b810e55c0e3b520fabb45fc2ccc74880187bf84e309971968541cc812dcde905"
+    },
+    {
+      "name": "nmp.onnx",
+      "bytes": 230444,
+      "sha256": "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec"
+    },
+    {
+      "name": "ORT-LICENSE",
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    {
+      "name": "ORT-ThirdPartyNotices.txt",
+      "bytes": 338088,
+      "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3"
+    },
+    {
+      "name": "ort-wasm-simd-threaded.mjs",
+      "bytes": 24738,
+      "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3"
+    },
+    {
+      "name": "ort-wasm-simd-threaded.wasm",
+      "bytes": 14848852,
+      "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+    },
+    {
+      "name": "ort.wasm.min.mjs",
+      "bytes": 53725,
+      "sha256": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234"
+    },
+    {
+      "name": "postprocess.mjs",
+      "bytes": 6849,
+      "sha256": "081ef7588c2eb77870259e20b2a76b330fd46093537ddf8fe48044946e8ac3cc"
+    },
+    {
+      "name": "worker.mjs",
+      "bytes": 5731,
+      "sha256": "9f99e8237025c11b4e11c38f1c3d27aa1e5d1c211c61ff0a0f21750f9f8ac60e"
+    }
+  ]
+}

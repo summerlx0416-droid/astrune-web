@@ -1,0 +1,90 @@
+{
+  "schema": "astrune-browser-transcription-assets/2",
+  "backend": {
+    "id": "basic-pitch-browser",
+    "version": "0.4.0/ort-web-1.31.1-v2"
+  },
+  "basicPitch": {
+    "version": "0.4.0",
+    "commit": "9991303bba609a3b93089d13ec80d1d495083596",
+    "source": "https://github.com/spotify/basic-pitch",
+    "license": "Apache-2.0"
+  },
+  "ort": {
+    "version": "1.31.1",
+    "license": "MIT"
+  },
+  "sharedRuntime": {
+    "directory": "../basic-pitch-0.4.0-ort-1.31.1/",
+    "manifestSha256": "dd850fe5b08bb269f230e6f79cdf8f7b8b883ada798f71b1ac71328ce5bb160f",
+    "license": "../basic-pitch-0.4.0-ort-1.31.1/ORT-LICENSE",
+    "thirdPartyNotices": "../basic-pitch-0.4.0-ort-1.31.1/ORT-ThirdPartyNotices.txt"
+  },
+  "algorithms": {
+    "frameMapping": "physical-hop-36164-retained-142/v2",
+    "resampler": "windowed-sinc-512phase-adaptive-32to128tap/v2",
+    "presets": {
+      "standard": {
+        "minimumNoteFrames": 11
+      },
+      "rapid": {
+        "minimumNoteFrames": 6
+      }
+    },
+    "onsetThreshold": 0.5,
+    "frameThreshold": 0.3,
+    "energyToleranceFrames": 11
+  },
+  "downloads": {
+    "decodedResponseBytes": 15157759,
+    "meaning": "Received decoded response bytes including browser cache; not compressed network bandwidth"
+  },
+  "files": [
+    {
+      "name": "worker.mjs",
+      "bytes": 7887,
+      "sha256": "a3746e250377a5a428a6476d2255a308f04e65deff0be936d66de8b1035d7942"
+    },
+    {
+      "name": "postprocess.mjs",
+      "bytes": 7175,
+      "sha256": "4db22f6b75a4ec964f633bfd568dd110375c6a81231c66a8c2b79c27e24883e5"
+    },
+    {
+      "name": "BasicPitch-LICENSE",
+      "bytes": 11384,
+      "sha256": "929c910bae2152fa87199a5d0660e09263419b7eee6d4b301d05ee2aaf211c37"
+    },
+    {
+      "name": "BasicPitch-NOTICE",
+      "bytes": 1621,
+      "sha256": "f8721621f9f1b8c9d6921435a175070c50c7cc7d9abe8bddbbee4350614c81eb"
+    }
+  ],
+  "sharedFiles": [
+    {
+      "name": "nmp.onnx",
+      "relativeUrl": "../basic-pitch-0.4.0-ort-1.31.1/nmp.onnx",
+      "bytes": 230444,
+      "sha256": "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec"
+    },
+    {
+      "name": "ort-wasm-simd-threaded.wasm",
+      "relativeUrl": "../basic-pitch-0.4.0-ort-1.31.1/ort-wasm-simd-threaded.wasm",
+      "bytes": 14848852,
+      "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+    },
+    {
+      "name": "ort.wasm.min.mjs",
+      "relativeUrl": "../basic-pitch-0.4.0-ort-1.31.1/ort.wasm.min.mjs",
+      "bytes": 53725,
+      "sha256": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234"
+    },
+    {
+      "name": "ort-wasm-simd-threaded.mjs",
+      "relativeUrl": "../basic-pitch-0.4.0-ort-1.31.1/ort-wasm-simd-threaded.mjs",
+      "bytes": 24738,
+      "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3"
+    }
+  ]
+}

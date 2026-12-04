@@ -1,0 +1,64 @@
+{
+  "schema": "astrune-jianpu-example/1",
+  "date": "2026-11-06",
+  "generatedAtUTC": "2026-11-06T13:06:50.226Z",
+  "status": "PASS_CORE_READBACK",
+  "inputSource": "web/content/task-cases/octave-reference.mid",
+  "inputLicense": "CC0-1.0",
+  "pipeline": [
+    "readMidi",
+    "deriveCategory:guzheng",
+    "renderJianpu"
+  ],
+  "sourceBindings": [
+    {
+      "path": "src/score/midi.ts",
+      "sha256": "5f2e9f38fdb8e23779fcd6e2e83fcc3035620d817d7f2a183c0a990884c468a4"
+    },
+    {
+      "path": "src/score/notes.ts",
+      "sha256": "836485c01042715f62e7ca1cc4f4e8fd081f4864637963381e09313a13612ed6"
+    },
+    {
+      "path": "src/score/jianpu.ts",
+      "sha256": "92747aef6b843cf45e335ded1594bcefcc87ba7d3b4d0fc3294e7f76b93b6d32"
+    },
+    {
+      "path": "web/src/local/exports/category-core.ts",
+      "sha256": "340e3043418b4ab32b3aa64c22065b0d63a4a444ac5ebd90dbf4c0da1ba7e2d2"
+    }
+  ],
+  "files": [
+    {
+      "name": "eight-notes.mid",
+      "bytes": 116,
+      "sha256": "80cfb29b54b2919ae83922b6ded48278c9746b52b45789dbd33d3b3d3d13f3b1"
+    },
+    {
+      "name": "tonic-c4.svg",
+      "bytes": 9934,
+      "sha256": "02d2db356ff21a4d7ee8350e1e87ca97d19c08666bcb45c1a0d297aff2569b56"
+    },
+    {
+      "name": "tonic-d4.svg",
+      "bytes": 10139,
+      "sha256": "f1dca1017eb0e76707d9a43ecdf44f716cf527bc197e759ecb69dc4136e5286a"
+    },
+    {
+      "name": "readback.json",
+      "bytes": 5933,
+      "sha256": "406b422c0ecba77f375171c930581057f0dee4590c98721cdff2fbfa2a80c35a"
+    },
+    {
+      "name": "LICENSE.txt",
+      "bytes": 561,
+      "sha256": "e49f99a737dcfbc6e6c6540dc1a26c427ddec1999e052c1a0edde6098dc4fcb4"
+    }
+  ],
+  "validationScope": [
+    "8 notes retained in each 1-page SVG",
+    "MIDI pitch, onset, duration and velocity unchanged by tonic selection",
+    "SVG metadata and note tokens read back",
+    "No browser finishing frame, no UI-export acceptance, no audio transcription and no human listening"
+  ]
+}

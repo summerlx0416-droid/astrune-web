@@ -1,0 +1,28 @@
+import type {MessageCatalog} from '../core';
+const messages: MessageCatalog = {
+  '服务响应无法读取（HTTP {v0}），请检查服务连接。':['Cannot read the service response (HTTP {v0}). Check the connection.','No se puede leer la respuesta del servicio (HTTP {v0}). Comprueba la conexión.'],
+  '服务响应格式不完整，操作结果尚未确认。':['The service response is incomplete. The operation has not been confirmed.','La respuesta del servicio está incompleta. La operación no se ha confirmado.'],
+  '实时连接暂时中断，正在重连；已保存工程仍保留在服务端。':['Live updates disconnected. Reconnecting; saved projects remain on the server.','Se han interrumpido las actualizaciones en directo. Reconectando; los proyectos guardados siguen en el servidor.'],
+  '收到无法读取的任务通知，请刷新任务状态。':['A task notification could not be read. Refresh the task status.','No se ha podido leer una notificación de tarea. Actualiza su estado.'],
+  '工程包为空或超过本站限制':['The project backup is empty or exceeds the site limit.','La copia del proyecto está vacía o supera el límite del sitio.'],
+  '工程分片上传凭据无效':['The project upload credentials are invalid.','Las credenciales de subida del proyecto no son válidas.'],
+  '工程分片接收结果未确认':['Receipt of the project upload chunk is unconfirmed.','No se ha confirmado la recepción del fragmento del proyecto.'],
+  '工程上传完整性未确认':['The project upload integrity is unconfirmed.','No se ha confirmado la integridad de la subida del proyecto.'],
+  '导出文件':['Exported file','Archivo exportado'],
+  '下载清单不完整。':['The download list is incomplete.','La lista de descargas está incompleta.'],
+  '下载文件信息无效。':['The download file information is invalid.','La información del archivo de descarga no es válida.'],
+  '下载地址不属于当前服务。':['The download URL is outside this service.','La dirección de descarga no pertenece a este servicio.'],
+  '任务没有可下载文件。':['This task has no downloadable files.','Esta tarea no tiene archivos para descargar.'],
+  '导出历史的工程身份无效':['The export history project identity is invalid.','La identidad del proyecto en el historial no es válida.'],
+  '导出历史包含不属于当前工程的任务':['The export history contains tasks from a different project.','El historial de exportaciones contiene tareas de otro proyecto.'],
+  '未找到本次选择的工程包，请重新选择文件。':['The selected project backup was not found. Choose it again.','No se ha encontrado la copia seleccionada. Vuelve a elegir el archivo.'],
+  '服务未返回工程包上传凭据。':['The service did not return project upload credentials.','El servicio no ha devuelto credenciales de subida del proyecto.'],
+  '素材身份不完整。':['The source identity is incomplete.','La identidad de la fuente está incompleta.'],
+  '素材读取失败。':['The source could not be loaded.','No se ha podido cargar la fuente.'],
+  '请选择导出任务后下载文件。':['Select an export task to download its files.','Selecciona una tarea de exportación para descargar los archivos.'],
+  '已导出文件':['Exported file','Archivo exportado'],
+  '完整工程包':['Complete project backup','Copia completa del proyecto'],
+  '乐谱导出':['Score export','Exportación de partitura'],
+  '工作区会话尚未建立，请检查服务配置后重试。':['A workspace session has not been established. Check the service configuration and try again.','No se ha establecido una sesión de trabajo. Revisa la configuración del servicio y vuelve a intentarlo.'],
+};
+export default messages;

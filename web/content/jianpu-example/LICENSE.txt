@@ -1,0 +1,10 @@
+Input MIDI and note data: original teaching material under CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The input is the existing Astrune octave-reference.mid authored teaching sequence.
+No third-party recording or composition is used.
+
+The SVG pages are generated from that MIDI with the current Astrune numbered-notation core.
+Existing software and artwork licenses remain separate.
+This is a notation-reading example, not a new MP3 transcription benchmark, browser UI export,
+or a guarantee of playable guzheng fingering.

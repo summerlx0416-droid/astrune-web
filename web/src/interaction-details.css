@@ -1,0 +1,46 @@
+/* One motion language for the existing workbench. No delays on actions or remounts of editors. */
+.web-shell {--interaction-ease:cubic-bezier(.2,.7,.2,1);}
+.web-shell button {transition:color 160ms ease,background-color 160ms ease,border-color 160ms ease,translate 180ms var(--interaction-ease);}
+.web-shell button:not(:disabled):active {translate:0 1.5px; transition-duration:70ms;}
+.web-shell button:disabled {translate:none;}
+.web-shell :is(input,select,textarea) {transition:border-color 180ms ease,background-color 180ms ease;}
+.web-shell :is(input,select,textarea):focus-visible {background-color:#fff;}
+.web-shell :is(.web-glyph,.category-icon) {transition:translate 220ms var(--interaction-ease),color 180ms ease;}
+.web-shell :is(.web-download-shortcut,.category-file,.web-download-link):not(:disabled):is(:hover,:focus-visible) > :is(svg,.category-icon) {translate:0 2px;}
+.web-shell .web-sidebar nav button:not(:disabled):is(:hover,:focus-visible) .web-nav-copy {translate:3px 0;}
+.web-nav-copy {transition:translate 220ms var(--interaction-ease);}
+.web-shell .web-reading-shortcut:is(:hover,:focus-visible) svg:last-child,
+.web-shell .web-destination-list > button:not(:disabled):is(:hover,:focus-visible) > svg:last-child {translate:3px -2px;}
+.web-shell .web-back-top:is(:hover,:focus-visible) > svg {translate:0 -3px;}
+.web-shell .web-sidebar nav button[aria-current="page"]::after {animation:selection-ink 240ms ease-out both; transform-origin:left;}
+.web-shell :is(.category-settings,.web-downloads,.web-source-player,.web-jianpu) > summary {list-style:none; gap:8px;}
+.web-shell :is(.category-settings,.web-downloads,.web-source-player,.web-jianpu) > summary::-webkit-details-marker {display:none;}
+.web-shell :is(.category-settings,.web-downloads,.web-source-player,.web-jianpu) > summary::after {content:'+'; margin-left:auto; font:18px/1 var(--mono); color:var(--muted); transition:rotate 200ms ease;}
+.web-shell :is(.category-settings,.web-downloads,.web-source-player,.web-jianpu)[open] > summary::after {rotate:45deg;}
+.web-shell details[open] > :not(summary) {animation:detail-reveal 220ms var(--interaction-ease) both;}
+.web-shell :is(.web-dialog,.editor-window)[open] {animation:window-reveal 260ms var(--interaction-ease) both;}
+.web-shell :is(.web-dialog,.editor-window)[open]::backdrop {animation:backdrop-reveal 220ms ease both;}
+.web-shell .editor-window [role="tab"][aria-selected="true"] {animation:tab-ink 220ms ease-out both;}
+.web-shell .web-mp4-jobs > li {animation:detail-reveal 300ms var(--interaction-ease) both;}
+.web-shell .web-mp4-progress progress::-webkit-progress-value {transition:width 240ms linear;}
+.web-shell .web-floating-menu {animation:detail-reveal 180ms ease-out both;}
+.category-finished-heading {display:flex; justify-content:space-between; align-items:center; gap:20px; padding:10px 0 0; min-width:0;}
+.category-finished-heading > div:first-child {min-width:0; padding:20px 0;}
+.category-finished-label {font:11px/1.8 var(--mono); letter-spacing:.06em; color:var(--muted);}
+.category-finished-heading h3 {max-width:26em; margin:9px 0 0; font:600 clamp(22px,2.4vw,30px)/1.5 var(--serif); overflow-wrap:anywhere;}
+.category-finished-heading p {margin:8px 0 0; color:var(--muted); font-size:12px; line-height:1.75;}
+.category-finished-heading + .category-toolbar {padding-top:0;}
+.category-score .category-toolbar .export-orbit {width:28px; margin-block:-3px;}
+.category-score .category-downloads .category-file {position:relative; overflow:hidden;}
+.category-score .category-file::after {content:''; position:absolute; inset:auto 0 0; height:2px; background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform 240ms var(--interaction-ease);}
+.category-score .category-file:not(:disabled):is(:hover,:focus-visible)::after,.category-score .category-file[data-requested="true"]::after {transform:scaleX(1);}
+.category-download-confirmation {display:flex; align-items:center; gap:8px; margin:14px 0 0; color:var(--muted); font-size:12px; animation:detail-reveal 250ms ease both;}
+.category-download-confirmation > span {display:grid; place-items:center; width:20px; height:20px; border:1px solid var(--border); border-radius:50%; color:var(--accent);}
+.category-stage[data-moving="false"] :is(.stage-ghost *, .category-sheet-status > i) {animation-play-state:paused;}
+@keyframes selection-ink {from {transform:scaleX(0);} to {transform:scaleX(1);}}
+@keyframes detail-reveal {from {opacity:.35; translate:0 5px;} to {opacity:1; translate:0 0;}}
+@keyframes window-reveal {from {opacity:.3; translate:0 10px; scale:.99;} to {opacity:1; translate:0 0; scale:1;}}
+@keyframes backdrop-reveal {from {opacity:0;} to {opacity:1;}}
+@keyframes tab-ink {from {border-bottom-color:transparent;} to {border-bottom-color:var(--accent);}}
+@media(max-width:640px) {.category-finished-heading {gap:8px;} .category-finished-heading > .export-orbit {width:112px;} .category-finished-heading h3 {font-size:21px;} .category-finished-heading p {max-width:24em;font-size:11px;}}
+@media(prefers-reduced-motion:reduce) {.web-shell *, .web-shell *::before,.web-shell *::after {animation:none!important;transition:none!important;} .web-shell button:not(:disabled):active {translate:none;}}

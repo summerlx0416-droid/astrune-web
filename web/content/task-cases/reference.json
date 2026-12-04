@@ -1,0 +1,313 @@
+{
+  "license": "CC0-1.0",
+  "material": "Original synthetic teaching MIDI and sine-wave reference; not a commercial recording or model prediction.",
+  "cases": [
+    {
+      "name": "game-input",
+      "bpm": 150,
+      "durationSec": 5.2,
+      "notes": [
+        {
+          "pitch": 50,
+          "startSec": 0.0,
+          "durationSec": 0.32,
+          "channel": 0
+        },
+        {
+          "pitch": 54,
+          "startSec": 0.4,
+          "durationSec": 0.32,
+          "channel": 0
+        },
+        {
+          "pitch": 57,
+          "startSec": 0.8,
+          "durationSec": 0.32,
+          "channel": 0
+        },
+        {
+          "pitch": 62,
+          "startSec": 1.2,
+          "durationSec": 0.32,
+          "channel": 0
+        },
+        {
+          "pitch": 64,
+          "startSec": 1.6,
+          "durationSec": 0.32,
+          "channel": 0
+        },
+        {
+          "pitch": 66,
+          "startSec": 2.0,
+          "durationSec": 0.32,
+          "channel": 0
+        },
+        {
+          "pitch": 67,
+          "startSec": 2.4,
+          "durationSec": 0.32,
+          "channel": 0
+        },
+        {
+          "pitch": 68,
+          "startSec": 2.8,
+          "durationSec": 0.32,
+          "channel": 0
+        },
+        {
+          "pitch": 69,
+          "startSec": 3.2,
+          "durationSec": 0.32,
+          "channel": 0
+        },
+        {
+          "pitch": 71,
+          "startSec": 3.6,
+          "durationSec": 0.32,
+          "channel": 0
+        },
+        {
+          "pitch": 73,
+          "startSec": 4.0,
+          "durationSec": 0.32,
+          "channel": 0
+        },
+        {
+          "pitch": 74,
+          "startSec": 4.4,
+          "durationSec": 0.32,
+          "channel": 0
+        },
+        {
+          "pitch": 78,
+          "startSec": 4.8,
+          "durationSec": 0.32,
+          "channel": 0
+        }
+      ]
+    },
+    {
+      "name": "piano-input",
+      "bpm": 75,
+      "durationSec": 6.4,
+      "notes": [
+        {
+          "pitch": 48,
+          "startSec": 0.0,
+          "durationSec": 1.45,
+          "channel": 0
+        },
+        {
+          "pitch": 43,
+          "startSec": 1.6,
+          "durationSec": 1.45,
+          "channel": 0
+        },
+        {
+          "pitch": 45,
+          "startSec": 3.2,
+          "durationSec": 1.45,
+          "channel": 0
+        },
+        {
+          "pitch": 41,
+          "startSec": 4.800000000000001,
+          "durationSec": 1.45,
+          "channel": 0
+        },
+        {
+          "pitch": 60,
+          "startSec": 0.0,
+          "durationSec": 0.7,
+          "channel": 1
+        },
+        {
+          "pitch": 64,
+          "startSec": 0.8,
+          "durationSec": 0.7,
+          "channel": 1
+        },
+        {
+          "pitch": 67,
+          "startSec": 1.6,
+          "durationSec": 0.7,
+          "channel": 1
+        },
+        {
+          "pitch": 72,
+          "startSec": 2.4000000000000004,
+          "durationSec": 0.7,
+          "channel": 1
+        },
+        {
+          "pitch": 69,
+          "startSec": 3.2,
+          "durationSec": 0.7,
+          "channel": 1
+        },
+        {
+          "pitch": 67,
+          "startSec": 4.0,
+          "durationSec": 0.7,
+          "channel": 1
+        },
+        {
+          "pitch": 65,
+          "startSec": 4.800000000000001,
+          "durationSec": 0.7,
+          "channel": 1
+        },
+        {
+          "pitch": 64,
+          "startSec": 5.6000000000000005,
+          "durationSec": 0.7,
+          "channel": 1
+        }
+      ]
+    },
+    {
+      "name": "octave-input",
+      "bpm": 75,
+      "durationSec": 6.4,
+      "notes": [
+        {
+          "pitch": 60,
+          "startSec": 0.0,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 62,
+          "startSec": 0.8,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 76,
+          "startSec": 1.6,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 65,
+          "startSec": 2.4000000000000004,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 67,
+          "startSec": 3.2,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 69,
+          "startSec": 4.0,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 71,
+          "startSec": 4.800000000000001,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 72,
+          "startSec": 5.6000000000000005,
+          "durationSec": 0.7,
+          "channel": 0
+        }
+      ]
+    },
+    {
+      "name": "octave-reference",
+      "bpm": 75,
+      "durationSec": 6.4,
+      "notes": [
+        {
+          "pitch": 60,
+          "startSec": 0.0,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 62,
+          "startSec": 0.8,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 64,
+          "startSec": 1.6,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 65,
+          "startSec": 2.4000000000000004,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 67,
+          "startSec": 3.2,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 69,
+          "startSec": 4.0,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 71,
+          "startSec": 4.800000000000001,
+          "durationSec": 0.7,
+          "channel": 0
+        },
+        {
+          "pitch": 72,
+          "startSec": 5.6000000000000005,
+          "durationSec": 0.7,
+          "channel": 0
+        }
+      ]
+    }
+  ],
+  "intentionalError": {
+    "noteIndex": 2,
+    "startSec": 1.6,
+    "wrongPitch": 76,
+    "referencePitch": 64
+  },
+  "files": [
+    {
+      "name": "game-input.mid",
+      "bytes": 161,
+      "sha256": "f574eea4d93638f1455ddb57779f03faffb3f34a2132a3a273d7a223f3810510"
+    },
+    {
+      "name": "octave-input.mid",
+      "bytes": 116,
+      "sha256": "9b3e5c88568e97778f8fb558de0caa20a02e5abbe437d4066547e3e63a779ade"
+    },
+    {
+      "name": "octave-reference.mid",
+      "bytes": 116,
+      "sha256": "80cfb29b54b2919ae83922b6ded48278c9746b52b45789dbd33d3b3d3d13f3b1"
+    },
+    {
+      "name": "octave-reference.wav",
+      "bytes": 282284,
+      "sha256": "f2bea72656f76d9ab4d3aa6467cdfb060a140baacd7e7a49ff05564bdd12b818"
+    },
+    {
+      "name": "piano-input.mid",
+      "bytes": 151,
+      "sha256": "d0faeb67751c9fbe17d109ee3118cbdaf5bef835f5123d3261ad9913ec3e55b1"
+    }
+  ]
+}

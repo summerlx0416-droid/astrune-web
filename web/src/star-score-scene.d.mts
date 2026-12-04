@@ -1,0 +1,13 @@
+export type StarMode = 'melody' | 'game' | 'piano' | 'guzheng' | 'wave';
+export interface StarNote {pitch: number; startSec: number; durationSec: number; velocity?: number}
+export interface StarPlateSpec {id: string; mode: StarMode; notes: readonly StarNote[]; anchor?: HTMLElement; limit?: number; idle?: boolean; dim?: boolean}
+export interface StarScoreController {
+  setPlate(id: string, update: {mode?: StarMode; notes?: readonly StarNote[]}): void;
+  setFocus(id: string | null): void;
+  wake(): void;
+  dispose(): void;
+}
+export function mountStarScore(host: HTMLElement, options: {
+  plates: StarPlateSpec[]; interactive?: boolean; still?: boolean; compact?: boolean;
+  pitchName?(pitch: number): string; cue?(): {playing: boolean; positionSec: number} | null; onState?(state: 'ready' | 'fallback'): void;
+}): StarScoreController;

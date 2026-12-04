@@ -1,0 +1,23 @@
+.video-workspace { display:grid; grid-template-columns:minmax(250px, 40%) minmax(340px,1fr); height:100%; min-height:0; overflow:hidden; background:#171b1d; }
+.video-canvas-pane { min-width:0; min-height:0; display:flex; flex-direction:column; align-items:center; padding:16px; border-right:1px solid #353d40; }
+.video-canvas-pane canvas { max-width:100%; max-height:calc(100% - 96px); width:auto; height:auto; object-fit:contain; background:#111719; }
+.video-canvas-pane .hint { max-width:360px; margin-top:12px; font-size:12px; line-height:1.5; }
+.video-preview-caption { white-space:pre-wrap; font-size:12px; line-height:1.4; max-height:36px; overflow:auto; }
+.video-expand { font-size:11px; padding:3px 8px; margin-top:4px; }
+.video-expanded-dialog { margin:auto; padding:16px; border:1px solid #46534e; background:#171b1d; max-width:95vw; max-height:95vh; }
+.video-expanded-dialog::backdrop { background:#080d10dd; }
+.video-expanded-dialog button { display:block; margin-bottom:8px; }
+.video-expanded-dialog canvas { display:block; width:auto; height:calc(90vh - 66px); max-width:90vw; object-fit:contain; }
+.video-controls { min-height:0; overflow:auto; padding:16px; }
+.video-template-choices,.video-editor-tabs,.video-option-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.video-template-choices button.active,.video-editor-tabs button.active { border-color:#9ab5aa; color:#d4e3dc; background:#293832; }
+.video-controls label { display:flex; flex-direction:column; gap:5px; font-size:12px; }
+.video-option-row label { flex:1; min-width:110px; }
+.video-editor-tabs { border-bottom:1px solid #353d40; padding-top:12px; padding-bottom:8px; }
+.video-editor-section { display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
+.video-editor-section textarea { min-height:72px; resize:vertical; width:100%; }
+.video-cue-editor { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 0; border-bottom:1px solid #353d40; }
+.video-cue-editor textarea { flex-basis:100%; min-height:44px; }
+.video-cue-editor input { min-width:60px; }
+.video-error { color:#efb0a4; line-height:1.5; }
+@media(max-width:1300px) { .video-workspace { grid-template-columns:minmax(230px,35%) minmax(300px,1fr); } .video-controls { padding:12px; } }

@@ -1,0 +1,86 @@
+{
+  "description": "实际Basic Pitch原始事件，未修改；不是准确率评测。",
+  "durationSec": 6.4,
+  "notes": [
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e0",
+      "pitch": 60,
+      "pitchCents": 0,
+      "startSec": 5.668236734693878,
+      "durationSec": 0.6398326530612248,
+      "velocity": 0.6195213198661804,
+      "voiceId": "unclassified",
+      "sourceNoteIds": []
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e1",
+      "pitch": 62,
+      "pitchCents": 0,
+      "startSec": 4.843928344671202,
+      "durationSec": 0.6733786848072558,
+      "velocity": 0.6237665414810181,
+      "voiceId": "unclassified",
+      "sourceNoteIds": []
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e2",
+      "pitch": 64,
+      "pitchCents": 0,
+      "startSec": 4.054449886621315,
+      "durationSec": 0.6385487528344669,
+      "velocity": 0.6362400650978088,
+      "voiceId": "unclassified",
+      "sourceNoteIds": []
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e3",
+      "pitch": 67,
+      "pitchCents": 0,
+      "startSec": 3.240467573696145,
+      "durationSec": 0.661768707482993,
+      "velocity": 0.6149886250495911,
+      "voiceId": "unclassified",
+      "sourceNoteIds": []
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e4",
+      "pitch": 67,
+      "pitchCents": 0,
+      "startSec": 1.6602267573696146,
+      "durationSec": 0.6398326530612242,
+      "velocity": 0.6286441683769226,
+      "voiceId": "unclassified",
+      "sourceNoteIds": []
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e5",
+      "pitch": 64,
+      "pitchCents": 0,
+      "startSec": 0.8591383219954648,
+      "durationSec": 0.6385487528344672,
+      "velocity": 0.6171671152114868,
+      "voiceId": "unclassified",
+      "sourceNoteIds": []
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e6",
+      "pitch": 60,
+      "pitchCents": 0,
+      "startSec": 0.058049886621315196,
+      "durationSec": 0.6501587301587302,
+      "velocity": 0.6026617884635925,
+      "voiceId": "unclassified",
+      "sourceNoteIds": []
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e7",
+      "pitch": 72,
+      "pitchCents": 0,
+      "startSec": 2.4277691609977325,
+      "durationSec": 0.6501587301587302,
+      "velocity": 0.5878681540489197,
+      "voiceId": "unclassified",
+      "sourceNoteIds": []
+    }
+  ]
+}

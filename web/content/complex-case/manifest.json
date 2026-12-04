@@ -1,0 +1,150 @@
+{
+  "format": "astrune-complex-case-package/1",
+  "caseData": "case-data.json",
+  "license": "CC BY 4.0",
+  "files": [
+    {
+      "name": "bossa-solo.reference.json",
+      "bytes": 27155,
+      "sha256": "87e7abebef5bee888d6349aa2dca89037ec9527fd9c4c4d8926003569d86ef6c",
+      "role": "reference",
+      "track": "00_BN1-129-Eb_solo"
+    },
+    {
+      "name": "bossa-solo.old-standard.json",
+      "bytes": 20456,
+      "sha256": "35cd31ddd258e098607cf2c648791ec9f806e4e9f79f2e9e9c7da856d72c000f",
+      "role": "prediction",
+      "track": "00_BN1-129-Eb_solo",
+      "config": "old-standard"
+    },
+    {
+      "name": "bossa-solo.candidate-standard.json",
+      "bytes": 20493,
+      "sha256": "8d89d9a833f55507508428877bbc83d6f1a561ee62fbbcc0fa95055f328906a1",
+      "role": "prediction",
+      "track": "00_BN1-129-Eb_solo",
+      "config": "candidate-standard"
+    },
+    {
+      "name": "bossa-solo.candidate-rapid.json",
+      "bytes": 22520,
+      "sha256": "35b4588b68f1c5af4cb47b1d3afdb921a328322ffbe2098a5367ec2eed125b3a",
+      "role": "prediction",
+      "track": "00_BN1-129-Eb_solo",
+      "config": "candidate-rapid"
+    },
+    {
+      "name": "funk-comp.reference.json",
+      "bytes": 87301,
+      "sha256": "54a2e563b46d92849192c9e5fdbfc8a014a4ada4011191399f0abfd702fc4a5a",
+      "role": "reference",
+      "track": "01_Funk1-114-Ab_comp"
+    },
+    {
+      "name": "funk-comp.old-standard.json",
+      "bytes": 29105,
+      "sha256": "9026b504f1f0fa0218fb6569b4dcf5b55bfa9df70aeb6382724e0774be3c95f8",
+      "role": "prediction",
+      "track": "01_Funk1-114-Ab_comp",
+      "config": "old-standard"
+    },
+    {
+      "name": "funk-comp.candidate-standard.json",
+      "bytes": 29498,
+      "sha256": "a95893432b0bdd48a1541bf59c6433dad636f5c8910d298acc66a524255d4613",
+      "role": "prediction",
+      "track": "01_Funk1-114-Ab_comp",
+      "config": "candidate-standard"
+    },
+    {
+      "name": "funk-comp.candidate-rapid.json",
+      "bytes": 55675,
+      "sha256": "d86ea95b2b320196b5b47b149372f2e665d67d430a114fb7f1aba86e58ced7a6",
+      "role": "prediction",
+      "track": "01_Funk1-114-Ab_comp",
+      "config": "candidate-rapid"
+    },
+    {
+      "name": "jazz-solo.reference.json",
+      "bytes": 21300,
+      "sha256": "78f26b987fcad5429d15417842d28a33222af6ae57a3dfe8388995e48d87a5f5",
+      "role": "reference",
+      "track": "02_Jazz2-187-F#_solo"
+    },
+    {
+      "name": "jazz-solo.old-standard.json",
+      "bytes": 13282,
+      "sha256": "14ff583246717280c03228a6a13e82e99b3a87be72b26918f524ec7f6ff5073a",
+      "role": "prediction",
+      "track": "02_Jazz2-187-F#_solo",
+      "config": "old-standard"
+    },
+    {
+      "name": "jazz-solo.candidate-standard.json",
+      "bytes": 13248,
+      "sha256": "dfe5dc2046210781ac15728f8bf3a5c260dafeb168bbc8cd45189b63b041bd61",
+      "role": "prediction",
+      "track": "02_Jazz2-187-F#_solo",
+      "config": "candidate-standard"
+    },
+    {
+      "name": "jazz-solo.candidate-rapid.json",
+      "bytes": 15711,
+      "sha256": "f536576ebad39c4b1442b5bec45821b6d4e82c7ddad449aae0dadca70fee994f",
+      "role": "prediction",
+      "track": "02_Jazz2-187-F#_solo",
+      "config": "candidate-rapid"
+    },
+    {
+      "name": "rock-comp.reference.json",
+      "bytes": 109697,
+      "sha256": "ee27ec09e6db3a0244b81e5bd66ea531de0c96fe359afe862c9724c65b7e485b",
+      "role": "reference",
+      "track": "03_Rock3-148-C_comp"
+    },
+    {
+      "name": "rock-comp.old-standard.json",
+      "bytes": 61551,
+      "sha256": "0902635528ad3786a0eecc7777a2490d4c700fc96807bdbd8a0b45d5ceb16192",
+      "role": "prediction",
+      "track": "03_Rock3-148-C_comp",
+      "config": "old-standard"
+    },
+    {
+      "name": "rock-comp.candidate-standard.json",
+      "bytes": 61491,
+      "sha256": "db20a1b8c7a2be981e396abcf2b5eaa87ca1a2aedd9a54da661cc00c2f7f77ce",
+      "role": "prediction",
+      "track": "03_Rock3-148-C_comp",
+      "config": "candidate-standard"
+    },
+    {
+      "name": "rock-comp.candidate-rapid.json",
+      "bytes": 67815,
+      "sha256": "a5cf33e19147673d0ec2dee7446ab62de926bd4f1ba1c7849885023a931fd87f",
+      "role": "prediction",
+      "track": "03_Rock3-148-C_comp",
+      "config": "candidate-rapid"
+    },
+    {
+      "name": "rock-comp.wav",
+      "bytes": 2288022,
+      "sha256": "f427266c83e2cd89bfbe76ba99172457537357bc14e83c1ee7cd556dbd576775",
+      "role": "audio",
+      "track": "03_Rock3-148-C_comp"
+    },
+    {
+      "name": "case-data.json",
+      "bytes": 499142,
+      "sha256": "babd0275d89348722366c37c4f6ca9bf9f64338edc302a960e83314dc309920f",
+      "role": "case-data"
+    },
+    {
+      "name": "ATTRIBUTION.txt",
+      "bytes": 867,
+      "sha256": "d558db64555bae4bba30e78f6e072d4fd8a3206d864f3c0b64febf552aee0f9e",
+      "role": "attribution"
+    }
+  ]
+}

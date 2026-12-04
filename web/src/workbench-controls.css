@@ -1,0 +1,39 @@
+.web-project-overview {border-block:1px solid var(--border);padding:28px 0 32px;}
+.web-result-status {display:flex;align-items:flex-start;gap:16px;}
+.web-result-status > svg {width:36px;height:36px;color:var(--accent);flex-shrink:0;}
+.web-result-status h2 {margin:0;font-family:var(--serif);font-weight:500;font-size:25px;}
+.web-result-status p {margin:8px 0 0;color:var(--muted);font-size:13px;}
+.web-project-actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px;}
+.web-project-actions > button {justify-content:flex-start;gap:14px;min-height:84px;text-align:left;padding:18px 20px;background:linear-gradient(125deg,#f5f7f966,#fff);}
+.web-project-actions > button > span {display:grid;gap:5px;min-width:0;}
+.web-project-actions strong {font-size:16px;font-weight:600;}
+.web-project-actions small {font-size:11px;}
+.web-action-icon {width:30px;height:30px;flex-shrink:0;}
+.web-project-actions .is-primary {border-color:var(--accent);color:var(--accent);}
+.web-project-tip {margin-top:18px;font-size:12px;color:var(--muted);}
+.web-project-source {padding-block:20px;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);}
+.web-project-source summary {font-size:12px;}
+.web-compact-save {display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px;}
+.web-compact-save p {flex-basis:100%;margin:0;color:var(--muted);}
+.web-instrument-switch {display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px;}
+.web-instrument-switch button[aria-pressed=true] {color:var(--accent);border-color:var(--accent);}
+.editor-window .category-config {border:0;padding:0;box-shadow:none;}
+.editor-window .notes-workspace > div > .config-fields:first-child {margin-top:0;}
+.editor-window .config-fields {grid-template-columns:repeat(2,minmax(0,1fr));}
+.editor-window .config-fields > h3,.editor-window .config-fields > p,.editor-window .config-fields > .hint,.editor-window .config-fields > details,.editor-window .config-fields > .nr-actions {grid-column:1/-1;}
+.editor-window .field {min-width:0;}
+.editor-window .web-version-bar {border:0;padding:0;}
+.editor-window .notes-workspace[data-view=edit] .nr-actions {margin-block:18px;}
+.editor-window .notes-workspace[data-view=edit] details {margin-block:16px;}
+.editor-window .web-source-player {margin-top:18px;}
+.web-floating-navigation {position:fixed;right:20px;bottom:max(22px,env(safe-area-inset-bottom));z-index:30;display:flex;gap:9px;align-items:center;}
+.web-floating-toggle,.web-back-top {background:#ffffffed;box-shadow:0 5px 22px -12px #22272d80;border-color:#cbd1d8;}
+.web-back-top {width:44px;height:44px;padding:10px;}
+.web-back-top svg {transform:rotate(-90deg);}
+.web-floating-menu {position:absolute;bottom:calc(100% + 12px);right:0;display:grid;min-width:190px;padding:8px;background:var(--panel);border:1px solid var(--border);box-shadow:0 15px 36px -22px #22272d80;max-height:70dvh;overflow:auto;}
+.web-floating-menu button {justify-content:flex-start;border:0;gap:14px;text-align:left;}
+.web-floating-menu button[aria-current=page] {color:var(--accent);background:var(--soft);}
+.web-floating-menu .web-botanical-specimen {width:28px;height:32px;flex-shrink:0;}
+@media(max-width:1000px){.web-project-actions {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:640px){.web-project-actions {gap:10px;}.web-project-actions > button {min-height:82px;padding:13px 12px;gap:10px;}.web-project-actions strong {font-size:15px;}.web-project-actions small {font-size:10px;}.web-action-icon {width:26px;height:26px;}.web-result-status h2 {font-size:23px;}.editor-window .config-fields {grid-template-columns:minmax(0,1fr);}.web-floating-navigation {right:12px;bottom:max(16px,env(safe-area-inset-bottom));}.web-floating-toggle {font-size:12px;}}
+@media(max-width:640px){.web-project-actions {margin-right:48px;}.web-floating-navigation {flex-direction:column;right:8px;gap:8px;}.web-floating-toggle {flex-direction:column;gap:2px;width:44px;min-height:48px;padding:5px 2px;font-size:9px;}.web-project-actions > button {flex-direction:column;align-items:flex-start;gap:7px;}.web-project-actions small {line-height:1.5;}}

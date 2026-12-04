@@ -1,0 +1,116 @@
+{
+  "description": "依据自制音频生成参数校订，75 BPM、4/4；不是未经人工处理的模型输出。",
+  "durationSec": 6.4,
+  "tempoMap": [
+    {
+      "timeSec": 0,
+      "beat": 0,
+      "bpm": 75
+    }
+  ],
+  "timeSignatures": [
+    {
+      "beat": 0,
+      "numerator": 4,
+      "denominator": 4
+    }
+  ],
+  "notes": [
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e0",
+      "pitch": 60,
+      "pitchCents": 0,
+      "startSec": 5.6,
+      "durationSec": 0.65,
+      "velocity": 0.6195213198661804,
+      "voiceId": "unclassified",
+      "sourceNoteIds": [
+        "a7c716db-f653-428f-b55e-322a2c9a0925-e0"
+      ]
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e1",
+      "pitch": 62,
+      "pitchCents": 0,
+      "startSec": 4.8,
+      "durationSec": 0.65,
+      "velocity": 0.6237665414810181,
+      "voiceId": "unclassified",
+      "sourceNoteIds": [
+        "a7c716db-f653-428f-b55e-322a2c9a0925-e1"
+      ]
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e2",
+      "pitch": 64,
+      "pitchCents": 0,
+      "startSec": 4,
+      "durationSec": 0.65,
+      "velocity": 0.6362400650978088,
+      "voiceId": "unclassified",
+      "sourceNoteIds": [
+        "a7c716db-f653-428f-b55e-322a2c9a0925-e2"
+      ]
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e3",
+      "pitch": 67,
+      "pitchCents": 0,
+      "startSec": 3.2,
+      "durationSec": 0.65,
+      "velocity": 0.6149886250495911,
+      "voiceId": "unclassified",
+      "sourceNoteIds": [
+        "a7c716db-f653-428f-b55e-322a2c9a0925-e3"
+      ]
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e4",
+      "pitch": 67,
+      "pitchCents": 0,
+      "startSec": 1.6,
+      "durationSec": 0.65,
+      "velocity": 0.6286441683769226,
+      "voiceId": "unclassified",
+      "sourceNoteIds": [
+        "a7c716db-f653-428f-b55e-322a2c9a0925-e4"
+      ]
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e5",
+      "pitch": 64,
+      "pitchCents": 0,
+      "startSec": 0.8,
+      "durationSec": 0.65,
+      "velocity": 0.6171671152114868,
+      "voiceId": "unclassified",
+      "sourceNoteIds": [
+        "a7c716db-f653-428f-b55e-322a2c9a0925-e5"
+      ]
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e6",
+      "pitch": 60,
+      "pitchCents": 0,
+      "startSec": 0,
+      "durationSec": 0.65,
+      "velocity": 0.6026617884635925,
+      "voiceId": "unclassified",
+      "sourceNoteIds": [
+        "a7c716db-f653-428f-b55e-322a2c9a0925-e6"
+      ]
+    },
+    {
+      "id": "a7c716db-f653-428f-b55e-322a2c9a0925-e7",
+      "pitch": 72,
+      "pitchCents": 0,
+      "startSec": 2.4,
+      "durationSec": 0.65,
+      "velocity": 0.5878681540489197,
+      "voiceId": "unclassified",
+      "sourceNoteIds": [
+        "a7c716db-f653-428f-b55e-322a2c9a0925-e7"
+      ]
+    }
+  ]
+}
