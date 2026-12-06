@@ -1,0 +1,173 @@
+.web-welcome .welcome-lead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(22px, 4vw, 68px);
+  padding: clamp(64px, 6vw, 95px) clamp(22px, 3vw, 46px) clamp(22px, 3vw, 46px);
+  color: #eff4fb;
+  background:
+    radial-gradient(ellipse at 73% 5%, #344665 0, transparent 58%),
+    linear-gradient(118deg, #101c30, #172840 75%, #101b2d);
+  border: 1px solid #35475e;
+}
+.welcome-lead::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, #fce2b0 1px, transparent 1.6px),
+    radial-gradient(circle, #a9bad5 .8px, transparent 1.4px);
+  background-size: 127px 83px, 79px 117px;
+  background-position: 21px 6px, 44px 24px;
+  opacity: .42;
+}
+.welcome-constellation {
+  position: absolute;
+  right: 5%;
+  top: 0;
+  width: 36%;
+  height: clamp(60px, 6vw, 90px);
+  pointer-events: none;
+}
+.welcome-lead h1 {
+  color: #fff8e8;
+  font-size: clamp(32px, 4vw, 64px);
+  letter-spacing: -.04em;
+  line-height: 1.13;
+  margin: 20px 0 16px;
+  text-wrap: balance;
+}
+.welcome-lead p {
+  line-height: 1.7;
+  max-width: 38em;
+}
+.welcome-lead > div > p {
+  color: #d5deed;
+}
+.welcome-label,
+.welcome-score small {
+  color: var(--muted);
+  letter-spacing: .08em;
+}
+.welcome-lead .welcome-label,
+.welcome-lead .web-text-button {
+  color: #f3dbad;
+}
+.welcome-label i {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  margin-right: 8px;
+  background: #ffe1a1;
+  clip-path: polygon(50% 0, 62% 37%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 37%);
+}
+.welcome-lead .primary {
+  background: #f8dfab;
+  color: #182437;
+  border-color: #f8dfab;
+}
+.welcome-lead .primary:hover:not(:disabled) {
+  background: #ffe9be;
+  color: #101c30;
+  border-color: #ffe9be;
+}
+.welcome-lead .web-text-button:hover:not(:disabled) {
+  color: #fff8e8;
+}
+.welcome-lead .web-actions button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+.welcome-score {
+  margin: 0;
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px solid var(--border);
+  background: #f6f2e8;
+  color: #342d29;
+  box-shadow: 4px 5px 0 #a49a841f;
+}
+.welcome-score figcaption {
+  display: grid;
+  gap: 10px;
+}
+.welcome-score strong {
+  font: 600 clamp(22px, 2.5vw, 34px)/1.2 var(--serif);
+}
+.welcome-score svg {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+.welcome-score p {
+  font-family: Georgia, serif;
+  text-align: center;
+  margin: 0 0 12px;
+}
+.welcome-mobile-score {
+  display: none;
+}
+.welcome-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin: 20px 0;
+}
+.welcome-guide a,
+.welcome-mobile-score summary {
+  padding-block: 12px;
+}
+.welcome-mobile-score summary {
+  cursor: pointer;
+}
+@keyframes astrune-pulse {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-constellation g { animation: astrune-pulse 4s ease-in-out infinite; }
+  .welcome-constellation g:nth-child(2n) { animation-delay: -1.4s; }
+  .welcome-constellation g:nth-child(3n) { animation-delay: -2.7s; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .welcome-constellation {
+    transform: translate(var(--drift-x, 0px), var(--drift-y, 0px));
+    transition: transform .24s ease-out;
+  }
+  .welcome-lead::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(180px circle at var(--sky-x, 50%) var(--sky-y, 50%), rgba(165, 204, 255, .21), transparent);
+    opacity: 0;
+    transition: opacity .32s;
+  }
+  .welcome-lead[data-tracking]::after {
+    opacity: 1;
+  }
+}
+@media (max-width: 760px) {
+  .web-welcome .welcome-lead {
+    grid-template-columns: 1fr;
+    padding: 28px 20px 20px;
+  }
+  .welcome-constellation {
+    width: 32%;
+    height: 42px;
+    right: 12px;
+  }
+  .welcome-desktop-score { display: none; }
+  .welcome-mobile-score { display: block; }
+  .welcome-lead h1 { margin: 14px 0 10px; }
+  .web-welcome .web-destination-art > img { display: none; }
+  .web-welcome .web-destination-art { min-height: 0; }
+  .welcome-lead .web-actions button { min-height: 44px; white-space: normal; }
+}

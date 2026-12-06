@@ -55,5 +55,14 @@ const messages:MessageCatalog={
     'Read audio in this browser, choose a segment and transcribe it locally. MIDI can go straight to note editing. Audio can be up to 300 seconds; a transcription range is limited to 180 seconds.',
     'Lee el audio en este navegador, elige un fragmento y transcríbelo en tu dispositivo. Los archivos MIDI pueden pasar directamente a la edición de notas. El audio puede durar hasta 300 segundos; cada intervalo de transcripción se limita a 180 segundos.'
   ],
+  '旋律手稿':['Melody study','Estudio melódico'],
+  '同一段旋律 · 五线谱与简谱示意':['One melody · staff and numbered notation','Una melodía · pentagrama y notación numérica'],
+  '把原曲转成乐谱':['Turn audio into sheet music','Convierte audio en partituras'],
+  '导入音频或 MIDI，在本机校订音符，制作钢琴谱、古筝谱或游戏谱。':[
+    'Import audio or MIDI, edit notes on your device and create piano, guzheng or game scores.',
+    'Importa audio o MIDI, edita las notas en tu dispositivo y crea partituras de piano, guzheng o juegos.'
+  ],
+  '选一种谱面，直接开始。':['Choose a score type to begin.','Elige una partitura para empezar.'],
+  '查看谱面示例':['View score example','Ver ejemplo de partitura'],
 };
 export default messages;

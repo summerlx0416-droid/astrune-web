@@ -1,12 +1,12 @@
 import {t} from '../../src/i18n/core';
+import {useLocale} from '../../src/i18n/react';
 import {useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import dunesSmall from './assets/delivery-v2/mars-dunes-384.webp';
 import dunes from './assets/delivery-v2/mars-dunes-768.webp';
 import galaxyDetail from './assets/galaxy-v1/galaxy-detail-480.webp';
 import polarSmall from './assets/delivery-v2/mars-polar-480.webp';
 import polar from './assets/delivery-v2/mars-polar-960.webp';
-import {WorkflowPreview} from './WorkflowPreview';
-import {MarsScene} from './MarsScene';
+import './welcome.css';
 import {DeferredImage} from './DeferredImage';
 import {StarScore, demoMelody} from './StarScore';
 
@@ -53,30 +53,29 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
   section: string; ready: boolean; unavailable?: boolean; locked: boolean; onCreate: () => void; onRestore: () => void; onGuide: () => void;
   onNavigate: (page: 'game' | 'piano' | 'guzheng') => void;
 }) {
+  useLocale();
   const mode = section === '游戏谱' ? 'game' : section === '钢琴谱' ? 'piano' : section === '古筝谱' ? 'guzheng' : 'notes';
+  const scoreExample = <figure className="welcome-score"><figcaption><small>ASTRUNE　/　01</small><strong>{t("旋律手稿")}</strong></figcaption><svg viewBox="0 0 360 90" aria-hidden="true">{[30,38,46,54,62].map(y=><path key={y} d={`M8 ${y}h344`} stroke="currentColor" opacity=".32"/>)}{[62,58,54,46,50,54,58,62].map((y,i)=><g key={i} fill="currentColor"><ellipse cx={32+i*42} cy={y} rx="5" ry="3.6"/><path d={`M${36+i*42} ${y}v-24`} stroke="currentColor"/></g>)}</svg><p>1　2　3　5　 |　4　3　2　1</p><small>{t("同一段旋律 · 五线谱与简谱示意")}</small></figure>;
   const [preview, setPreview] = useState<string | null>(null);
   const plates = useMemo(() => (['game', 'piano', 'guzheng'] as const).map(id =>
     ({id, mode: id, notes: demoMelody, anchor: `[data-star-plate="${id}"]`, idle: false, dim: true})), []);
   return <section className="web-welcome" aria-labelledby="welcome-title">
-    <div className="web-intake-strip"><span><i/>{t("处理流程")}</span><span>{t("导入音频 / MIDI")}<b>→</b> {t("校订音符")}<b>→</b> {t("生成乐谱")}</span></div>
-    <div className="web-hero">
-      <div className="web-hero-copy">
-        <div className="web-title-with-mars"><h1 id="welcome-title">{t("原曲")}<br/><span>{t("转谱")}</span></h1><div className="web-title-mars"><MarsScene mode={mode} enabled={ready} compact/></div></div>
-        <p className="web-hero-description">{t("导入音频或 MIDI，校订音符并制作乐谱。")}</p>
+    <div className="welcome-lead" onPointerMove={event => {
+      if (event.pointerType !== 'mouse' || !matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+      const hero = event.currentTarget, box = hero.getBoundingClientRect();
+      const x = event.clientX - box.left, y = event.clientY - box.top;
+      hero.style.setProperty('--sky-x', `${x}px`); hero.style.setProperty('--sky-y', `${y}px`);
+      hero.style.setProperty('--drift-x', `${(x / box.width - .5) * 20}px`); hero.style.setProperty('--drift-y', `${(y / box.height - .5) * 10}px`);
+      hero.dataset.tracking = 'true';
+    }} onPointerLeave={event => { const hero = event.currentTarget; delete hero.dataset.tracking; hero.style.removeProperty('--drift-x'); hero.style.removeProperty('--drift-y'); }}><svg className="welcome-constellation" viewBox="0 0 380 100" fill="none" aria-hidden="true" focusable="false"><path d="M12 76 L65 64 112 52 165 28 214 40 262 52 313 64 363 76" stroke="#9bc6eb" strokeWidth="1"/>{[[12,76],[65,64],[112,52],[165,28],[214,40],[262,52],[313,64],[363,76]].map(([x,y],i)=><g key={i} transform={`translate(${x} ${y})`}><circle r={i===3?9:5} fill="#ffdfa6" opacity=".13"/><path d="M0 -5 1.4 -1.4 5 0 1.4 1.4 0 5 -1.4 1.4 -5 0 -1.4 -1.4Z" fill="#ffe5b5"/></g>)}</svg><div><small className="welcome-label"><i aria-hidden="true"/> ASTRUNE　/　STUDIO</small>
+        <h1 id="welcome-title">{t("把原曲转成乐谱")}</h1>
+        <p>{t("导入音频或 MIDI，在本机校订音符，制作钢琴谱、古筝谱或游戏谱。")}</p>
         <div className="web-actions"><button className="primary" disabled={!ready || locked} onClick={onCreate}>{unavailable ? t("本机工作区不可用") : ready ? t("选择原曲") : t("正在打开本机工作区…")}<Glyph name="arrow"/></button>
           <button className="web-text-button" disabled={!ready || locked} onClick={onRestore}>{t("恢复工程")}</button></div>
-        <p className="web-welcome-context">{section === '原曲与校订' ? <>{t("支持 MP3 转 MIDI，转录校订后可导出。")}<a href="/mp3-to-midi.html">{t("查看步骤与示例")}</a></> : t("制作{v0}前，请先打开工程并保存校订版本。", {v0: t(section)})}</p>
-        <div className="web-source-facts"><span>{t("保留原始转录")}</span><span>{t("逐音校订")}</span><span>{t("固定版本导出")}</span></div>
-      </div>
-      <div className="web-hero-figure"><WorkflowPreview enabled={ready}/></div>
-    </div>
-    <div className="web-workflow-note"><div><h2>{t("操作步骤")}</h2><button className="web-text-button" onClick={onGuide}>{t("使用指引")}<Glyph name="arrow"/></button></div>
-      <ol><li><span>01</span><div><strong>{t("导入与转录")}</strong><p>{t("选择音频片段，保留原始转录。")}</p></div></li>
-        <li><span>02</span><div><strong>{t("对照与校订")}</strong><p>{t("试听原音，修改音高、时值和声部。")}</p></div></li>
-        <li><span>03</span><div><strong>{t("保存与制谱")}</strong><p>{t("保存校订版本，再生成所需乐谱。")}</p></div></li></ol></div>
+      </div><div className="welcome-desktop-score">{scoreExample}</div></div>
     <section className="web-destinations" aria-label={t("乐谱方向")}>
       <div className="web-destination-art web-galaxy-reading"><DeferredImage src={galaxyDetail}
-        width={480} height={480} alt=""/><div><h2>{t("生成乐谱")}</h2><p>{t("保存原曲校订版本后，选择乐谱类型。")}</p><a href="/guides/audio-to-sheet-music.html">{t("从音频到乐谱的步骤")}<span aria-hidden="true">↗</span></a></div></div>
+        width={480} height={480} alt=""/><div><h2>{t("生成乐谱")}</h2><p>{t("选一种谱面，直接开始。")}</p><a href="/guides/audio-to-sheet-music.html">{t("从音频到乐谱的步骤")}<span aria-hidden="true">↗</span></a></div></div>
       <div className="web-destination-list" onPointerLeave={() => setPreview(null)}><StarScore className="web-destination-stars" plates={plates} focus={preview}/>{([
         ['game', '01', '游戏谱', '原神预设与自定义键位', '键位适配 · 冲突检查'],
         ['piano', '02', '钢琴谱', '独立旋律与双手编配', '左右手 · 局部简化'],
@@ -86,11 +85,12 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
         <span className="web-destination-number">{number}</span><span><strong>{t(title)}</strong><span>{t(detail)}</span><small>{t(tools)}</small></span>
         <span className="web-destination-plate" data-star-plate={id} aria-hidden="true"/><Glyph name="arrow"/></button>)}</div>
     </section>
+    <details className="welcome-mobile-score"><summary>{t("查看谱面示例")}</summary>{scoreExample}</details>
+    <div className="welcome-guide"><button className="web-text-button" onClick={onGuide}>{t("使用指引")}</button><a href="/mp3-to-midi.html">{t("查看步骤与示例")}</a></div>
     <div className="web-version-note"><DeferredImage src={polar} srcSet={`${polarSmall} 480w, ${polar} 960w`}
       sizes="(max-width: 760px) 40vw, 32vw" width={1915} height={821} alt=""/><div><strong>{t("工程备份")}</strong><p>{t("导出完整工程包，可在其他浏览器恢复。")}</p></div></div>
   </section>;
 }
-
 
 export function DuneDecoration() {
   return <DeferredImage className="web-dunes" src={dunes} srcSet={`${dunesSmall} 384w, ${dunes} 768w`}
