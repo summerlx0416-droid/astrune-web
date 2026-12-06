@@ -1,15 +1,18 @@
 import {useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode} from 'react';
+import {t} from '../../src/i18n/core';
 import {useLocale} from '../../src/i18n/react';
 import {Glyph} from './WorkbenchChrome';
 import './editor-window.css';
 
 export type EditorSection = 'transcribe' | 'listen' | 'notes' | 'instrument' | 'versions' | 'export';
 
-const copy = {
-  zh: {edit: '编辑', sections: '编辑区域', transcribe:'转录',listen:'试听',notes: '音符校订', versions: '版本', export: '导出', close: '关闭编辑窗口'},
-  en: {edit: 'Edit', sections: 'Editor sections', transcribe:'Transcribe',listen:'Listen',notes: 'Notes', versions: 'Versions', export: 'Export', close: 'Close editor'},
-  es: {edit: 'Editar', sections: 'Secciones del editor', transcribe:'Transcribir',listen:'Escuchar',notes: 'Notas', versions: 'Versiones', export: 'Exportar', close: 'Cerrar editor'},
-} as const;
+const sectionKeys: Record<Exclude<EditorSection, 'instrument'>, string> = {
+  transcribe: '转录',
+  listen: '试听',
+  notes: '音符校订',
+  versions: '版本',
+  export: '导出',
+};
 
 export interface EditorWindowProps {
   title: string;
@@ -30,25 +33,29 @@ const outside = (dialog: HTMLDialogElement, x: number, y: number) => {
 };
 
 /** A single native modal owns focus; the caller supplies only the active editor. */
-export function EditorWindow({title, section, onSection, onClose, busy = false, open=true, sections, instrumentLabel, children, footer}: EditorWindowProps) {
-  const locale=useLocale(),text=copy[locale];
+export function EditorWindow({title, section, onSection, onClose, busy = false, open = true, sections, instrumentLabel, children, footer}: EditorWindowProps) {
+  useLocale();
   const id = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const bodyRef=useRef<HTMLDivElement>(null),[bodyScrolled,setBodyScrolled]=useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null), [bodyScrolled, setBodyScrolled] = useState(false);
   const tabRefs = useRef(new Map<EditorSection, HTMLButtonElement>());
   const startedOnBackdrop = useRef(false);
   const defaults: {section: EditorSection; label: string}[] = [
-    {section: 'notes', label: text.notes},
+    {section: 'notes', label: t('音符校订')},
     ...(instrumentLabel ? [{section: 'instrument' as const, label: instrumentLabel}] : []),
-    {section: 'versions', label: text.versions},
-    {section: 'export', label: text.export},
+    {section: 'versions', label: t('版本')},
+    {section: 'export', label: t('导出')},
   ];
-  const tabs=sections?sections.filter(item=>item!=='instrument'||instrumentLabel).map(item=>({section:item,label:item==='instrument'?instrumentLabel!:text[item]})):defaults;
+  const tabs = sections
+    ? sections
+        .filter(item => item !== 'instrument' || instrumentLabel)
+        .map(item => ({section: item, label: item === 'instrument' ? instrumentLabel! : t(sectionKeys[item])}))
+    : defaults;
   const currentTab = tabs.find(tab => tab.section === section);
-  useEffect(()=>{bodyRef.current?.scrollTo({top:0});setBodyScrolled(false);},[section]);
+  useEffect(() => {bodyRef.current?.scrollTo({top: 0}); setBodyScrolled(false);}, [section]);
 
   useEffect(() => {
-    if(!open)return;
+    if (!open) return;
     const dialog = dialogRef.current!;
     const opener = document.activeElement;
     const previousOverflow = document.body.style.overflow;
@@ -65,7 +72,7 @@ export function EditorWindow({title, section, onSection, onClose, busy = false, 
   }, [open]);
 
   function changeTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    if(busy)return;
+    if (busy) return;
     let next: number;
     if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
     else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
@@ -99,16 +106,16 @@ export function EditorWindow({title, section, onSection, onClose, busy = false, 
       else if (!event.shiftKey && document.activeElement === last) {event.preventDefault(); first.focus();}
     }}>
     <header className="editor-window-header">
-      <div className="editor-window-heading"><span className="editor-window-label">{text.edit}</span><h2 id={`${id}-title`}>{title}</h2></div>
-      <div className="editor-window-controls">{bodyScrolled&&<button type="button" className="web-icon-button editor-window-top" aria-label={{zh:'回到编辑区顶部',en:'Back to editor top',es:'Volver al inicio del editor'}[locale]} onClick={()=>bodyRef.current?.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}><Glyph name="arrow"/></button>}<button type="button" className="web-icon-button editor-window-close" aria-label={text.close} disabled={busy} onClick={() => {if (!busy) onClose();}}><Glyph name="close"/></button></div>
+      <div className="editor-window-heading"><span className="editor-window-label">{t('编辑')}</span><h2 id={`${id}-title`}>{title}</h2></div>
+      <div className="editor-window-controls">{bodyScrolled && <button type="button" className="web-icon-button editor-window-top" aria-label={t('回到编辑区顶部')} onClick={() => bodyRef.current?.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})}><Glyph name="arrow"/></button>}<button type="button" className="web-icon-button editor-window-close" aria-label={t('关闭编辑窗口')} disabled={busy} onClick={() => {if (!busy) onClose();}}><Glyph name="close"/></button></div>
     </header>
-    <div className="editor-window-tabs" role="tablist" aria-label={text.sections} hidden={tabs.length<2}>
+    <div className="editor-window-tabs" role="tablist" aria-label={t('编辑区域')} hidden={tabs.length < 2}>
       {tabs.map((tab, index) => <button key={tab.section} type="button" role="tab" id={`${id}-tab-${tab.section}`}
         ref={element => {if (element) tabRefs.current.set(tab.section, element); else tabRefs.current.delete(tab.section);}}
         aria-selected={section === tab.section} aria-controls={`${id}-panel`} tabIndex={section === tab.section ? 0 : -1} disabled={busy}
         onClick={() => onSection(tab.section)} onKeyDown={event => changeTab(event, index)}>{tab.label}</button>)}
     </div>
-    <div ref={bodyRef} className="editor-window-body" role="tabpanel" id={`${id}-panel`} aria-labelledby={tabs.length>1&&currentTab ? `${id}-tab-${section}` : `${id}-title`} tabIndex={0} onScroll={event=>setBodyScrolled(event.currentTarget.scrollTop>260)}>
+    <div ref={bodyRef} className="editor-window-body" role="tabpanel" id={`${id}-panel`} aria-labelledby={tabs.length > 1 && currentTab ? `${id}-tab-${section}` : `${id}-title`} tabIndex={0} onScroll={event => setBodyScrolled(event.currentTarget.scrollTop > 260)}>
       {children}
     </div>
     {footer !== undefined && <footer className="editor-window-footer">{footer}</footer>}
