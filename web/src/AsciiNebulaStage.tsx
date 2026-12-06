@@ -19,28 +19,32 @@ type AnchorStar = {
   major: boolean;
 };
 
-const TIER_MIST = ['.', '·', ',', "'", '.'] as const;
-const TIER_DUST = [':', ';', '-', '~', '/', '(', ')', ':'] as const;
-const TIER_ARMS = ['~', '1', '2', '3', '5', '6', '+', '~', '1', '3', '5', '='] as const;
-const TIER_CORE = ['+', '*', '✦', '✧', '*'] as const;
+const TIER_MIST = ['.', '·', ',', "'", '·'] as const;
+const TIER_DUST = [':', ';', '-', '~', '/', '(', ')', '·'] as const;
+const TIER_ARMS = ['~', '1', '2', '3', '5', '6', '+', '~', '1', '3', '5', ':'] as const;
+const TIER_CORE = ['+', '*', '✦', '✧', '✦'] as const;
 
 const ANCHOR_STARS: readonly AnchorStar[] = [
-  {u: 0.08, v: 0.16, period: 5.4, phase: 0.4, warm: false, major: false},
-  {u: 0.19, v: 0.11, period: 6.8, phase: 2.1, warm: true, major: false},
-  {u: 0.34, v: 0.14, period: 4.7, phase: 1.3, warm: false, major: true},
-  {u: 0.46, v: 0.22, period: 5.9, phase: 3.8, warm: true, major: false},
-  {u: 0.52, v: 0.78, period: 6.3, phase: 0.9, warm: false, major: false},
-  {u: 0.43, v: 0.86, period: 7.4, phase: 4.5, warm: true, major: false},
-  {u: 0.58, v: 0.12, period: 4.3, phase: 2.7, warm: true, major: true},
-  {u: 0.64, v: 0.88, period: 5.6, phase: 5.1, warm: false, major: false},
-  {u: 0.76, v: 0.10, period: 6.1, phase: 1.8, warm: false, major: false},
-  {u: 0.88, v: 0.15, period: 4.9, phase: 3.2, warm: true, major: true},
-  {u: 0.94, v: 0.32, period: 5.8, phase: 0.2, warm: false, major: false},
-  {u: 0.92, v: 0.68, period: 6.6, phase: 2.4, warm: true, major: false},
-  {u: 0.85, v: 0.86, period: 4.5, phase: 4.9, warm: false, major: true},
-  {u: 0.71, v: 0.91, period: 7.1, phase: 1.1, warm: true, major: false},
-  {u: 0.55, v: 0.44, period: 5.2, phase: 3.6, warm: false, major: false},
-  {u: 0.96, v: 0.84, period: 6.4, phase: 5.7, warm: false, major: false},
+  {u: 0.06, v: 0.14, period: 4.8, phase: 0.2, warm: false, major: false},
+  {u: 0.17, v: 0.10, period: 5.9, phase: 1.7, warm: true, major: true},
+  {u: 0.31, v: 0.13, period: 4.3, phase: 0.9, warm: false, major: true},
+  {u: 0.44, v: 0.16, period: 5.4, phase: 3.1, warm: true, major: false},
+  {u: 0.49, v: 0.36, period: 4.6, phase: 2.3, warm: false, major: true},
+  {u: 0.47, v: 0.79, period: 5.7, phase: 0.5, warm: false, major: false},
+  {u: 0.39, v: 0.88, period: 6.4, phase: 4.2, warm: true, major: true},
+  {u: 0.56, v: 0.11, period: 3.9, phase: 1.4, warm: true, major: true},
+  {u: 0.61, v: 0.87, period: 5.1, phase: 4.8, warm: false, major: true},
+  {u: 0.67, v: 0.21, period: 6.2, phase: 2.9, warm: false, major: false},
+  {u: 0.78, v: 0.09, period: 4.4, phase: 0.7, warm: true, major: true},
+  {u: 0.89, v: 0.14, period: 5.3, phase: 3.5, warm: true, major: true},
+  {u: 0.95, v: 0.29, period: 4.7, phase: 1.9, warm: false, major: false},
+  {u: 0.93, v: 0.54, period: 6.0, phase: 5.2, warm: true, major: false},
+  {u: 0.94, v: 0.74, period: 4.2, phase: 2.6, warm: false, major: true},
+  {u: 0.86, v: 0.89, period: 5.0, phase: 4.4, warm: true, major: true},
+  {u: 0.73, v: 0.92, period: 6.5, phase: 1.1, warm: false, major: false},
+  {u: 0.54, v: 0.62, period: 5.5, phase: 3.9, warm: true, major: false},
+  {u: 0.83, v: 0.36, period: 4.9, phase: 0.0, warm: false, major: false},
+  {u: 0.63, v: 0.72, period: 5.8, phase: 2.1, warm: true, major: false},
 ];
 
 function hash2(ix: number, iy: number): number {
@@ -54,14 +58,10 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/**
- * Coherent trigonometric nebula turbulence in co-moving spiral coordinates.
- * Avoids frame-to-frame random snow while giving organic cloud knots and dark lanes.
- */
 function nebulaFbm(u: number, v: number): number {
-  const n1 = Math.sin(u * 2.3 + Math.cos(v * 1.9)) * Math.cos(v * 2.1 - Math.sin(u * 1.7));
-  const n2 = Math.sin(u * 4.7 - v * 3.3 + 1.4) * Math.cos(u * 3.1 + v * 4.9 - 0.8);
-  return 0.5 + 0.32 * n1 + 0.18 * n2;
+  const n1 = Math.sin(u * 2.2 + Math.cos(v * 1.8)) * Math.cos(v * 2.0 - Math.sin(u * 1.6));
+  const n2 = Math.sin(u * 4.5 - v * 3.1 + 1.3) * Math.cos(u * 2.9 + v * 4.6 - 0.7);
+  return 0.5 + 0.33 * n1 + 0.17 * n2;
 }
 
 export function AsciiNebulaStage({
@@ -78,7 +78,7 @@ export function AsciiNebulaStage({
   const pulsesRef = useRef<WavePulse[]>([]);
   const pointerPosRef = useRef<{x: number; y: number; active: boolean}>({x: -999, y: -999, active: false});
   const lastMoveSpawnRef = useRef<{t: number; x: number; y: number}>({t: 0, x: -999, y: -999});
-  const clockSecRef = useRef(14.2); // Start at an aesthetically balanced spiral phase
+  const clockSecRef = useRef(9.6);
   const lastRafMsRef = useRef(0);
   const visibleRef = useRef(true);
   const drawOnceRef = useRef<(() => void) | null>(null);
@@ -97,8 +97,8 @@ export function AsciiNebulaStage({
       x,
       y,
       born: now,
-      strength: strong ? 0.52 : 0.25,
-      radiusMax: strong ? 195 : 120,
+      strength: strong ? 0.54 : 0.26,
+      radiusMax: strong ? 195 : 124,
     });
     if (list.length > 10) list.shift();
     if (paused || reducedMotion) drawOnceRef.current?.();
@@ -132,19 +132,19 @@ export function AsciiNebulaStage({
     let dpr = 1;
     let cols = 1;
     let rows = 1;
-    let cellW = 9.5;
-    let cellH = 14.5;
+    let cellW = 10;
+    let cellH = 15;
     let rafId = 0;
     let disposed = false;
 
-    const syncSize = () => {
+    const syncSize = (): boolean => {
       const rect = canvas.getBoundingClientRect();
       const nextW = Math.max(1, Math.round(rect.width));
       const nextH = Math.max(1, Math.round(rect.height));
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
       const compact = nextW <= 760;
-      cellW = compact ? 10.5 : 9.5;
-      cellH = compact ? 15.5 : 14.5;
+      cellW = compact ? 10 : 10;
+      cellH = compact ? 15 : 15;
       cols = Math.max(12, Math.floor(nextW / cellW));
       rows = Math.max(8, Math.floor(nextH / cellH));
       if (nextW !== width || nextH !== height || nextDpr !== dpr) {
@@ -153,7 +153,9 @@ export function AsciiNebulaStage({
         dpr = nextDpr;
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
+        return true;
       }
+      return false;
     };
 
     const renderFrame = (tSec: number) => {
@@ -162,51 +164,56 @@ export function AsciiNebulaStage({
       ctx.clearRect(0, 0, width, height);
 
       const compact = width <= 760;
-      // Galaxy center sits in the right observatory sky; left copy zone stays calm and legible.
-      const gx = compact ? width * 0.76 : width * 0.725;
-      const gy = compact ? height * 0.30 : height * 0.515;
+      const gx = compact ? width * 0.76 : width * 0.73;
+      const gy = compact ? height * 0.25 : height * 0.50;
       const radiusScale = compact
-        ? Math.min(width * 0.52, height * 0.56)
-        : Math.min(width * 0.34, height * 0.78);
+        ? Math.max(76, Math.min(width * 0.44, height * 0.46))
+        : Math.max(115, Math.min(width * 0.30, height * 0.68));
 
-      // Inclined grand-design spiral plane (~ -22 deg tilt, foreshortened minor axis)
-      const cosTilt = Math.cos(-0.39);
-      const sinTilt = Math.sin(-0.39);
-      const squash = 0.52;
+      // Open inclined spiral disk (~ -20 deg tilt, 0.64 minor-axis perspective)
+      const cosTilt = Math.cos(-0.35);
+      const sinTilt = Math.sin(-0.35);
+      const squash = 0.64;
 
-      // Prune expired pointer pulses
       const activePulses = pulsesRef.current.filter(p => tSec - p.born >= 0 && tSec - p.born < 1.35);
       pulsesRef.current = activePulses;
 
-      const fontSize = compact ? 11 : 10.5;
+      const fontSize = compact ? 10.5 : 11;
       ctx.font = `400 ${fontSize}px "IBM Plex Mono", "Cascadia Code", Consolas, monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // Precompute anchored blinking stars snapped to fixed upright grid cells
+      // Precompute anchored blinking field stars on fixed upright grid cells
       const starMap = new Map<number, {glyph: string; alpha: number; warm: boolean; rayAlpha: number}>();
       for (let s = 0; s < ANCHOR_STARS.length; s++) {
         const st = ANCHOR_STARS[s];
         const sc = Math.min(cols - 2, Math.max(1, Math.round(st.u * (cols - 1))));
         const sr = Math.min(rows - 2, Math.max(1, Math.round(st.v * (rows - 1))));
-        // Keep left copy sanctuary free of bright blinking stars
-        if (!compact && sc * cellW < width * 0.42 && sr * cellH > height * 0.18 && sr * cellH < height * 0.84) {
+        // Keep central-left copy block clear of bright foreground stars
+        if (!compact && sc * cellW < width * 0.40 && sr * cellH > height * 0.20 && sr * cellH < height * 0.82) {
+          continue;
+        }
+        if (compact && sc * cellW < width * 0.55 && sr * cellH > height * 0.34) {
           continue;
         }
         const wave = 0.5 + 0.5 * Math.sin((tSec * Math.PI * 2) / st.period + st.phase);
-        const blink = Math.pow(wave, 7);
-        const glyph = blink > 0.72 ? (st.major ? '✦' : '*') : blink > 0.34 ? '+' : '·';
-        const alpha = 0.22 + blink * 0.74;
+        const blink = Math.pow(wave, 4.2);
+        const glyph = blink > 0.68 ? (st.major ? '✦' : '*') : blink > 0.32 ? '+' : '·';
+        const alpha = 0.26 + blink * 0.72;
         const key = sr * cols + sc;
         starMap.set(key, {
           glyph,
           alpha,
           warm: st.warm,
-          rayAlpha: st.major && blink > 0.82 ? (blink - 0.82) * 2.4 : 0,
+          rayAlpha: st.major && blink > 0.78 ? (blink - 0.78) * 2.4 : 0,
         });
       }
 
-      const coreBreath = 1 + 0.045 * Math.sin(tSec * 0.75);
+      const coreBreath = 1 + 0.05 * Math.sin(tSec * 0.8);
+
+      // Drifting secondary ethereal nebula veil offset from main spiral
+      const veilX = gx - radiusScale * 0.92;
+      const veilY = gy - radiusScale * 0.36;
 
       for (let r = 0; r < rows; r++) {
         const py = (r + 0.5) * cellH;
@@ -214,20 +221,17 @@ export function AsciiNebulaStage({
           const px = (c + 0.5) * cellW;
           const cellKey = r * cols + c;
 
-          // Text sanctuary attenuation so copy on the left is 100% crisp and undisturbed
           const textSanctuary = compact
-            ? smoothstep(height * 0.62, height * 0.14, py) * 0.65 + smoothstep(width * 0.28, width * 0.78, px) * 0.35
-            : smoothstep(width * 0.34, width * 0.53, px);
+            ? smoothstep(0.18, 0.62, (px / width) * 0.58 + (1 - py / height) * 0.62)
+            : smoothstep(width * 0.33, width * 0.51, px);
 
-          // Project screen pixel into tilted galactic disk coordinates
           const dx = px - gx;
           const dy = py - gy;
-          const rx = (dx * cosTilt - dy * sinTilt) / Math.max(60, radiusScale);
-          const ry = (dx * sinTilt + dy * cosTilt) / (Math.max(60, radiusScale) * squash);
+          const rx = (dx * cosTilt - dy * sinTilt) / radiusScale;
+          const ry = (dx * sinTilt + dy * cosTilt) / (radiusScale * squash);
           const rad = Math.hypot(rx, ry);
           const theta = Math.atan2(ry, rx);
 
-          // Interactive pointer ripple perturbation (upright grid stays fixed; field density & phase respond)
           let rippleBoost = 0;
           let phaseShift = 0;
           for (let i = 0; i < activePulses.length; i++) {
@@ -237,55 +241,72 @@ export function AsciiNebulaStage({
             const dRing = Math.hypot(px - p.x, py - p.y) - ringR;
             const band = Math.exp(-(dRing * dRing) / 420) * (1 - age);
             rippleBoost += band * p.strength;
-            phaseShift += band * 0.38;
+            phaseShift += band * 0.36;
           }
           if (pointerPosRef.current.active) {
             const dPtr = Math.hypot(px - pointerPosRef.current.x, py - pointerPosRef.current.y);
-            if (dPtr < 78) {
-              const near = (1 - dPtr / 78);
+            if (dPtr < 76) {
+              const near = 1 - dPtr / 76;
               rippleBoost += near * near * 0.14;
             }
           }
 
           let lum = 0;
           let warmth = 0;
-          let matA = 0;
-          let matB = 0;
+          let matA = c;
+          let matB = r;
 
-          if (rad < 1.85) {
-            // Differential rotation: inner spiral winds gently faster than outer nebula veil
-            const omega = 0.095 / (1 + rad * 0.78);
+          if (rad < 1.72) {
+            // Smooth differential rotation: graceful sweeping S-curve arms with dark inter-arm sky
+            const omega = 0.105 / (1 + rad * 0.65);
             const coTheta = theta - omega * tSec + phaseShift;
-            const logR = Math.log(rad + 0.085);
-            const spiralPhase = coTheta - 2.55 * logR;
+            const armTwist = 3.15 * Math.pow(rad, 0.72);
+            const spiralAngle = coTheta - armTwist;
 
-            // Twin logarithmic arms + dark dust rift on concave inner edge
-            const armWave = Math.cos(2 * spiralPhase);
-            const primaryArm = Math.pow(Math.max(0, 0.5 + 0.5 * armWave), 2.35);
-            const dustRift = 1 - 0.42 * Math.pow(Math.max(0, 0.5 + 0.5 * Math.cos(2 * spiralPhase + 1.25)), 4.0);
-            const outerSpur = Math.pow(Math.max(0, 0.5 + 0.5 * Math.cos(spiralPhase - 0.9)), 3.2) * 0.36;
+            // Crisp twin spiral ribbons + soft trailing nebula mist behind each arm
+            const armRidge = Math.pow(Math.max(0, 0.5 + 0.5 * Math.cos(2 * spiralAngle)), 5.4);
+            const trailingVeil = Math.pow(Math.max(0, 0.5 + 0.5 * Math.cos(2 * (spiralAngle + 0.48))), 2.6) * 0.30;
+            const outerFeather = Math.pow(Math.max(0, 0.5 + 0.5 * Math.cos(spiralAngle - 1.05)), 4.2) * 0.24;
 
-            // Co-moving nebula knots
-            const clouds = nebulaFbm(rad * 3.1, coTheta * 1.5);
-            const radialEnvelope = Math.exp(-rad * 1.48) * smoothstep(1.82, 0.95, rad);
-            const coreBulge = Math.exp(-rad * rad * 8.6) * 0.96 * coreBreath;
-            const softHalo = Math.exp(-rad * 2.15) * 0.24 * clouds;
+            const clouds = nebulaFbm(rad * 2.8, coTheta * 1.6);
+            const armEnvelope = smoothstep(0.06, 0.24, rad) * Math.exp(-rad * 1.26) * smoothstep(1.68, 1.02, rad);
+
+            // Compact pinpoint galactic nucleus (avoids filling a wide solid block)
+            const corePinpoint = Math.exp(-rad * rad * 36.0) * 0.96 * coreBreath;
+            const innerGlow = Math.exp(-rad * rad * 7.5) * 0.20 * clouds;
 
             lum = (
-              coreBulge +
-              radialEnvelope * (primaryArm * (0.52 + 0.62 * clouds) + outerSpur * clouds) * dustRift +
-              softHalo
+              corePinpoint +
+              innerGlow +
+              armEnvelope * (armRidge * (0.64 + 0.58 * clouds) + (trailingVeil + outerFeather) * (0.45 + 0.65 * clouds))
             ) * textSanctuary;
 
-            warmth = Math.min(1, Math.exp(-rad * 1.85) * 1.05 + primaryArm * 0.22);
-            const ringIdx = Math.round((rad * Math.max(60, radiusScale)) / 8.5);
+            warmth = Math.min(1, Math.exp(-rad * 2.3) * 1.08 + armRidge * 0.32);
+            const ringIdx = Math.round((rad * radiusScale) / 9);
             const cellsInRing = Math.max(8, Math.round(Math.PI * 2 * Math.max(1, ringIdx)));
             const normAngle = (((coTheta / (Math.PI * 2)) % 1) + 1) % 1;
             matA = ringIdx;
             matB = Math.floor(normAngle * cellsInRing);
           }
 
-          lum = Math.min(1, lum + rippleBoost * Math.max(0.35, textSanctuary));
+          // Secondary drifting ethereal nebula mist cloud in nearby sky
+          const vdx = (px - veilX) / (radiusScale * 0.85);
+          const vdy = (py - veilY) / (radiusScale * 0.48);
+          const vRad = Math.hypot(vdx, vdy);
+          if (vRad < 1.25) {
+            const vClouds = nebulaFbm(vdx * 2.1 + tSec * 0.035, vdy * 2.4 - tSec * 0.025);
+            const veilLum = Math.exp(-vRad * vRad * 2.4) * vClouds * 0.24 * textSanctuary;
+            if (veilLum > lum) {
+              lum = veilLum;
+              warmth = 0.08;
+              matA = Math.floor(vdx * 10 + tSec * 0.3);
+              matB = Math.floor(vdy * 10);
+            } else {
+              lum = Math.min(1, lum + veilLum * 0.45);
+            }
+          }
+
+          lum = Math.min(1, lum + rippleBoost * Math.max(0.38, textSanctuary));
           if (rippleBoost > 0.04) {
             warmth = Math.min(1, warmth + rippleBoost * 0.85);
           }
@@ -294,17 +315,16 @@ export function AsciiNebulaStage({
           const leftRay = starMap.get(cellKey + 1);
           const rightRay = starMap.get(cellKey - 1);
 
-          if (anchor && anchor.alpha > lum * 0.88) {
-            // Subtle twinkle cell glow
-            if (anchor.alpha > 0.45) {
+          if (anchor && anchor.alpha > lum * 0.92) {
+            if (anchor.alpha > 0.42) {
               ctx.fillStyle = anchor.warm
-                ? `rgba(243, 219, 173, ${(anchor.alpha * 0.09).toFixed(3)})`
-                : `rgba(168, 198, 236, ${(anchor.alpha * 0.08).toFixed(3)})`;
+                ? `rgba(243, 219, 173, ${(anchor.alpha * 0.095).toFixed(3)})`
+                : `rgba(168, 198, 236, ${(anchor.alpha * 0.085).toFixed(3)})`;
               ctx.fillRect(px - cellW * 0.5 + 1, py - cellH * 0.5 + 1, cellW - 2, cellH - 2);
             }
             ctx.fillStyle = anchor.warm
-              ? `rgba(255, 239, 204, ${anchor.alpha.toFixed(3)})`
-              : `rgba(218, 233, 252, ${anchor.alpha.toFixed(3)})`;
+              ? `rgba(255, 241, 208, ${anchor.alpha.toFixed(3)})`
+              : `rgba(220, 235, 255, ${anchor.alpha.toFixed(3)})`;
             ctx.fillText(anchor.glyph, px, py);
             continue;
           }
@@ -312,42 +332,39 @@ export function AsciiNebulaStage({
           if ((leftRay && leftRay.rayAlpha > 0.05) || (rightRay && rightRay.rayAlpha > 0.05)) {
             const ra = Math.max(leftRay?.rayAlpha ?? 0, rightRay?.rayAlpha ?? 0);
             if (lum < 0.16) {
-              ctx.fillStyle = `rgba(243, 219, 173, ${Math.min(0.55, ra).toFixed(3)})`;
-              ctx.fillText('·', px, py);
+              ctx.fillStyle = `rgba(243, 219, 173, ${Math.min(0.62, ra).toFixed(3)})`;
+              ctx.fillText('-', px, py);
               continue;
             }
           }
 
-          if (lum < 0.078) continue;
+          if (lum < 0.082) continue;
 
-          // Subtle tonal cell backdrop (character-mosaic depth on upright grid)
-          if (lum > 0.16) {
-            const tileAlpha = Math.min(0.115, (lum - 0.14) * 0.135);
+          if (lum > 0.18) {
+            const tileAlpha = Math.min(0.105, (lum - 0.16) * 0.125);
             const tr = Math.round(126 + warmth * 114);
-            const tg = Math.round(156 + warmth * 60);
-            const tb = Math.round(202 - warmth * 48);
+            const tg = Math.round(158 + warmth * 58);
+            const tb = Math.round(206 - warmth * 50);
             ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, ${tileAlpha.toFixed(3)})`;
             ctx.fillRect(px - cellW * 0.5 + 0.75, py - cellH * 0.5 + 0.75, cellW - 1.5, cellH - 1.5);
           }
 
-          // Deterministic co-moving character pick (no random frame flicker)
-          const h = hash2(Math.floor(matA) + c * 0, Math.floor(matB));
+          const h = hash2(matA, matB);
           let glyph: string;
-          if (lum < 0.21) {
+          if (lum < 0.22) {
             glyph = TIER_MIST[Math.floor(h * TIER_MIST.length) % TIER_MIST.length];
-          } else if (lum < 0.41) {
+          } else if (lum < 0.42) {
             glyph = TIER_DUST[Math.floor(h * TIER_DUST.length) % TIER_DUST.length];
-          } else if (lum < 0.69) {
+          } else if (lum < 0.70) {
             glyph = TIER_ARMS[Math.floor(h * TIER_ARMS.length) % TIER_ARMS.length];
           } else {
             glyph = TIER_CORE[Math.floor(h * TIER_CORE.length) % TIER_CORE.length];
           }
 
-          // Blend from cool silver-slate mist (#8EA8CA) in outer veil to warm starlight gold (#FFF0CE) in core
-          const cr = Math.round(142 + warmth * 111);
-          const cg = Math.round(168 + warmth * 72);
-          const cb = Math.round(204 + warmth * 4);
-          const glyphAlpha = Math.min(0.96, 0.18 + lum * 0.86);
+          const cr = Math.round(146 + warmth * 107);
+          const cg = Math.round(172 + warmth * 68);
+          const cb = Math.round(210 + warmth * 2);
+          const glyphAlpha = Math.min(0.96, 0.20 + lum * 0.85);
           ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${glyphAlpha.toFixed(3)})`;
           ctx.fillText(glyph, px, py);
         }
@@ -369,6 +386,7 @@ export function AsciiNebulaStage({
         clockSecRef.current += dt;
       }
       lastRafMsRef.current = nowMs;
+      syncSize();
       renderFrame(clockSecRef.current);
       if (!paused && !reducedMotion && visibleRef.current && !document.hidden) {
         rafId = requestAnimationFrame(tick);
@@ -379,6 +397,8 @@ export function AsciiNebulaStage({
 
     const syncPlayback = () => {
       syncSize();
+      // Always paint synchronously so initial mount and ResizeObserver never leave a blank frame
+      renderFrame(clockSecRef.current);
       if (!paused && !reducedMotion && visibleRef.current && !document.hidden) {
         if (!rafId) {
           lastRafMsRef.current = 0;
@@ -386,7 +406,6 @@ export function AsciiNebulaStage({
         }
       } else {
         stopLoop();
-        renderFrame(clockSecRef.current);
       }
     };
 
