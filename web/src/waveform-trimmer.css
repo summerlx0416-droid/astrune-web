@@ -1,0 +1,509 @@
+/* Astrune Observatory · Copperplate Waveform Trimmer
+   Palette: Xuan Paper #FAF8F4 · Charcoal Ink #1D232A · Warm Copper #9A4630
+   Antique Brass #B88946 · Deep Star Blue #101C30 · Starlight Gold #F3DBAD */
+
+.wt-trimmer {
+  --wt-paper: #faf8f4;
+  --wt-paper-deep: #f2ede3;
+  --wt-ink: #1d232a;
+  --wt-muted: #5d646d;
+  --wt-copper: #9a4630;
+  --wt-brass: #b88946;
+  --wt-brass-deep: #8b632c;
+  --wt-star-blue: #101c30;
+  --wt-star-gold: #f3dbad;
+  --wt-border: #dfd7c8;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--wt-border);
+  border-top: 2px solid var(--wt-brass);
+  border-radius: 2px;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(243, 219, 173, 0.28), transparent 62%),
+    linear-gradient(180deg, #fcfbf8 0%, var(--wt-paper) 100%);
+  color: var(--wt-ink);
+  box-shadow:
+    0 1px 2px rgba(29, 35, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  user-select: none;
+}
+
+.wt-trimmer[data-disabled="true"] {
+  opacity: 0.64;
+}
+
+.wt-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.wt-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.wt-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--wt-copper);
+}
+
+.wt-eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--wt-brass);
+  clip-path: polygon(50% 0, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0 50%, 35% 35%);
+}
+
+.wt-time-range {
+  font-family: var(--mono, "Cascadia Code", Consolas, monospace);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--wt-ink);
+}
+
+.wt-time-sep {
+  margin: 0 5px;
+  color: var(--wt-brass);
+  font-weight: 400;
+}
+
+.wt-mode-tag {
+  font-size: 11px;
+  color: var(--wt-muted);
+}
+
+.wt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.wt-span-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid #d6cbb8;
+  border-radius: 2px;
+  background: rgba(242, 237, 227, 0.72);
+  font-family: var(--mono, "Cascadia Code", Consolas, monospace);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  color: var(--wt-ink);
+}
+
+.wt-span-badge[data-at-cap="true"] {
+  border-color: var(--wt-brass);
+  background: rgba(243, 219, 173, 0.36);
+  color: #694318;
+}
+
+.wt-audition-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 11px;
+  border: 1px solid #cbbba0;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fdfbf7 0%, #f1eadc 100%);
+  color: var(--wt-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  box-shadow:
+    0 1px 1px rgba(29, 35, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.wt-audition-btn:hover:not(:disabled) {
+  border-color: var(--wt-brass);
+  background: linear-gradient(180deg, #fffdf9 0%, #ede2cd 100%);
+  color: var(--wt-copper);
+}
+
+.wt-audition-btn[data-playing="true"] {
+  border-color: var(--wt-star-blue);
+  background: linear-gradient(135deg, #101c30 0%, #1a2d49 100%);
+  color: var(--wt-star-gold);
+  box-shadow: 0 1px 3px rgba(16, 28, 48, 0.22);
+}
+
+.wt-audition-btn[data-playing="true"]:hover:not(:disabled) {
+  border-color: #243b5e;
+  background: linear-gradient(135deg, #15253f 0%, #213758 100%);
+  color: #fff6e3;
+}
+
+.wt-audition-btn:focus-visible {
+  outline: 2px solid var(--wt-copper);
+  outline-offset: 2px;
+}
+
+.wt-audition-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wt-audition-icon {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+
+/* Waveform Stage */
+.wt-stage {
+  position: relative;
+  height: 88px;
+  border: 1px solid #d5cab6;
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, #f5f1e8 0%, #faf8f4 54%, #f3eee4 100%);
+  box-shadow: inset 0 1px 3px rgba(29, 35, 42, 0.06);
+  touch-action: none;
+  overflow: visible;
+}
+
+.wt-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.wt-axis-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62%;
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(184, 137, 70, 0.42) 0 4px,
+    transparent 4px 8px
+  );
+  pointer-events: none;
+}
+
+.wt-wave-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wt-stage[data-wave-state="decoding"] .wt-wave-svg {
+  animation: wt-skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+/* Unselected Copperplate Hatching Masks */
+.wt-shade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  background-color: rgba(29, 35, 42, 0.075);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(29, 35, 42, 0.055) 0 1.5px,
+    transparent 1.5px 6px
+  );
+}
+
+.wt-shade-left {
+  left: 0;
+  border-right: 1px solid rgba(154, 70, 48, 0.25);
+}
+
+.wt-shade-right {
+  right: 0;
+  border-left: 1px solid rgba(154, 70, 48, 0.25);
+}
+
+/* Selected Window Drag Zone */
+.wt-window {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-top: 1.5px solid var(--wt-brass);
+  border-bottom: 1.5px solid var(--wt-brass);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(243, 219, 173, 0.16),
+    rgba(184, 137, 70, 0.04) 75%,
+    transparent
+  );
+  cursor: grab;
+  z-index: 2;
+}
+
+.wt-window:hover {
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(243, 219, 173, 0.25),
+    rgba(184, 137, 70, 0.06) 78%,
+    transparent
+  );
+}
+
+.wt-window[data-dragging="true"] {
+  cursor: grabbing;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(243, 219, 173, 0.32),
+    rgba(154, 70, 48, 0.07) 82%,
+    transparent
+  );
+}
+
+.wt-trimmer[data-disabled="true"] .wt-window {
+  cursor: not-allowed;
+}
+
+/* Warm Gold Audition Probe */
+.wt-probe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    var(--wt-star-gold) 0%,
+    #d49b45 45%,
+    var(--wt-copper) 100%
+  );
+  box-shadow:
+    0 0 6px rgba(243, 219, 173, 0.85),
+    0 0 1.5px rgba(16, 28, 48, 0.45);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.wt-probe::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--wt-star-gold);
+  border: 1px solid var(--wt-star-blue);
+  box-shadow: 0 1px 2px rgba(16, 28, 48, 0.3);
+}
+
+/* Antique Brass Vernier Handles */
+.wt-handle {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ew-resize;
+  z-index: 4;
+  touch-action: none;
+}
+
+.wt-handle-start {
+  transform: translateX(-75%);
+}
+
+.wt-handle-end {
+  transform: translateX(-25%);
+}
+
+.wt-trimmer[data-disabled="true"] .wt-handle {
+  cursor: not-allowed;
+}
+
+/* Crisp Hairline Stem Aligned to Exact Cut Point */
+.wt-handle-stem {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 1.5px;
+  background: linear-gradient(180deg, var(--wt-copper), var(--wt-brass-deep));
+  pointer-events: none;
+}
+
+.wt-handle-start .wt-handle-stem {
+  left: 75%;
+  transform: translateX(-50%);
+}
+
+.wt-handle-end .wt-handle-stem {
+  left: 25%;
+  transform: translateX(-50%);
+}
+
+/* Machined Brass Grip Tab with Dual Engraved Lines */
+.wt-handle-grip {
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 36px;
+  transform: translateY(-50%);
+  border: 1px solid var(--wt-brass-deep);
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    #fdf9f0 0%,
+    #f1e4ca 48%,
+    #dfc8a1 100%
+  );
+  box-shadow:
+    0 1px 3px rgba(29, 35, 42, 0.18),
+    0 0 0 1px rgba(250, 248, 244, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+}
+
+.wt-handle-start .wt-handle-grip {
+  right: 25%;
+  border-top-right-radius: 1px;
+  border-bottom-right-radius: 1px;
+}
+
+.wt-handle-end .wt-handle-grip {
+  left: 25%;
+  border-top-left-radius: 1px;
+  border-bottom-left-radius: 1px;
+}
+
+.wt-handle-grip::before,
+.wt-handle-grip::after {
+  content: "";
+  width: 1px;
+  height: 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(125, 57, 38, 0.45),
+    rgba(125, 57, 38, 0.88) 50%,
+    rgba(125, 57, 38, 0.45)
+  );
+  box-shadow: 0.5px 0 0 rgba(255, 255, 255, 0.72);
+}
+
+.wt-handle:hover:not([aria-disabled="true"]) .wt-handle-grip,
+.wt-handle[data-active="true"] .wt-handle-grip {
+  border-color: var(--wt-copper);
+  background: linear-gradient(
+    180deg,
+    #fffdf7 0%,
+    #f5e7cb 45%,
+    #e5cb9d 100%
+  );
+  box-shadow:
+    0 2px 5px rgba(29, 35, 42, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.wt-handle:focus-visible {
+  outline: none;
+}
+
+.wt-handle:focus-visible .wt-handle-grip {
+  outline: 2px solid var(--wt-copper);
+  outline-offset: 2px;
+}
+
+/* Footer Scale & Guidance */
+.wt-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wt-ticks {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono, "Cascadia Code", Consolas, monospace);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--wt-muted);
+  line-height: 1.2;
+}
+
+.wt-ticks > span {
+  position: relative;
+}
+
+.wt-hint {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--wt-muted);
+}
+
+@keyframes wt-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+@media (max-width: 640px) {
+  .wt-trimmer {
+    padding: 12px 12px 10px;
+  }
+  .wt-stage {
+    height: 78px;
+  }
+  .wt-controls {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wt-stage[data-wave-state="decoding"] .wt-wave-svg {
+    animation: none;
+  }
+  .wt-audition-btn,
+  .wt-handle-grip {
+    transition: none;
+  }
+}
