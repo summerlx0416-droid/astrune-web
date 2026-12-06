@@ -82,6 +82,8 @@ const messages: MessageCatalog = {
   '开启星弦泛音': ['Unmute horizon harmonics', 'Activar armónicos del horizonte'],
   '静音星弦泛音': ['Mute horizon harmonics', 'Silenciar armónicos del horizonte'],
   '拨动星弦 {note}': ['Pluck string {note}', 'Pulsar cuerda {note}'],
+  '暂停星云': ['Pause nebula', 'Pausar nebulosa'],
+  '恢复星云': ['Resume nebula', 'Reanudar nebulosa'],
   '当前作品': ['Current work', 'Obra actual'],
   '尚未转录': ['Not transcribed yet', 'Sin transcribir'],
   '校对副本': ['Correction copy', 'Copia corregida'],

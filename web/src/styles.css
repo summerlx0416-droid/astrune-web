@@ -7,7 +7,8 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 :root {
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --sans: "Astrune UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  font-family: var(--sans);
   font-size: 14px;
   line-height: 1.6;
   color: #1D232A;
@@ -25,10 +26,11 @@
   --starlight: #F3DBAD;
   --danger: #9E3429;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
-  --font-latin-display: "IM Fell English", "Times New Roman", serif;
-  --font-latin-annotation: "IM Fell English", "Times New Roman", serif;
-  --mono: "Cascadia Code", Consolas, monospace;
+  --serif: "Cormorant Garamond", "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --font-latin-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-latin-display: "Cormorant Garamond", "IM Fell English", Georgia, serif;
+  --font-latin-annotation: "Cormorant Garamond", "IM Fell English", Georgia, serif;
+  --mono: "IBM Plex Mono", "Cascadia Code", Consolas, monospace;
 }
 * {box-sizing: border-box;}
 body {min-width: 280px; margin: 0; background: var(--paper); color: var(--ink);}
@@ -90,11 +92,11 @@ input[type="checkbox"], input[type="range"] {accent-color: var(--accent); box-sh
 input[type="checkbox"] {width: 17px; height: 17px; vertical-align: middle;}
 input::placeholder, textarea::placeholder {color: #878075;}
 a {color: var(--accent); text-underline-offset: 4px;}
-h1, h2, h3, h4 {color: var(--ink); line-height: 1.45;}
-h1 {font-family: var(--serif); font-size: 32px; font-weight: 500; margin: 0; overflow-wrap: anywhere;}
-h2 {font-size: 22px; font-weight: 600; letter-spacing: 0;}
-h3 {font-size: 17px; font-weight: 600;}
-h4 {font-size: 15px; font-weight: 600;}
+h1, h2, h3, h4 {color: var(--ink); line-height: 1.45; font-synthesis: none;}
+h1 {font-family: var(--serif); font-size: 32px; font-weight: 400; margin: 0; overflow-wrap: anywhere;}
+h2 {font-size: 22px; font-weight: 500; letter-spacing: 0;}
+h3 {font-size: 17px; font-weight: 500;}
+h4 {font-size: 15px; font-weight: 500;}
 small, .hint {color: var(--muted); font-size: 13px; line-height: 1.65;}
 p {line-height: 1.75;}
 summary {cursor: pointer; font-weight: 500; color: var(--ink); padding: 12px 0;}
@@ -129,7 +131,7 @@ pre, code {white-space: pre-wrap; overflow-wrap: anywhere;}
 .web-brand {display: flex; align-items: center; gap: 20px; text-align: left; text-decoration: none; border: 0; padding: 0; white-space: nowrap; background: transparent; box-shadow: none;}
 .web-brand:hover:not(:disabled) {background: transparent; box-shadow: none; translate: none;}
 .web-brand:active:not(:disabled) {background: transparent; box-shadow: none; translate: 0 1px;}
-.web-wordmark {font-family: var(--serif); font-size: 32px; font-weight: 500; letter-spacing: .16em; color: var(--ink);}
+.web-wordmark {font-family: var(--serif); font-size: 31px; font-weight: 500; font-synthesis: none; letter-spacing: .16em; color: var(--ink);}
 .web-brand-name {display: inline-flex; align-items: baseline; gap: 9px; white-space: nowrap; font-style: normal;}
 .web-brand-separator {font-family: var(--serif); font-size: 16px; font-style: normal; font-weight: 400; letter-spacing: 0; color: var(--brass);}
 .web-latin-display, .web-atlas-title {font-family: var(--font-latin-display); font-style: italic; font-weight: 400; font-synthesis: none; letter-spacing: 0;}

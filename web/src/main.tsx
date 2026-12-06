@@ -4,6 +4,7 @@ import {BrowserWorkbenchController} from './local/controller';
 import {LocalDownloads} from './local/downloads';
 import {WebApp} from './WebApp';
 import '../../src/styles.css';
+import './typography-fonts.css';
 import './styles.css';
 import './orbit.css';
 import './i18n.css';

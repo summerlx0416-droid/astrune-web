@@ -83,7 +83,8 @@
 
 .game-keypad-title-row h4 {
   margin: 0;
-  font: 600 16px/1.35 var(--serif, Georgia, serif);
+  font: 500 17px/1.35 var(--serif, Georgia, serif);
+  font-synthesis: none;
   color: #24211c;
 }
 
@@ -206,6 +207,8 @@
 .game-keypad[data-cols="5"] .game-keypad-row-keys {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   max-width: 520px;
+  width: 100%;
+  margin-inline: auto;
 }
 
 /* Individual Ivory-Jade & Antique-Brass Circular Key */

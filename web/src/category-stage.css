@@ -128,9 +128,10 @@
 }
 
 .category-intro {display: grid; justify-items: start; min-width: 0; padding: 26px 0 4px;}
-.category-intro h3 {margin: 0; font: 600 22px/1.45 var(--serif);}
+.category-intro h3 {margin: 0; font: 500 23px/1.42 var(--serif); font-synthesis: none;}
 .category-intro > p {max-width: 44em; margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.75;}
 .category-intro .note-strip {justify-self: stretch; margin: 0 0 22px;}
+.category-intro .wt-trimmer {justify-self: stretch; width: 100%; margin-top: 18px;}
 .category-score .category-intro .category-actions {margin-block: 22px 4px;}
 .category-segment {display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: 14px 18px; width: 100%; margin-top: 20px;}
 .category-segment label {display: grid; gap: 7px; min-width: 0; color: var(--muted); font-size: 12px;}

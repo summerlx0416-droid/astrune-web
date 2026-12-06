@@ -1,9 +1,8 @@
 import {t} from '../../src/i18n/core';
 import {useLocale} from '../../src/i18n/react';
 import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
-import galaxyDetail from './assets/galaxy-v1/galaxy-detail-480.webp';
+import {AsciiNebulaStage} from './AsciiNebulaStage';
 import './welcome.css';
-import {DeferredImage} from './DeferredImage';
 import {StarScore, demoMelody} from './StarScore';
 
 const HORIZON_STRINGS = [
@@ -176,33 +175,116 @@ function AstrolabeSeal() {
   </svg>;
 }
 
+function DestinationAstrolabe({activeMode}: {activeMode: 'game' | 'piano' | 'guzheng' | null}) {
+  const starNodes: readonly [number, number, boolean][] = activeMode === 'game'
+    ? [[88, 92, true], [108, 92, false], [128, 92, true], [98, 112, false], [118, 112, true], [138, 112, false], [114, 132, true]]
+    : activeMode === 'piano'
+      ? [[84, 118, false], [96, 110, true], [108, 102, false], [120, 94, true], [132, 102, false], [144, 110, true]]
+      : activeMode === 'guzheng'
+        ? [[84, 132, true], [96, 122, false], [108, 112, true], [120, 102, false], [132, 92, true], [144, 84, true]]
+        : [[90, 118, false], [104, 106, true], [116, 96, true], [128, 108, false], [140, 98, true]];
+
+  return <svg className="web-destination-astrolabe" data-mode={activeMode ?? 'idle'} viewBox="0 0 220 220" fill="none" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="astrolabe-milky-glow" cx="52%" cy="48%" r="50%">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.82"/>
+        <stop offset="58%" stopColor="#FAF7F0" stopOpacity="0.34"/>
+        <stop offset="100%" stopColor="#F4EFE4" stopOpacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="114" cy="112" r="94" fill="url(#astrolabe-milky-glow)"/>
+    <g className="astrolabe-wheel" stroke="currentColor">
+      <circle cx="114" cy="112" r="78" strokeWidth="0.65" opacity="0.46"/>
+      <circle cx="114" cy="112" r="71" strokeWidth="0.55" strokeDasharray="1.2 3.8" opacity="0.44"/>
+      <circle cx="114" cy="112" r="46" strokeWidth="0.6" opacity="0.38"/>
+      {Array.from({length: 24}, (_, i) => {
+        const a = (i * Math.PI) / 12;
+        const r0 = i % 6 === 0 ? 70.5 : i % 2 === 0 ? 73.5 : 75.2;
+        return <line key={i}
+          x1={114 + Math.cos(a) * r0}
+          y1={112 + Math.sin(a) * r0}
+          x2={114 + Math.cos(a) * 78}
+          y2={112 + Math.sin(a) * 78}
+          strokeWidth={i % 6 === 0 ? '0.8' : '0.5'}
+          opacity={i % 6 === 0 ? '0.62' : '0.35'}
+        />;
+      })}
+    </g>
+    <g className="astrolabe-orbit-primary" stroke="currentColor">
+      <ellipse cx="114" cy="112" rx="92" ry="31" strokeWidth="0.72" opacity="0.58"/>
+      <circle cx="203" cy="105" r="2.1" fill="currentColor" stroke="none" opacity="0.65"/>
+      <circle cx="25" cy="119" r="1.5" fill="currentColor" stroke="none" opacity="0.45"/>
+    </g>
+    <g className="astrolabe-orbit-secondary" stroke="currentColor">
+      <ellipse cx="114" cy="112" rx="84" ry="24" strokeWidth="0.58" strokeDasharray="2.2 3.6" opacity="0.42"/>
+    </g>
+    <g className="astrolabe-strings" stroke="currentColor">
+      {[90, 98, 106, 114, 122, 130, 138].map((x, idx) => {
+        const half = Math.sqrt(Math.max(0, 44 * 44 - (x - 114) * (x - 114))) - 4;
+        return <line key={x} x1={x} y1={112 - half} x2={x} y2={112 + half} strokeWidth={idx === 3 ? '0.75' : '0.5'} opacity={idx === 3 ? '0.52' : '0.30'}/>;
+      })}
+    </g>
+    <g className="astrolabe-constellation">
+      <polyline
+        points={starNodes.map(([x, y]) => `${x},${y}`).join(' ')}
+        stroke="currentColor"
+        strokeWidth="0.65"
+        strokeDasharray="1.8 2.6"
+        opacity="0.48"
+      />
+      {starNodes.map(([x, y, major], idx) => (
+        <g key={idx} transform={`translate(${x} ${y})`} className={major ? 'is-major' : undefined}>
+          <circle r={major ? 4.8 : 3.2} className="astrolabe-node-halo"/>
+          {major
+            ? <path d="M0 -3.8 L0.9 -0.9 L3.8 0 L0.9 0.9 L0 3.8 L-0.9 0.9 L-3.8 0 L-0.9 -0.9 Z" className="astrolabe-node-core"/>
+            : <circle r="1.45" className="astrolabe-node-core"/>}
+        </g>
+      ))}
+    </g>
+  </svg>;
+}
+
 export function Welcome({section, ready, unavailable = false, locked, onCreate, onRestore, onGuide, onNavigate}: {
   section: string; ready: boolean; unavailable?: boolean; locked: boolean; onCreate: () => void; onRestore: () => void; onGuide: () => void;
   onNavigate: (page: 'game' | 'piano' | 'guzheng') => void;
 }) {
   const locale = useLocale();
   const mode = section === '游戏谱' ? 'game' : section === '钢琴谱' ? 'piano' : section === '古筝谱' ? 'guzheng' : 'notes';
-  const scoreExample = <figure className="welcome-score"><figcaption><small>ASTRUNE　/　01</small><strong>{t('旋律手稿')}</strong></figcaption><svg viewBox="0 0 360 90" aria-hidden="true">{[30, 38, 46, 54, 62].map(y => <path key={y} d={`M8 ${y}h344`} stroke="currentColor" opacity=".32"/>)}{[62, 58, 54, 46, 50, 54, 58, 62].map((y, i) => <g key={i} fill="currentColor"><ellipse cx={32 + i * 42} cy={y} rx="5" ry="3.6"/><path d={`M${36 + i * 42} ${y}v-24`} stroke="currentColor"/></g>)}</svg><p>1　2　3　5　 |　4　3　2　1</p><small>{t('同一段旋律 · 五线谱与简谱示意')}</small></figure>;
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState<'game' | 'piano' | 'guzheng' | null>(null);
+  const nebulaPulseRef = useRef<((x: number, y: number, strong?: boolean) => void) | null>(null);
   const plates = useMemo(() => (['game', 'piano', 'guzheng'] as const).map(id =>
     ({id, mode: id, notes: demoMelody, anchor: `[data-star-plate="${id}"]`, idle: false, dim: true})), []);
   return <section className="web-welcome" aria-labelledby="welcome-title">
-    <div className="welcome-lead" onPointerMove={event => {
-      if (event.pointerType !== 'mouse' || !matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
-      const hero = event.currentTarget, box = hero.getBoundingClientRect();
-      const x = event.clientX - box.left, y = event.clientY - box.top;
-      hero.style.setProperty('--sky-x', `${x}px`); hero.style.setProperty('--sky-y', `${y}px`);
-      hero.style.setProperty('--drift-x', `${(x / box.width - .5) * 20}px`); hero.style.setProperty('--drift-y', `${(y / box.height - .5) * 10}px`);
-      hero.dataset.tracking = 'true';
-    }} onPointerLeave={event => {const hero = event.currentTarget; delete hero.dataset.tracking; hero.style.removeProperty('--drift-x'); hero.style.removeProperty('--drift-y');}}><svg className="welcome-constellation" viewBox="0 0 380 100" fill="none" aria-hidden="true" focusable="false"><path d="M12 76 L65 64 112 52 165 28 214 40 262 52 313 64 363 76" stroke="#9bc6eb" strokeWidth="1"/>{[[12, 76], [65, 64], [112, 52], [165, 28], [214, 40], [262, 52], [313, 64], [363, 76]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><circle r={i === 3 ? 9 : 5} fill="#ffdfa6" opacity=".13"/><path d="M0 -5 1.4 -1.4 5 0 1.4 1.4 0 5 -1.4 1.4 -5 0 -1.4 -1.4Z" fill="#ffe5b5"/></g>)}</svg><div><small className="welcome-label"><i aria-hidden="true"/> ASTRUNE　/　STUDIO</small>
+    <div className="welcome-lead"
+      onPointerMove={event => {
+        if (event.pointerType !== 'mouse') return;
+        const box = event.currentTarget.getBoundingClientRect();
+        nebulaPulseRef.current?.(event.clientX - box.left, event.clientY - box.top, false);
+      }}
+      onClick={event => {
+        if ((event.target as HTMLElement).closest('button, a')) return;
+        const box = event.currentTarget.getBoundingClientRect();
+        nebulaPulseRef.current?.(event.clientX - box.left, event.clientY - box.top, true);
+      }}>
+      <AsciiNebulaStage pointerPulseRef={nebulaPulseRef}/>
+      <div className="welcome-lead-copy">
+        <small className="welcome-label" lang="en"><i aria-hidden="true"/><span>Astrune</span><span className="welcome-label-sep">/</span><em>Studio</em></small>
         <h1 id="welcome-title">{t('把原曲转成乐谱')}</h1>
         <p>{t('导入音频或 MIDI，在本机校订音符，制作钢琴谱、古筝谱或游戏谱。')}</p>
         <div className="web-actions"><button className="primary" disabled={!ready || locked} onClick={onCreate}>{unavailable ? t('本机工作区不可用') : ready ? t('选择原曲') : t('正在打开本机工作区…')}<Glyph name="arrow"/></button>
           <button className="web-text-button" disabled={!ready || locked} onClick={onRestore}>{t('恢复工程')}</button></div>
-      </div><div className="welcome-desktop-score">{scoreExample}</div></div>
+      </div>
+    </div>
     <section className="web-destinations" aria-label={t('乐谱方向')}>
-      <div className="web-destination-art web-galaxy-reading"><DeferredImage src={galaxyDetail}
-        width={480} height={480} alt=""/><div><h2>{t('生成乐谱')}</h2><p>{t('选一种谱面，直接开始。')}</p><a href="/guides/audio-to-sheet-music.html" hrefLang={locale === 'zh' ? undefined : 'zh-CN'}>{t('从音频到乐谱的步骤')}<span aria-hidden="true">↗</span></a></div></div>
+      <div className="web-destination-art" data-preview={preview ?? undefined}>
+        <DestinationAstrolabe activeMode={preview ?? (mode === 'notes' ? null : mode)}/>
+        <div>
+          <span className="web-eyebrow" lang="en">Plate I · <em>Score Editions</em></span>
+          <h2>{t('生成乐谱')}</h2>
+          <p>{t('选一种谱面，直接开始。')}</p>
+          <a href="/guides/audio-to-sheet-music.html" hrefLang={locale === 'zh' ? undefined : 'zh-CN'}>{t('从音频到乐谱的步骤')}<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
       <div className="web-destination-list" onPointerLeave={() => setPreview(null)}><StarScore className="web-destination-stars" plates={plates} focus={preview}/>{([
         ['game', '01', '游戏谱', '原神预设与自定义键位', '键位适配 · 冲突检查'],
         ['piano', '02', '钢琴谱', '独立旋律与双手编配', '左右手 · 局部简化'],
@@ -218,7 +300,6 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
         <span className="web-destination-number">{number}</span><span><strong>{t(title)}</strong><span>{t(detail)}</span><small>{t(tools)}</small></span>
         <span className="web-destination-plate" data-star-plate={id} aria-hidden="true"/><Glyph name="arrow"/></button>)}</div>
     </section>
-    <details className="welcome-mobile-score"><summary>{t('查看谱面示例')}</summary>{scoreExample}</details>
     <div className="welcome-guide"><button className="web-text-button" onClick={onGuide}>{t('使用指引')}</button><a href={locale === 'zh' ? '/mp3-to-midi.html' : '/en/mp3-to-midi.html'}>{t('查看步骤与示例')}</a></div>
     <div className="web-version-note"><div><strong>{t('工程备份')}</strong><p>{t('导出完整工程包，可在其他浏览器恢复。')}</p></div><AstrolabeSeal/></div>
   </section>;
