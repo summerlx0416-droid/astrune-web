@@ -1,0 +1,436 @@
+/* Astrune Interactive Game Lyre KeyPad
+   Aesthetic: Ivory Jade & Antique Brass on Warm Xuan Paper (#FAF8F4), Starry Observatory accents */
+
+.game-keypad {
+  --kp-paper: #faf8f4;
+  --kp-navy: #101c30;
+  --kp-navy-soft: #16253d;
+  --kp-brass: #b88946;
+  --kp-copper: #9a4630;
+  --kp-starlight: #f3dbad;
+  --kp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 20px 0 8px;
+  padding: 18px clamp(14px, 2.6vw, 26px) 20px;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(243, 219, 173, 0.35), transparent 62%),
+    linear-gradient(180deg, #fcfbf8 0%, #f6f1e7 100%);
+  border: 1px solid rgba(184, 137, 70, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    0 10px 28px -20px rgba(16, 28, 48, 0.28),
+    0 2px 6px rgba(34, 39, 45, 0.05);
+}
+
+/* Subtle astronomical orbit arc behind the lyre console */
+.game-keypad::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: min(92%, 680px);
+  height: 210px;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  border-radius: 50%;
+  border: 1px dashed rgba(184, 137, 70, 0.24);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.game-keypad-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(184, 137, 70, 0.2);
+}
+
+.game-keypad-meta {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.game-keypad-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 10px/1.4 var(--mono, monospace);
+  letter-spacing: 0.14em;
+  color: #7c7263;
+}
+
+.game-keypad-eyebrow i {
+  width: 6px;
+  height: 6px;
+  background: var(--kp-brass);
+  transform: rotate(45deg);
+}
+
+.game-keypad-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.game-keypad-title-row h4 {
+  margin: 0;
+  font: 600 16px/1.35 var(--serif, Georgia, serif);
+  color: #24211c;
+}
+
+.game-keypad-usage {
+  font: 11px/1.4 var(--mono, monospace);
+  color: #7d7365;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-keypad-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.game-keypad-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #6f675b;
+}
+
+.game-keypad-legend .legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: 4px;
+}
+
+.game-keypad-legend .legend-dot.is-active {
+  background: linear-gradient(135deg, #f3dbad 0%, #b88946 100%);
+  border: 1px solid #9a4630;
+}
+
+.game-keypad-legend .legend-dot.is-upcoming {
+  background: transparent;
+  border: 1.5px dashed #b88946;
+}
+
+.web-shell .game-keypad button.game-keypad-kb-toggle,
+.game-keypad button.game-keypad-kb-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #2c2720;
+  background: linear-gradient(180deg, #fffdf9 0%, #f2ece0 100%);
+  border: 1px solid rgba(184, 137, 70, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 3px rgba(24, 20, 14, 0.08);
+  cursor: pointer;
+  transition:
+    background 180ms var(--kp-ease),
+    color 180ms var(--kp-ease),
+    border-color 180ms var(--kp-ease),
+    box-shadow 180ms var(--kp-ease);
+}
+
+.game-keypad button.game-keypad-kb-toggle:hover:not(:disabled) {
+  border-color: var(--kp-brass);
+  background: linear-gradient(180deg, #ffffff 0%, #efe6d5 100%);
+}
+
+.game-keypad button.game-keypad-kb-toggle[aria-pressed="true"] {
+  color: #f3dbad;
+  background: linear-gradient(145deg, #16253d 0%, #101c30 100%);
+  border-color: #b88946;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 3px 10px rgba(16, 28, 48, 0.25);
+}
+
+/* 3-Row Circular Key Array */
+.game-keypad-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.game-keypad-row {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.game-keypad-row-label {
+  display: grid;
+  gap: 2px;
+  text-align: right;
+  padding-right: 6px;
+  border-right: 1px solid rgba(184, 137, 70, 0.24);
+}
+
+.game-keypad-row-label strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: #463f35;
+}
+
+.game-keypad-row-label span {
+  font: 10px/1.2 var(--mono, monospace);
+  color: #8b8172;
+}
+
+.game-keypad-row-keys {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(6px, 1.4vw, 14px);
+  justify-items: center;
+}
+
+.game-keypad[data-cols="5"] .game-keypad-row-keys {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 520px;
+}
+
+/* Individual Ivory-Jade & Antique-Brass Circular Key */
+.web-shell .game-keypad button.game-key-btn,
+.game-keypad button.game-key-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: clamp(44px, 6.2vw, 62px);
+  min-width: 44px;
+  height: clamp(54px, 7.2vw, 72px);
+  min-height: 54px;
+  padding: 4px 0 2px;
+  border: 0;
+  background: transparent;
+  color: #2b2620;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: transform 150ms var(--kp-ease);
+}
+
+.game-keypad button.game-key-btn:hover:not(:disabled) {
+  background: transparent;
+}
+
+.game-key-cap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(40px, 5.4vw, 52px);
+  height: clamp(40px, 5.4vw, 52px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 26%, #fffefb 0%, #faf6ee 62%, #ece3d2 100%);
+  border: 1.25px solid rgba(184, 137, 70, 0.42);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -2px 4px rgba(154, 122, 74, 0.12),
+    0 3px 8px -2px rgba(28, 24, 18, 0.14),
+    0 1px 2px rgba(28, 24, 18, 0.08);
+  transition:
+    transform 140ms var(--kp-ease),
+    border-color 160ms var(--kp-ease),
+    background 160ms var(--kp-ease),
+    box-shadow 160ms var(--kp-ease);
+}
+
+.game-key-btn[data-used="false"] .game-key-cap {
+  border-color: rgba(184, 137, 70, 0.24);
+  opacity: 0.86;
+}
+
+.game-key-btn:hover .game-key-cap {
+  border-color: var(--kp-brass);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    0 5px 12px -3px rgba(154, 70, 48, 0.2),
+    0 0 0 2px rgba(243, 219, 173, 0.42);
+}
+
+/* Active / Pressed Tactile State */
+.game-key-btn[data-active="true"] .game-key-cap {
+  transform: translateY(1.5px) scale(0.965);
+  border-color: #9a4630;
+  background: radial-gradient(circle at 50% 30%, #fffaf0 0%, #f7e3ba 58%, #e4be7c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 0 0 3px rgba(243, 219, 173, 0.62),
+    0 0 16px rgba(184, 137, 70, 0.42);
+}
+
+.game-key-degree {
+  font: 600 clamp(16px, 2vw, 20px)/1 var(--serif, Georgia, serif);
+  color: #24201b;
+  transition: color 120ms var(--kp-ease);
+}
+
+.game-key-btn[data-used="false"] .game-key-degree {
+  color: #6d665b;
+}
+
+.game-key-btn[data-active="true"] .game-key-degree {
+  color: #7c2d19;
+}
+
+/* Octave Dots Above / Below Degree */
+.game-key-dots {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  gap: 2.5px;
+  pointer-events: none;
+}
+
+.game-key-dots.is-above {
+  top: 5px;
+}
+
+.game-key-dots.is-below {
+  bottom: 5px;
+}
+
+.game-key-dots i {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #3d362d;
+}
+
+.game-key-btn[data-active="true"] .game-key-dots i {
+  background: #7c2d19;
+}
+
+/* Keycap Letter Badge */
+.game-key-letter {
+  font: 600 10.5px/1.2 var(--mono, monospace);
+  letter-spacing: 0.04em;
+  color: #6b6357;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(184, 137, 70, 0.09);
+  transition: color 140ms var(--kp-ease), background-color 140ms var(--kp-ease);
+}
+
+.game-key-btn[data-active="true"] .game-key-letter {
+  color: #fff8ea;
+  background: #9a4630;
+}
+
+/* Concentric Ripple Wave on Note Strike */
+.game-key-ripple {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: clamp(40px, 5.4vw, 52px);
+  height: clamp(40px, 5.4vw, 52px);
+  margin-left: calc(clamp(40px, 5.4vw, 52px) * -0.5);
+  border-radius: 50%;
+  border: 1.6px solid rgba(184, 137, 70, 0.82);
+  box-shadow: 0 0 8px rgba(243, 219, 173, 0.55);
+  pointer-events: none;
+  animation: game-key-ripple-wave 560ms var(--kp-ease) forwards;
+}
+
+@keyframes game-key-ripple-wave {
+  0% {
+    opacity: 0.92;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.52);
+  }
+}
+
+/* 0.35s Lookahead Pre-Cue Breathing Ring */
+.game-key-precue {
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  width: calc(clamp(40px, 5.4vw, 52px) + 6px);
+  height: calc(clamp(40px, 5.4vw, 52px) + 6px);
+  margin-left: calc((clamp(40px, 5.4vw, 52px) + 6px) * -0.5);
+  border-radius: 50%;
+  border: 1.5px dashed rgba(184, 137, 70, 0.72);
+  pointer-events: none;
+  animation: game-key-precue-breathe 900ms ease-in-out infinite alternate;
+}
+
+@keyframes game-key-precue-breathe {
+  from {
+    opacity: 0.45;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 0.92;
+    transform: scale(1.06);
+  }
+}
+
+.game-keypad-hint {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(184, 137, 70, 0.24);
+  font-size: 12px;
+  color: #5b5347;
+}
+
+.game-keypad button:focus-visible {
+  outline: 2px solid #9a4630;
+  outline-offset: 2px;
+}
+
+@media (max-width: 680px) {
+  .game-keypad-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .game-keypad-row-label {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    text-align: left;
+    padding-right: 0;
+    border-right: 0;
+  }
+  .game-keypad-legend {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-keypad *,
+  .game-key-ripple,
+  .game-key-precue {
+    animation: none !important;
+    transition: none !important;
+  }
+  .game-key-ripple {
+    display: none;
+  }
+}

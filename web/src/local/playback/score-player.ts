@@ -8,19 +8,34 @@ export interface ScorePlaybackEvent {
   /** Linear performance velocity, 0..1, matching PerformanceNote. */
   velocity?: number;
 }
+export interface ScorePlaybackTempoPoint {
+  timeSec: number;
+  beat: number;
+  bpm: number;
+}
+export interface ScorePlaybackTimeSignature {
+  beat: number;
+  numerator: number;
+  denominator: number;
+}
 export interface ScorePlaybackInput {
   events: readonly ScorePlaybackEvent[];
   durationSec: number;
   kind: ScoreToneKind;
+  tempoMap?: readonly ScorePlaybackTempoPoint[];
+  timeSignatures?: readonly ScorePlaybackTimeSignature[];
 }
 export interface ScorePlaybackState {
   positionSec: number;
   durationSec: number;
   playing: boolean;
   preparing: boolean;
+  playbackRate: number;
+  metronome: boolean;
   kind?: ScoreToneKind;
   error?: string;
 }
+
 /** Game scores record a 0.05 s key press, but a plucked lyre keeps sounding. For listening only, each
  * note rings until its key is pressed again or 1.5 s pass, so no more voices sound than there are keys. */
 export function ringUntilRepeat(events: readonly ScorePlaybackEvent[], durationSec: number): ScorePlaybackEvent[] {
@@ -32,15 +47,91 @@ export function ringUntilRepeat(events: readonly ScorePlaybackEvent[], durationS
   }
   return result;
 }
+
 type FixedEvent = Required<ScorePlaybackEvent>;
-interface FixedInput {events: FixedEvent[]; durationSec: number; kind: ScoreToneKind; polyphony: number}
-interface Voice {oscillator: OscillatorNode; gain: GainNode; filter: BiquadFilterNode; start: number; end: number}
-const MAX_NOTES = 5000, MAX_SECONDS = 300, MAX_POLYPHONY = 32;
-const LOOKAHEAD_SEC = .12, TICK_MS = 25, MAX_QUEUED_VOICES = 64, MAX_NEW_VOICES = 32;
+interface MetronomeClick {timeSec: number; downbeat: boolean}
+interface FixedInput {
+  events: FixedEvent[];
+  clicks: MetronomeClick[];
+  durationSec: number;
+  kind: ScoreToneKind;
+  polyphony: number;
+}
+interface Voice {
+  oscillator: OscillatorNode;
+  gain: GainNode;
+  filter: BiquadFilterNode;
+  start: number;
+  end: number;
+}
+
+const MAX_NOTES = 5000, MAX_SECONDS = 300, MAX_POLYPHONY = 32, MAX_CLICKS = 4000;
+const LOOKAHEAD_SEC = .12, TICK_MS = 25, MAX_QUEUED_VOICES = 64, MAX_NEW_VOICES = 32, MAX_PREVIEW_VOICES = 12;
+const MIN_RATE = .4, MAX_RATE = 2;
 const MIN_GAIN = .00001;
 
 function requireValue(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
+}
+
+function nowMs(): number {
+  return typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+}
+
+function beatToSec(tempos: readonly ScorePlaybackTempoPoint[], beat: number): number {
+  let point = tempos[0];
+  for (const next of tempos) {
+    if (next.beat > beat + 1e-9) break;
+    point = next;
+  }
+  return point.timeSec + (beat - point.beat) * 60 / point.bpm;
+}
+
+function buildMetronomeClicks(
+  durationSec: number,
+  rawTempos?: readonly ScorePlaybackTempoPoint[],
+  rawSignatures?: readonly ScorePlaybackTimeSignature[],
+): MetronomeClick[] {
+  const validTempos = (rawTempos ?? [])
+    .filter(p => p && Number.isFinite(p.timeSec) && p.timeSec >= 0 && Number.isFinite(p.beat) && p.beat >= 0 && Number.isFinite(p.bpm) && p.bpm >= 20 && p.bpm <= 360)
+    .map(p => ({timeSec: p.timeSec, beat: p.beat, bpm: p.bpm}))
+    .sort((a, b) => a.beat - b.beat || a.timeSec - b.timeSec);
+  const tempos: ScorePlaybackTempoPoint[] = validTempos.length === 0
+    ? [{timeSec: 0, beat: 0, bpm: 120}]
+    : validTempos[0].beat > 0
+      ? [{timeSec: 0, beat: 0, bpm: validTempos[0].bpm}, ...validTempos]
+      : validTempos;
+
+  const validSigs = (rawSignatures ?? [])
+    .filter(s => s && Number.isFinite(s.beat) && s.beat >= 0 && Number.isInteger(s.numerator) && s.numerator >= 1 && s.numerator <= 32 && [1, 2, 4, 8, 16, 32].includes(s.denominator))
+    .map(s => ({beat: s.beat, numerator: s.numerator, denominator: s.denominator}))
+    .sort((a, b) => a.beat - b.beat);
+  const signatures: ScorePlaybackTimeSignature[] = validSigs.length === 0
+    ? [{beat: 0, numerator: 4, denominator: 4}]
+    : validSigs[0].beat > 0
+      ? [{beat: 0, numerator: 4, denominator: 4}, ...validSigs]
+      : validSigs;
+
+  const clicks: MetronomeClick[] = [];
+  let sigIndex = 0, barStart = 0;
+  while (clicks.length < MAX_CLICKS) {
+    while (sigIndex + 1 < signatures.length && signatures[sigIndex + 1].beat <= barStart + 1e-9) sigIndex++;
+    const sig = signatures[sigIndex];
+    const barLength = sig.numerator * 4 / sig.denominator;
+    const nextSigBeat = signatures[sigIndex + 1]?.beat ?? Infinity;
+    const barEnd = Math.min(barStart + barLength, nextSigBeat);
+    const step = sig.denominator === 8 && sig.numerator % 3 === 0 && sig.numerator > 3 ? 1.5 : 4 / sig.denominator;
+    if (!(step > 0) || !(barEnd > barStart + 1e-9)) break;
+    let pulse = 0;
+    for (let beat = barStart; beat < barEnd - 1e-9 && clicks.length < MAX_CLICKS; beat += step, pulse++) {
+      const sec = beatToSec(tempos, beat);
+      if (sec >= durationSec - 1e-4) return clicks;
+      if (sec >= 0) clicks.push({timeSec: sec, downbeat: pulse === 0});
+    }
+    if (beatToSec(tempos, barEnd) >= durationSec - 1e-4) break;
+    barStart = barEnd;
+  }
+  return clicks;
 }
 
 /** Copies caller data before any async operation, so later editor changes
@@ -64,26 +155,42 @@ function fixInput(input: ScorePlaybackInput): FixedInput {
   let active = 0, polyphony = 0;
   for (const boundary of boundaries) {active += boundary.change; polyphony = Math.max(polyphony, active);}
   requireValue(polyphony <= MAX_POLYPHONY, '此乐谱超过32音同时发声，请先减少声部或和弦；尚未开始播放');
-  return {events, durationSec: input.durationSec, kind: input.kind, polyphony: Math.max(1, polyphony)};
+  const clicks = buildMetronomeClicks(input.durationSec, input.tempoMap, input.timeSignatures);
+  return {events, clicks, durationSec: input.durationSec, kind: input.kind, polyphony: Math.max(1, polyphony)};
 }
 
 export class ScorePlayer {
   private input?: FixedInput;
-  private state: ScorePlaybackState = Object.freeze({positionSec: 0, durationSec: 0, playing: false, preparing: false});
+  private rate = 1;
+  private metronomeEnabled = false;
+  private state: ScorePlaybackState = Object.freeze({
+    positionSec: 0,
+    durationSec: 0,
+    playing: false,
+    preparing: false,
+    playbackRate: 1,
+    metronome: false,
+  });
   private readonly listeners = new Set<() => void>();
   private observer?: (state: ScorePlaybackState) => void;
   private context?: AudioContext;
   private master?: GainNode;
   private readonly waves = new Map<ScoreToneKind, PeriodicWave>();
   private readonly voices = new Set<Voice>();
+  private readonly metronomeVoices = new Set<Voice>();
+  private readonly previewVoices = new Set<Voice>();
   private readonly closing = new Set<Promise<void>>();
-  private timer?: number;
+  private timer?: ReturnType<typeof setInterval>;
+  private rafId?: number;
   private generation = 0;
   private disposed = false;
-  private origin = 0;
+  private wallOrigin = 0;
+  private baseScorePosition = 0;
   private position = 0;
   private pending: FixedEvent[] = [];
   private next = 0;
+  private pendingClicks: MetronomeClick[] = [];
+  private nextClick = 0;
   private lastNotification = 0;
   private maxScheduledVoices = 0;
 
@@ -95,8 +202,13 @@ export class ScorePlayer {
   };
   /** Operational diagnostics for resource verification, not product UI copy. */
   get diagnostics() {
-    return {scheduledVoices: this.voices.size, activeNodes: this.voices.size * 3 + (this.master ? 1 : 0),
-      timerActive: this.timer !== undefined, contextState: this.context?.state ?? 'none', maxScheduledVoices: this.maxScheduledVoices};
+    return {
+      scheduledVoices: this.voices.size,
+      activeNodes: (this.voices.size + this.metronomeVoices.size + this.previewVoices.size) * 3 + (this.master ? 1 : 0),
+      timerActive: this.timer !== undefined || this.rafId !== undefined,
+      contextState: this.context?.state ?? 'none',
+      maxScheduledVoices: this.maxScheduledVoices,
+    };
   }
 
   /** Resolves once playback starts, not when the complete score finishes. */
@@ -105,20 +217,25 @@ export class ScorePlayer {
     this.observer = onState;
     this.generation++;
     this.silence();
-    void this.closeContext();
     this.position = 0;
+    this.baseScorePosition = 0;
     this.input = undefined;
     try {this.input = fixInput(input);}
-    catch (error) {this.publish({kind: undefined, positionSec: 0, durationSec: 0, playing: false, preparing: false, error: this.errorText(error)}); throw error;}
+    catch (error) {
+      this.publish({kind: undefined, positionSec: 0, durationSec: 0, playing: false, preparing: false, error: this.errorText(error)});
+      throw error;
+    }
     await this.begin();
   }
 
   pause(): void {
     if (this.disposed) return;
     this.position = this.currentPosition();
+    this.baseScorePosition = this.position;
     this.generation++;
     this.silence();
     this.publish({playing: false, preparing: false, positionSec: this.position});
+    this.suspendIfIdle();
   }
 
   async resume(): Promise<void> {
@@ -132,66 +249,177 @@ export class ScorePlayer {
   async seek(positionSec: number): Promise<void> {
     requireValue(!this.disposed && this.input, '请先选择已经生成的乐谱');
     requireValue(Number.isFinite(positionSec) && positionSec >= 0 && positionSec <= this.input.durationSec, '播放位置超出乐谱范围');
-    const resume = this.state.playing || this.state.preparing;
+    const shouldResume = this.state.playing || this.state.preparing;
     this.generation++;
     this.silence();
     this.position = positionSec;
+    this.baseScorePosition = positionSec;
     this.publish({playing: false, preparing: false, positionSec});
-    if (resume && positionSec < this.input.durationSec) await this.begin();
+    if (shouldResume && positionSec < this.input.durationSec) await this.begin();
+    else this.suspendIfIdle();
+  }
+
+  async setPlaybackRate(rate: number): Promise<void> {
+    requireValue(!this.disposed, '播放器已释放，请重新打开模拟演奏');
+    requireValue(Number.isFinite(rate) && rate >= MIN_RATE && rate <= MAX_RATE, '播放倍速必须在0.4至2之间');
+    if (this.state.playing && this.context && this.input) {
+      const pos = this.currentPosition();
+      this.rate = rate;
+      this.releaseScheduledVoices();
+      this.anchorSchedule(this.context, this.input, pos, .006);
+      this.publish({playbackRate: rate, positionSec: pos});
+      this.tick(false);
+      return;
+    }
+    this.rate = rate;
+    this.publish({playbackRate: rate});
+  }
+
+  setMetronome(enabled: boolean): void {
+    if (this.disposed) return;
+    const next = Boolean(enabled);
+    this.metronomeEnabled = next;
+    if (!next) {
+      for (const voice of [...this.metronomeVoices]) this.releaseVoiceFrom(voice, this.metronomeVoices);
+    } else if (this.state.playing && this.context && this.input) {
+      const pos = this.currentPosition();
+      while (this.nextClick < this.pendingClicks.length && this.pendingClicks[this.nextClick].timeSec < pos - .005) {
+        this.nextClick++;
+      }
+      this.tick();
+    }
+    this.publish({metronome: next});
+  }
+
+  async playNotePreview(pitch: number, kind?: ScoreToneKind, durationSec = .42): Promise<void> {
+    requireValue(!this.disposed, '播放器已释放，请重新打开模拟演奏');
+    requireValue(Number.isInteger(pitch) && pitch >= 0 && pitch <= 127, '音高必须是0至127的整数');
+    requireValue(Number.isFinite(durationSec) && durationSec > 0 && durationSec <= 5, '试弹时长必须在0至5秒之间');
+    const toneKind: ScoreToneKind = kind ?? this.state.kind ?? 'game';
+    requireValue(['piano', 'guzheng', 'game'].includes(toneKind), '不支持的模拟乐器');
+    const context = this.ensureContext();
+    if (context.state !== 'running') await context.resume();
+    if (this.disposed || context !== this.context || context.state !== 'running') return;
+    while (this.previewVoices.size >= MAX_PREVIEW_VOICES) {
+      const oldest = this.previewVoices.values().next().value;
+      if (!oldest) break;
+      this.releaseVoiceFrom(oldest, this.previewVoices);
+    }
+    const start = context.currentTime + .002;
+    const end = start + durationSec;
+    const oscillator = context.createOscillator(), gain = context.createGain(), filter = context.createBiquadFilter();
+    const voice: Voice = {oscillator, gain, filter, start, end};
+    this.previewVoices.add(voice);
+    try {
+      const decay = toneKind === 'piano' ? 1.35 : toneKind === 'guzheng' ? .72 : 2.4;
+      const amplitude = .22;
+      const attack = Math.min(.005, durationSec * .18), release = Math.min(.04, durationSec * .28);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(amplitude, start + attack);
+      gain.gain.exponentialRampToValueAtTime(Math.max(MIN_GAIN, amplitude * Math.exp(-Math.max(0, durationSec - release) / decay)), end - release);
+      gain.gain.linearRampToValueAtTime(0, end);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(toneKind === 'guzheng' ? 10500 : toneKind === 'piano' ? 7200 : 4700, start);
+      filter.Q.value = .4;
+      oscillator.setPeriodicWave(this.wave(toneKind, context));
+      oscillator.frequency.value = 440 * Math.pow(2, (pitch - 69) / 12);
+      oscillator.connect(filter); filter.connect(gain); gain.connect(context.destination);
+      oscillator.onended = () => this.releaseVoiceFrom(voice, this.previewVoices);
+      oscillator.start(start); oscillator.stop(end);
+    } catch (error) {
+      this.releaseVoiceFrom(voice, this.previewVoices);
+      throw error;
+    }
   }
 
   async stop(): Promise<void> {
     this.generation++;
     this.silence();
     this.position = 0;
+    this.baseScorePosition = 0;
     this.publish({positionSec: 0, playing: false, preparing: false, error: undefined});
-    await this.closeContext();
-    await Promise.all([...this.closing]);
+    this.suspendIfIdle();
   }
 
   async dispose(): Promise<void> {
     this.disposed = true;
-    await this.stop();
+    this.generation++;
+    this.silence(true);
+    this.position = 0;
+    this.baseScorePosition = 0;
+    this.publish({positionSec: 0, playing: false, preparing: false, error: undefined});
+    await this.closeContext();
+    await Promise.all([...this.closing]);
     this.input = undefined;
     this.pending = [];
+    this.pendingClicks = [];
     this.observer = undefined;
     this.listeners.clear();
   }
 
   private currentPosition(): number {
-    return this.state.playing && this.context && this.input
-      ? Math.min(this.input.durationSec, Math.max(0, this.context.currentTime - this.origin)) : this.position;
+    if (!this.state.playing || !this.context || !this.input) return this.position;
+    const elapsed = (this.context.currentTime - this.wallOrigin) * this.rate;
+    return Math.min(this.input.durationSec, Math.max(this.baseScorePosition, this.baseScorePosition + elapsed));
+  }
+
+  private ensureContext(polyphony?: number): AudioContext {
+    let context = this.context;
+    if (!context || context.state === 'closed') {
+      const g = globalThis as typeof globalThis & {AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext};
+      const w = typeof window !== 'undefined' ? (window as Window & typeof globalThis & {webkitAudioContext?: typeof AudioContext}) : undefined;
+      const Constructor = g.AudioContext ?? g.webkitAudioContext ?? w?.AudioContext ?? w?.webkitAudioContext;
+      requireValue(Constructor, '浏览器不支持本机音频播放');
+      this.waves.clear();
+      context = new Constructor({latencyHint: 'interactive'});
+      this.context = context;
+      this.master = context.createGain();
+      this.master.gain.value = .72 / Math.max(1, polyphony ?? 1);
+      this.master.connect(context.destination);
+    } else if (polyphony !== undefined && this.master) {
+      this.master.gain.value = .72 / Math.max(1, polyphony);
+    }
+    return context;
+  }
+
+  private anchorSchedule(context: AudioContext, fixed: FixedInput, scorePosition: number, leadSec: number): void {
+    this.position = scorePosition;
+    this.baseScorePosition = scorePosition;
+    this.wallOrigin = context.currentTime + leadSec;
+    this.pending = fixed.events.filter(event => event.startSec + event.durationSec > scorePosition);
+    this.next = 0;
+    this.pendingClicks = fixed.clicks.filter(click => click.timeSec >= scorePosition - 1e-4);
+    this.nextClick = 0;
   }
 
   private async begin(): Promise<void> {
     const fixed = this.input!;
     const generation = ++this.generation;
-    this.publish({kind: fixed.kind, durationSec: fixed.durationSec, positionSec: this.position, playing: false, preparing: true, error: undefined});
+    this.publish({
+      kind: fixed.kind,
+      durationSec: fixed.durationSec,
+      positionSec: this.position,
+      playbackRate: this.rate,
+      metronome: this.metronomeEnabled,
+      playing: false,
+      preparing: true,
+      error: undefined,
+    });
     try {
-      let context = this.context;
-      if (!context || context.state === 'closed') {
-        const Constructor = window.AudioContext ?? (window as Window & {webkitAudioContext?: typeof AudioContext}).webkitAudioContext;
-        requireValue(Constructor, '浏览器不支持本机音频播放');
-        context = new Constructor({latencyHint: 'interactive'});
-        this.context = context;
-        this.master = context.createGain();
-        // Normalized periodic waves and a fixed maximum simultaneous count
-        // keep the sum below clipping, without a heavyweight effects graph.
-        this.master.gain.value = .72 / fixed.polyphony;
-        this.master.connect(context.destination);
-      }
-      await context.resume();
+      const context = this.ensureContext(fixed.polyphony);
+      if (context.state !== 'running') await context.resume();
       // A late Safari/permission resume belongs to the generation that
       // requested it. It must not schedule the next score or undo pause.
       if (generation !== this.generation || this.disposed || context !== this.context) return;
       requireValue(context.state === 'running', '浏览器尚未允许播放，请点击模拟演奏重试');
-      this.pending = fixed.events.filter(event => event.startSec + event.durationSec > this.position);
-      this.next = 0;
-      this.origin = context.currentTime + .01 - this.position;
-      this.lastNotification = 0;
-      this.publish({playing: true, preparing: false, positionSec: this.position});
-      this.tick();
-      if (this.state.playing) this.timer = window.setInterval(() => this.tick(), TICK_MS);
+      this.anchorSchedule(context, fixed, this.position, .01);
+      this.lastNotification = -Infinity;
+      this.publish({playing: true, preparing: false, positionSec: this.position, playbackRate: this.rate, metronome: this.metronomeEnabled});
+      this.tick(false);
+      if (this.state.playing) {
+        this.timer = globalThis.setInterval(() => this.tick(), TICK_MS);
+        this.scheduleRaf();
+      }
     } catch (error) {
       if (generation !== this.generation || this.disposed) return;
       this.fail(error);
@@ -199,33 +427,64 @@ export class ScorePlayer {
     }
   }
 
-  private tick(): void {
+  private scheduleRaf(): void {
+    if (this.rafId !== undefined || !this.state.playing) return;
+    if (typeof globalThis.requestAnimationFrame !== 'function') return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    this.rafId = globalThis.requestAnimationFrame(() => {
+      this.rafId = undefined;
+      if (!this.state.playing) return;
+      this.tick();
+      this.scheduleRaf();
+    });
+  }
+
+  private tick(allowNotify = true): void {
     const context = this.context, fixed = this.input;
     if (!context || !fixed || !this.state.playing) return;
     try {
       requireValue(context.state === 'running', '音频播放已被浏览器中断，请重新点击播放');
-      const position = this.currentPosition(), horizon = position + LOOKAHEAD_SEC;
+      const position = this.currentPosition(), horizon = position + LOOKAHEAD_SEC * this.rate;
       let created = 0;
       while (this.next < this.pending.length && this.pending[this.next].startSec <= horizon && this.voices.size < MAX_QUEUED_VOICES && created < MAX_NEW_VOICES) {
         const event = this.pending[this.next];
-        // Zero velocity explicitly means silence, so it does not consume a
-        // sounding voice or turn the exponential envelope's floor into audio.
-        if (event.velocity === 0) {this.next++; created++; continue;}
-        // Never silently skip score notes after throttled background timers
-        // or a device that cannot meet this score's scheduling density.
-        requireValue(event.startSec + event.durationSec > position, '设备未能及时安排全部音符，演奏已停止；请减少声部或缩短乐谱后重试');
+        // Zero velocity means silence; expired short notes after background timer jitter
+        // are safely skipped rather than aborting the entire score playback.
+        if (event.velocity === 0 || event.startSec + event.durationSec <= position) {
+          this.next++;
+          created++;
+          continue;
+        }
         this.schedule(event, fixed.kind, context);
         this.next++;
         created++;
+      }
+      if (this.metronomeEnabled) {
+        while (this.nextClick < this.pendingClicks.length && this.pendingClicks[this.nextClick].timeSec <= horizon) {
+          const click = this.pendingClicks[this.nextClick++];
+          if (click.timeSec + .02 * this.rate < position) continue;
+          this.scheduleMetronomeClick(click, context);
+        }
+      } else {
+        while (this.nextClick < this.pendingClicks.length && this.pendingClicks[this.nextClick].timeSec < position) {
+          this.nextClick++;
+        }
       }
       this.position = position;
       if (position >= fixed.durationSec) {
         this.silence();
         this.publish({positionSec: fixed.durationSec, playing: false, preparing: false});
-        void this.closeContext();
-      } else if (performance.now() - this.lastNotification >= 100) {
-        this.lastNotification = performance.now();
-        this.publish({positionSec: position});
+        this.suspendIfIdle();
+      } else {
+        const hidden = typeof document !== 'undefined' && document.hidden;
+        if (allowNotify) {
+          const now = nowMs();
+          if (now - this.lastNotification >= (hidden ? 100 : 20)) {
+            this.lastNotification = now;
+            this.publish({positionSec: position});
+          }
+        }
+        if (!hidden) this.scheduleRaf();
       }
     } catch (error) {this.fail(error);}
   }
@@ -241,10 +500,11 @@ export class ScorePlayer {
   }
 
   private schedule(event: FixedEvent, kind: ScoreToneKind, context: AudioContext): void {
-    const start = Math.max(context.currentTime + .002, this.origin + event.startSec);
-    const end = this.origin + event.startSec + event.durationSec;
-    requireValue(end > start, '音符时间过密，设备无法完成本次模拟演奏');
-    const age = Math.max(0, start - this.origin - event.startSec), remaining = end - start;
+    const rawStart = this.wallOrigin + (event.startSec - this.baseScorePosition) / this.rate;
+    const start = Math.max(context.currentTime + .002, rawStart);
+    const end = this.wallOrigin + (event.startSec + event.durationSec - this.baseScorePosition) / this.rate;
+    if (end <= start) return;
+    const age = Math.max(0, (start - rawStart) * this.rate), remaining = end - start;
     const oscillator = context.createOscillator(), gain = context.createGain(), filter = context.createBiquadFilter();
     const voice: Voice = {oscillator, gain, filter, start, end};
     this.voices.add(voice);
@@ -255,7 +515,7 @@ export class ScorePlayer {
       const attack = Math.min(.006, remaining * .2), release = Math.min(.035, remaining * .25);
       gain.gain.setValueAtTime(0, start);
       gain.gain.linearRampToValueAtTime(amplitude, start + attack);
-      gain.gain.exponentialRampToValueAtTime(Math.max(MIN_GAIN, amplitude * Math.exp(-(remaining - release) / decay)), end - release);
+      gain.gain.exponentialRampToValueAtTime(Math.max(MIN_GAIN, amplitude * Math.exp(-Math.max(0, remaining - release) / decay)), end - release);
       gain.gain.linearRampToValueAtTime(0, end);
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(kind === 'guzheng' ? 10500 : kind === 'piano' ? 7200 : 4700, start);
@@ -263,23 +523,75 @@ export class ScorePlayer {
       oscillator.setPeriodicWave(this.wave(kind, context));
       oscillator.frequency.value = 440 * Math.pow(2, (event.pitch - 69) / 12);
       oscillator.connect(filter); filter.connect(gain); gain.connect(this.master!);
-      oscillator.onended = () => this.releaseVoice(voice);
+      oscillator.onended = () => this.releaseVoiceFrom(voice, this.voices);
       oscillator.start(start); oscillator.stop(end);
-    } catch (error) {this.releaseVoice(voice); throw error;}
+    } catch (error) {this.releaseVoiceFrom(voice, this.voices); throw error;}
   }
 
-  private releaseVoice(voice: Voice): void {
-    if (!this.voices.delete(voice)) return;
+  private scheduleMetronomeClick(click: MetronomeClick, context: AudioContext): void {
+    const rawStart = this.wallOrigin + (click.timeSec - this.baseScorePosition) / this.rate;
+    const start = Math.max(context.currentTime + .001, rawStart);
+    const end = start + .022;
+    const oscillator = context.createOscillator(), gain = context.createGain(), filter = context.createBiquadFilter();
+    const voice: Voice = {oscillator, gain, filter, start, end};
+    this.metronomeVoices.add(voice);
+    try {
+      const baseFreq = click.downbeat ? 1040 : 760;
+      const peak = click.downbeat ? .15 : .095;
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(baseFreq * 1.05, start);
+      oscillator.frequency.exponentialRampToValueAtTime(baseFreq, start + .012);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2400, start);
+      filter.Q.value = .6;
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(peak, start + .0015);
+      gain.gain.exponentialRampToValueAtTime(MIN_GAIN, start + .0195);
+      gain.gain.linearRampToValueAtTime(0, end);
+      oscillator.connect(filter); filter.connect(gain); gain.connect(context.destination);
+      oscillator.onended = () => this.releaseVoiceFrom(voice, this.metronomeVoices);
+      oscillator.start(start); oscillator.stop(end);
+    } catch (error) {
+      this.releaseVoiceFrom(voice, this.metronomeVoices);
+      throw error;
+    }
+  }
+
+  private releaseVoiceFrom(voice: Voice, pool: Set<Voice>): void {
+    if (!pool.delete(voice)) return;
     voice.oscillator.onended = null;
     try {voice.oscillator.stop();} catch {/* It may have already ended. */}
     voice.oscillator.disconnect(); voice.filter.disconnect(); voice.gain.disconnect();
   }
 
-  private silence(): void {
-    if (this.timer !== undefined) {window.clearInterval(this.timer); this.timer = undefined;}
-    for (const voice of [...this.voices]) this.releaseVoice(voice);
+  private releaseScheduledVoices(includePreview = false): void {
+    for (const voice of [...this.voices]) this.releaseVoiceFrom(voice, this.voices);
+    for (const voice of [...this.metronomeVoices]) this.releaseVoiceFrom(voice, this.metronomeVoices);
+    if (includePreview) {
+      for (const voice of [...this.previewVoices]) this.releaseVoiceFrom(voice, this.previewVoices);
+    }
+  }
+
+  private silence(includePreview = false): void {
+    if (this.timer !== undefined) {globalThis.clearInterval(this.timer); this.timer = undefined;}
+    if (this.rafId !== undefined && typeof globalThis.cancelAnimationFrame === 'function') {
+      globalThis.cancelAnimationFrame(this.rafId);
+      this.rafId = undefined;
+    }
+    this.rafId = undefined;
+    this.releaseScheduledVoices(includePreview);
     this.pending = [];
     this.next = 0;
+    this.pendingClicks = [];
+    this.nextClick = 0;
+  }
+
+  private suspendIfIdle(): void {
+    const context = this.context;
+    if (!context || this.disposed || this.state.playing || this.state.preparing || this.previewVoices.size > 0) return;
+    if (context.state === 'running' && typeof context.suspend === 'function') {
+      void context.suspend().catch(() => { /* Best-effort power saving when idle. */ });
+    }
   }
 
   private closeContext(): Promise<void> {
@@ -296,10 +608,11 @@ export class ScorePlayer {
 
   private fail(error: unknown): void {
     this.position = this.currentPosition();
+    this.baseScorePosition = this.position;
     this.generation++;
     this.silence();
     this.publish({positionSec: this.position, playing: false, preparing: false, error: this.errorText(error)});
-    void this.closeContext();
+    this.suspendIfIdle();
   }
 
   private errorText(error: unknown): string {return error instanceof Error ? error.message : '本机模拟演奏失败，请重试';}
