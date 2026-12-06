@@ -3,7 +3,7 @@ import * as THREE from './assets/vendor/three/three.module.min.js';
 /** Melody star chart. Real notes become engraved stars that regroup into each score's
  * own layout: a free melody line, the 3 x 7 game keys, a grand staff, 21 guzheng strings.
  * The converter uses a fifth layout, a waveform sketch that is not note data. */
-const INK = 0x58616a, ACCENT = 0xa74731;
+const INK = 0x334762, ACCENT = 0xc25432;
 const KEYS = ['ZXCVBNM', 'ASDFGHJ', 'QWERTYU'];
 // Semitone to C-major scale degree; sharps fold down to their natural, as on a 21-key game lyre.
 const DEGREE = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -54,11 +54,11 @@ const starFragment = `uniform vec3 ink; uniform vec3 accent; uniform float head;
   }`;
 const rippleVertex = `attribute float born; uniform float time; uniform float ratio; uniform float sprite; varying float vAge;
   void main(){vAge=(time-born)/.95;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=(vAge<0.||vAge>1.)?0.:sprite*ratio;}`;
-const rippleFragment = `uniform vec3 accent; uniform float sprite; varying float vAge;
+const rippleFragment = `uniform vec3 accent; uniform float sprite; uniform float fade; varying float vAge;
   void main(){
     vec2 p=(gl_PointCoord*2.-1.)*sprite*.5; float r=length(p);
     float e=1.-pow(1.-vAge,3.); float radius=4.+e*(sprite*.5-6.); float aa=max(fwidth(r),.5)*.8;
-    float a=(1.-smoothstep(.5-aa,.5+aa,abs(r-radius)))*(1.-vAge)*.85;
+    float a=(1.-smoothstep(.5-aa,.5+aa,abs(r-radius)))*(1.-vAge)*.85*fade;
     if(a<.01)discard;
     gl_FragColor=vec4(accent,a);
     #include <colorspace_fragment>
@@ -109,13 +109,13 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
     const ripplePosition = new THREE.BufferAttribute(new Float32Array(rippleCount * 3), 3), rippleBorn = new THREE.BufferAttribute(new Float32Array(rippleCount).fill(-9), 1);
     rippleGeometry.setAttribute('position', ripplePosition); rippleGeometry.setAttribute('born', rippleBorn);
     const rippleMaterial = new THREE.ShaderMaterial({transparent: true, depthTest: false, depthWrite: false, vertexShader: rippleVertex, fragmentShader: rippleFragment,
-      uniforms: {accent: {value: accent}, time: {value: 0}, ratio: {value: ratio}, sprite: {value: rippleSprite}}});
+      uniforms: {accent: {value: accent}, time: {value: 0}, ratio: {value: ratio}, sprite: {value: rippleSprite}, fade: {value: 1}}});
     const ripples = new THREE.Points(rippleGeometry, rippleMaterial); ripples.frustumCulled = false; ripples.renderOrder = 4;
     const guides = {melody: new THREE.Group(), game: new THREE.Group(), piano: new THREE.Group(), guzheng: new THREE.Group(), wave: new THREE.Group()};
     for (const value of Object.values(guides)) group.add(value);
     group.add(sweep, lines, stars, ripples);
     return {
-      id: spec.id, anchor: spec.anchor, idle: spec.idle !== false, dim: spec.dim ?? false, limit, scene, camera, group, guides,
+      id: spec.id, anchor: spec.anchor, idle: spec.idle !== false, dim: spec.dim ?? false, hideUnfocused: spec.hideUnfocused ?? false, limit, scene, camera, group, guides,
       starGeometry, starMaterial, position, size, lit, bright, near, lineGeometry, linePosition, lineMaterial,
       sweepPosition, sweepMaterial, rippleGeometry, ripplePosition, rippleBorn, rippleMaterial, nextRipple: 0,
       mode: spec.mode, previous: spec.mode, morph: still ? 1 : 0, source: null, notes: [], edges: [], keys: [],
@@ -335,27 +335,39 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
       for (const material of Object.values(holder.userData.materials ?? {})) material.opacity = material.userData.base * alpha * plate.fade;
     }
     // Playback lights the sounding stars in the accent colour; each onset sends out a ripple.
-    let playing = false, position = 0;
-    if (plate.preview) {
-      const length = plate.span.end - plate.span.start + 1.4;
-      playing = true; position = plate.span.start + ((clock - plate.preview) * 1.1 % length);
-    } else if (cue) {const state = cue(); playing = !!state?.playing; position = state?.positionSec ?? 0;}
-    for (let i = 0; i < n; i++) {
-      const note = plate.notes[i], sounding = playing && position >= note.startSec && position < note.startSec + Math.max(.16, note.durationSec) ? 1 : 0;
-      if (sounding && !plate.sounding[i] && !still) ripple(plate, i);
-      plate.sounding[i] = sounding;
-      plate.litValue[i] = sounding ? Math.min(1, plate.litValue[i] + dt * 16) : Math.max(0, plate.litValue[i] - dt * 2.4);
+    const {ax} = bounds(plate), timeLine = true;
+    const externalCue = cue ? cue() : null;
+    const externalPlaying = !!externalCue?.playing;
+    let playing = false, position = 0, sweep = -1;
+    if (externalPlaying) {
+      playing = true;
+      position = externalCue.positionSec ?? 0;
+      sweep = clamp((position - plate.span.start) / Math.max(.5, plate.span.end - plate.span.start));
+    } else if (plate.preview && !still) {
+      playing = true;
+      if (plate.mode === 'game') {
+        const period = 5.0, activeSpan = 4.0, elapsed = (clock - plate.preview) % period;
+        if (elapsed <= activeSpan) sweep = elapsed / activeSpan;
+      } else {
+        const spanDur = Math.max(.5, plate.span.end - plate.span.start);
+        const cycle = spanDur + 1.15;
+        const elapsed = (clock - plate.preview) * 1.18 % cycle;
+        position = plate.span.start + elapsed;
+        if (elapsed <= spanDur + .12) sweep = clamp(elapsed / spanDur);
+      }
+    } else if (plate.idle && !still) {
+      const t = clock % SWEEP_SECONDS / 7;
+      if (t < 1) sweep = t;
     }
-    // The reading line: the playhead while playing, otherwise a slow idle pass across the chart.
-    const {ax} = bounds(plate), timeLine = plate.mode !== 'game';
-    let sweep = -1;
-    if (playing) sweep = clamp((position - plate.span.start) / Math.max(.5, plate.span.end - plate.span.start));
-    else if (plate.idle && !still) {const t = clock % SWEEP_SECONDS / 7; if (t < 1) sweep = t;}
-    plate.sweepOn += ((sweep >= 0 && timeLine ? 1 : 0) - plate.sweepOn) * Math.min(1, dt * 4);
+    plate.sweepOn += ((sweep >= 0 && timeLine ? 1 : 0) - plate.sweepOn) * Math.min(1, dt * 6);
     if (sweep >= 0) {
       if (plate.mode === 'guzheng') {
         const f = .04 + sweep * .92, [x0, y0] = stringAt(plate, 0, f), [x1, y1] = stringAt(plate, 20, f);
         plate.sweepPosition.setXYZ(0, x0, y0 - .06, 0); plate.sweepPosition.setXYZ(1, x1, y1 + .06, 0);
+      } else if (plate.mode === 'game') {
+        const game = gameLayout(plate), x0 = game.x(0) - game.step * .44, x1 = game.x(6) + game.step * .44;
+        const x = x0 + sweep * (x1 - x0);
+        plate.sweepPosition.setXYZ(0, x, -.82, 0); plate.sweepPosition.setXYZ(1, x, .82, 0);
       } else {
         const x = plate.mode === 'piano' ? -ax + .3 + sweep * (2 * ax - .3) : -ax + sweep * 2 * ax;
         plate.sweepPosition.setXYZ(0, x, -.9, 0); plate.sweepPosition.setXYZ(1, x, .9, 0);
@@ -363,7 +375,20 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
       plate.sweepPosition.needsUpdate = true; plate.sweepX = plate.sweepPosition.getX(0);
     }
     plate.sweepMaterial.color.copy(playing ? accent : ink);
-    plate.sweepMaterial.opacity = plate.sweepOn * (playing ? .55 : .2) * plate.fade;
+    plate.sweepMaterial.opacity = plate.sweepOn * (playing ? .64 : .28) * plate.fade;
+    for (let i = 0; i < n; i++) {
+      const note = plate.notes[i];
+      let sounding = 0;
+      if (!externalPlaying && plate.preview && plate.mode === 'game') {
+        const noteX = plate.current[i * 3];
+        sounding = sweep >= 0 && plate.sweepX >= noteX - .04 && plate.sweepX <= noteX + .24 ? 1 : 0;
+      } else {
+        sounding = playing && position >= note.startSec && position < note.startSec + Math.max(.16, note.durationSec) ? 1 : 0;
+      }
+      if (sounding && !plate.sounding[i] && !still) ripple(plate, i);
+      plate.sounding[i] = sounding;
+      plate.litValue[i] = sounding ? Math.min(1, plate.litValue[i] + dt * 16) : Math.max(0, plate.litValue[i] - dt * 2.4);
+    }
     // Stars near the reading line or the pointer show their engraved ring.
     const unit = plate.rect.h / 2, reach = 64 / unit;
     const wx = plate.pointer ? (plate.pointer.x / plate.rect.w * 2 - 1) * plate.aspect : 0, wy = plate.pointer ? 1 - plate.pointer.y / plate.rect.h * 2 : 0;
@@ -390,20 +415,25 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
       segments++;
     }
     plate.lineGeometry.setDrawRange(0, segments * 2); plate.linePosition.needsUpdate = true;
-    plate.fade += ((plate.dim && focus !== plate.id ? .55 : 1) - plate.fade) * Math.min(1, dt * 6);
+    const targetFade = plate.hideUnfocused && focus !== plate.id ? 0 : (plate.dim && focus !== plate.id ? .55 : 1);
+    plate.fade += (targetFade - plate.fade) * Math.min(1, dt * 10);
     plate.starMaterial.uniforms.fade.value = plate.fade;
+    plate.rippleMaterial.uniforms.fade.value = plate.fade;
     plate.rippleMaterial.uniforms.time.value = clock;
   }
   function busy() {
-    return plates.some(plate => plate.morph < 1 || plate.preview || plate.pointer || plate.litValue.some(value => value > 0) ||
-      Math.abs(plate.fade - (plate.dim && focus !== plate.id ? .55 : 1)) > .01) || !!cue?.()?.playing;
+    return plates.some(plate => {
+      const targetFade = plate.hideUnfocused && focus !== plate.id ? 0 : (plate.dim && focus !== plate.id ? .55 : 1);
+      return plate.morph < 1 || plate.preview || plate.pointer || plate.litValue.some(value => value > 0) ||
+        Math.abs(plate.fade - targetFade) > .01;
+    }) || !!cue?.()?.playing;
   }
   function render() {
     if (disposed || failed) return;
     renderer.setScissorTest(false); renderer.clear(); renderer.setScissorTest(true);
     for (const plate of plates) {
       const {x, y, w, h} = plate.rect;
-      if (w < 4 || h < 4 || !plate.notes.length) continue;
+      if (w < 4 || h < 4 || !plate.notes.length || plate.fade < .02) continue;
       renderer.setViewport(x, height - y - h, w, h); renderer.setScissor(x, height - y - h, w, h);
       renderer.render(plate.scene, plate.camera);
     }
@@ -436,20 +466,25 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
   }
   function plateAt(event) {
     const box = host.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top;
-    return {plate: plates.find(item => x >= item.rect.x && x <= item.rect.x + item.rect.w && y >= item.rect.y && y <= item.rect.y + item.rect.h), x, y};
+    const candidates = focus ? plates.filter(item => item.id === focus || !item.hideUnfocused) : plates;
+    return {plate: candidates.find(item => x >= item.rect.x && x <= item.rect.x + item.rect.w && y >= item.rect.y && y <= item.rect.y + item.rect.h), x, y};
   }
-  function point(event) {
+  function point(event, passiveHover = false) {
     const {plate, x, y} = plateAt(event);
     for (const item of plates) if (item !== plate) {item.pointer = null; item.hover = -1;}
-    if (!plate) {tip.hidden = true; host.style.cursor = ''; return;}
+    if (!plate) {tip.hidden = true; if (!passiveHover) host.style.cursor = ''; return;}
     plate.pointer = {x: x - plate.rect.x, y: y - plate.rect.y};
     const index = nearest(plate), changed = index !== plate.hover;
     plate.hover = index;
-    host.style.cursor = index >= 0 ? 'pointer' : '';
+    if (!passiveHover) host.style.cursor = index >= 0 ? 'pointer' : '';
     if (index >= 0) {
       const at = screen(plate, index);
       tip.textContent = label(plate, index); tip.hidden = false;
       tip.style.transform = `translate(${Math.round(plate.rect.x + at.x)}px, ${Math.round(plate.rect.y + at.y - 14)}px) translate(-50%, -100%)`;
+      if (changed && !still) {
+        ripple(plate, index);
+        plate.litValue[index] = Math.max(plate.litValue[index], .88);
+      }
       if (dragging && changed) strike(plate, index);
     } else tip.hidden = true;
     wake();
@@ -496,6 +531,12 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
       focus = id;
       for (const plate of plates) plate.preview = plate.id === id && !still ? clock || .001 : 0;
       wake();
+    },
+    pointClient(clientX, clientY) {
+      point({clientX, clientY}, true);
+    },
+    leavePointer() {
+      leave();
     },
     wake,
     dispose() {

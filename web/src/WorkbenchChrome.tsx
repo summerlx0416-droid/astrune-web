@@ -1,7 +1,8 @@
 import {t} from '../../src/i18n/core';
 import {useLocale} from '../../src/i18n/react';
-import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {AsciiNebulaStage, type NebulaPointerApi} from './AsciiNebulaStage';
+import {StarScore, demoMelody, type StarPlate, type StarPointerApi} from './StarScore';
 import './welcome.css';
 
 const HORIZON_STRINGS = [
@@ -243,92 +244,20 @@ function DestinationAstrolabe({activeMode}: {activeMode: 'game' | 'piano' | 'guz
   </svg>;
 }
 
-function DestinationCardConstellation({kind}: {kind: 'game' | 'piano' | 'guzheng'}) {
-  if (kind === 'game') {
-    const activeSet = new Set(['0-2', '0-4', '1-1', '1-3', '1-5', '2-4']);
-    const pathPts = '62,16 106,16 40,36 84,36 128,36 106,56';
-    return (
-      <svg className="deck-card-constellation" viewBox="0 0 184 72" fill="none" aria-hidden="true">
-        {Array.from({length: 3}, (_, r) =>
-          Array.from({length: 7}, (__, c) => {
-            const cx = 18 + c * 22;
-            const cy = 16 + r * 20;
-            const lit = activeSet.has(`${r}-${c}`);
-            return (
-              <g key={`${r}-${c}`}>
-                <circle cx={cx} cy={cy} r="6.4" stroke="currentColor" strokeWidth="0.7" opacity={lit ? '0.52' : '0.22'} />
-                {lit && <circle cx={cx} cy={cy} r="2.2" className="deck-star-dot" />}
-              </g>
-            );
-          }),
-        )}
-        <polyline points={pathPts} stroke="currentColor" strokeWidth="0.8" opacity="0.42" />
-        <g transform="translate(84 36)" className="deck-star-focus">
-          <circle r="9.5" className="deck-star-ripple" />
-          <path d="M0 -4.8 L1.1 -1.1 L4.8 0 L1.1 1.1 L0 4.8 L-1.1 1.1 L-4.8 0 L-1.1 -1.1 Z" className="deck-star-spark" />
-        </g>
-      </svg>
-    );
-  }
-  if (kind === 'piano') {
-    const notes: readonly [number, number, boolean][] = [
-      [20, 50, false], [42, 42, false], [64, 34, true], [88, 26, true], [112, 30, false], [136, 22, true], [160, 18, false],
-    ];
-    return (
-      <svg className="deck-card-constellation" viewBox="0 0 184 72" fill="none" aria-hidden="true">
-        {[18, 26, 34, 42, 50].map(y => (
-          <line key={y} x1="8" y1={y} x2="176" y2={y} stroke="currentColor" strokeWidth="0.65" opacity="0.25" />
-        ))}
-        <polyline
-          points={notes.map(([x, y]) => `${x},${y}`).join(' ')}
-          stroke="currentColor"
-          strokeWidth="0.8"
-          opacity="0.42"
-        />
-        {notes.map(([x, y, star], i) => (
-          <g key={i} transform={`translate(${x} ${y})`}>
-            {star ? (
-              <>
-                {i === 3 && <circle r="9.5" className="deck-star-ripple" />}
-                <path d="M0 -4.5 L1.05 -1.05 L4.5 0 L1.05 1.05 L0 4.5 L-1.05 1.05 L-4.5 0 L-1.05 -1.05 Z" className="deck-star-spark" />
-              </>
-            ) : (
-              <ellipse rx="3.4" ry="2.4" transform="rotate(-18)" className="deck-star-dot" />
-            )}
-          </g>
-        ))}
-      </svg>
-    );
-  }
-  const strings = [14, 22, 30, 38, 46, 54, 62];
-  const plucks: readonly [number, number, boolean][] = [
-    [28, 56, false], [52, 49, true], [78, 41, false], [104, 33, true], [130, 26, true], [154, 19, false],
-  ];
+function StageRefractionBackdrop({activeMode}: {activeMode: 'game' | 'piano' | 'guzheng'}) {
   return (
-    <svg className="deck-card-constellation" viewBox="0 0 184 72" fill="none" aria-hidden="true">
-      {strings.map((y, idx) => (
-        <line key={y} x1="10" y1={y + 4} x2="174" y2={y - 6} stroke="currentColor" strokeWidth={idx % 2 === 0 ? '0.7' : '0.55'} opacity="0.26" />
-      ))}
-      <polyline
-        points={plucks.map(([x, y]) => `${x},${y}`).join(' ')}
-        stroke="currentColor"
-        strokeWidth="0.8"
-        strokeDasharray="2 2.5"
-        opacity="0.44"
-      />
-      {plucks.map(([x, y, star], i) => (
-        <g key={i} transform={`translate(${x} ${y})`}>
-          {star ? (
-            <>
-              {i === 3 && <circle r="9.5" className="deck-star-ripple" />}
-              <path d="M0 -4.5 L1.05 -1.05 L4.5 0 L1.05 1.05 L0 4.5 L-1.05 1.05 L-4.5 0 L-1.05 -1.05 Z" className="deck-star-spark" />
-            </>
-          ) : (
-            <circle r="2.2" className="deck-star-dot" />
-          )}
-        </g>
-      ))}
-    </svg>
+    <div className="web-destinations-backdrop" data-stage-mode={activeMode} aria-hidden="true">
+      <span className="stage-aurora-orb stage-aurora-primary"/>
+      <span className="stage-aurora-orb stage-aurora-secondary"/>
+      <svg className="stage-meridian-svg" viewBox="0 0 960 360" fill="none">
+        <ellipse cx="640" cy="176" rx="340" ry="136" transform="rotate(-11 640 176)" stroke="currentColor" strokeWidth="0.85" strokeOpacity="0.22"/>
+        <ellipse cx="640" cy="176" rx="276" ry="98" transform="rotate(8 640 176)" stroke="currentColor" strokeWidth="0.75" strokeDasharray="3 5" strokeOpacity="0.20"/>
+        <circle cx="652" cy="174" r="144" stroke="currentColor" strokeWidth="0.7" strokeOpacity="0.16"/>
+        <line x1="250" y1="176" x2="940" y2="176" stroke="currentColor" strokeWidth="0.65" strokeDasharray="2 6" strokeOpacity="0.18"/>
+        <circle cx="312" cy="218" r="3" fill="currentColor" fillOpacity="0.26"/>
+        <circle cx="894" cy="112" r="2.6" fill="currentColor" fillOpacity="0.24"/>
+      </svg>
+    </div>
   );
 }
 
@@ -337,17 +266,33 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
   onNavigate: (page: 'game' | 'piano' | 'guzheng') => void;
 }) {
   const locale = useLocale();
+  const say = (zh: string, en: string, es: string) => locale === 'zh' ? zh : locale === 'en' ? en : es;
   const mode = section === '游戏谱' ? 'game' : section === '钢琴谱' ? 'piano' : section === '古筝谱' ? 'guzheng' : 'notes';
   const [preview, setPreview] = useState<'game' | 'piano' | 'guzheng' | null>(null);
   const nebulaApiRef = useRef<NebulaPointerApi | null>(null);
+  const starPointerRef = useRef<StarPointerApi | null>(null);
   const activeDeckCard = preview ?? (mode === 'notes' ? 'game' : mode);
+  const deckPlates = useMemo<StarPlate[]>(() => [
+    {id: 'guzheng', mode: 'guzheng', notes: demoMelody, anchor: '[data-star-plate="guzheng"]', hideUnfocused: true},
+    {id: 'piano', mode: 'piano', notes: demoMelody, anchor: '[data-star-plate="piano"]', hideUnfocused: true},
+    {id: 'game', mode: 'game', notes: demoMelody, anchor: '[data-star-plate="game"]', hideUnfocused: true},
+  ], []);
+
+  const deckCards = [
+    ['guzheng', '03', '古筝谱', '按弦位与技法制作简谱', '弦位 · 技法 · 简谱', '21 STRINGS · D PENTATONIC'],
+    ['piano', '02', '钢琴谱', '独立旋律与双手编配', '左右手 · 局部简化', 'GRAND STAFF · MUSICXML'],
+    ['game', '01', '游戏谱', '原神预设与自定义键位', '键位适配 · 冲突检查', '3×7 LYRE · KEYPAD'],
+  ] as const;
 
   return <section className="web-welcome" aria-labelledby="welcome-title">
     <div className="welcome-lead"
       onPointerMove={event => {
         if (event.pointerType !== 'mouse') return;
-        const box = event.currentTarget.getBoundingClientRect();
-        nebulaApiRef.current?.move(event.clientX - box.left, event.clientY - box.top);
+        const card = event.currentTarget, box = card.getBoundingClientRect();
+        const x = event.clientX - box.left, y = event.clientY - box.top;
+        card.style.setProperty('--hero-x', `${x.toFixed(1)}px`);
+        card.style.setProperty('--hero-y', `${y.toFixed(1)}px`);
+        nebulaApiRef.current?.move(x, y);
       }}
       onPointerLeave={() => nebulaApiRef.current?.leave()}
       onClick={event => {
@@ -357,34 +302,71 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
       }}>
       <AsciiNebulaStage pointerApiRef={nebulaApiRef}/>
       <div className="welcome-lead-copy">
-        <small className="welcome-label" lang="en"><i aria-hidden="true"/><span>Astrune</span><span className="welcome-label-sep">/</span><em>Studio</em></small>
+        <small className="welcome-label" lang="en"><i aria-hidden="true"/><span>Astrune</span><span className="welcome-label-sep">/</span><em>Acoustic Studio</em></small>
         <h1 id="welcome-title">{t('把原曲转成乐谱')}</h1>
         <p>{t('导入音频或 MIDI，在本机校订音符，制作钢琴谱、古筝谱或游戏谱。')}</p>
         <div className="web-actions"><button className="primary" disabled={!ready || locked} onClick={onCreate}>{unavailable ? t('本机工作区不可用') : ready ? t('选择原曲') : t('正在打开本机工作区…')}<Glyph name="arrow"/></button>
           <button className="web-text-button" disabled={!ready || locked} onClick={onRestore}>{t('恢复工程')}</button></div>
       </div>
+      <ol className="welcome-cadence" aria-label={say('核心制谱流程', 'Core score workflow', 'Flujo principal')}>
+        <li><span>01</span><strong>{say('音频切片与转录', 'Slice & Transcribe', 'Recorte y transcripción')}</strong><small>{say('WAV · MP3 · MIDI 本机直读', 'Local WAV · MP3 · MIDI', 'Lectura local sin subida')}</small></li>
+        <li><span>02</span><strong>{say('双轨对照校订', 'A/B Note Review', 'Revisión A/B de notas')}</strong><small>{say('原曲与模拟音色实时切换', 'Instant source vs synth check', 'Comparación con audio original')}</small></li>
+        <li><span>03</span><strong>{say('一源派生三谱', 'Three Score Editions', 'Tres ediciones de partitura')}</strong><small>{say('游戏键位 · 钢琴双谱 · 古筝简谱', 'Game lyre · Piano · Guzheng', 'Juego · Piano · Guzheng')}</small></li>
+      </ol>
     </div>
     <section className="web-destinations" aria-label={t('乐谱方向')}>
+      <StageRefractionBackdrop activeMode={activeDeckCard}/>
       <div className="web-destination-art" data-preview={preview ?? undefined}>
-        <DestinationAstrolabe activeMode={preview ?? (mode === 'notes' ? null : mode)}/>
-        <div>
-          <span className="web-eyebrow" lang="en">Plate I · <em>Score Editions</em></span>
+        <div className="web-destination-editorial">
+          <span className="web-eyebrow" lang="en">Score Editions · <em>I — III</em></span>
           <h2>{t('生成乐谱')}</h2>
-          <p>{t('选一种谱面，直接开始。')}</p>
-          <a href="/guides/audio-to-sheet-music.html" hrefLang={locale === 'zh' ? undefined : 'zh-CN'}>{t('从音频到乐谱的步骤')}<span aria-hidden="true">↗</span></a>
+          <p>{say('同一份校订音符，实时重排为三种演奏谱面。悬停切换叠卡，掠过星图可查看音高与弦位响应。', 'One verified note source regroups into three playable score editions. Hover the glass deck to preview live string sweeps.', 'Una misma fuente de notas se reorganiza en tres ediciones. Pasa el cursor por las tarjetas para previsualizar.')}</p>
+          <div className="web-edition-pills" role="group" aria-label={t('乐谱方向')}>
+            {([
+              ['game', '01', '游戏谱'],
+              ['piano', '02', '钢琴谱'],
+              ['guzheng', '03', '古筝谱'],
+            ] as const).map(([id, num, label]) => (
+              <button
+                key={id}
+                type="button"
+                className="web-edition-pill"
+                data-active={activeDeckCard === id || undefined}
+                disabled={locked}
+                onPointerEnter={() => setPreview(id)}
+                onFocus={() => setPreview(id)}
+                onClick={() => onNavigate(id)}
+              >
+                <span>{num}</span>
+                <strong>{t(label)}</strong>
+              </button>
+            ))}
+          </div>
+          <div className="web-astrolabe-row">
+            <div className="web-astrolabe-medallion" aria-hidden="true">
+              <DestinationAstrolabe activeMode={activeDeckCard}/>
+            </div>
+            <a className="web-editorial-link" href="/guides/audio-to-sheet-music.html" hrefLang={locale === 'zh' ? undefined : 'zh-CN'}>
+              <span>{t('从音频到乐谱的步骤')}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
       </div>
       <div
         className="web-destination-list web-glass-deck"
         data-active-card={activeDeckCard}
         data-hovering={preview ? 'true' : undefined}
-        onPointerLeave={() => setPreview(null)}
+        onPointerMove={event => {
+          if (event.pointerType !== 'mouse') return;
+          starPointerRef.current?.move(event.clientX, event.clientY);
+        }}
+        onPointerLeave={() => {
+          setPreview(null);
+          starPointerRef.current?.leave();
+        }}
       >
-        {([
-          ['guzheng', '03', '古筝谱', '按弦位与技法制作简谱', '弦位 · 技法 · 简谱'],
-          ['piano', '02', '钢琴谱', '独立旋律与双手编配', '左右手 · 局部简化'],
-          ['game', '01', '游戏谱', '原神预设与自定义键位', '键位适配 · 冲突检查'],
-        ] as const).map(([id, number, title, detail, tools]) => {
+        {deckCards.map(([id, number, title, detail, tools, spec]) => {
           const isFront = activeDeckCard === id;
           return (
             <button
@@ -400,34 +382,64 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
               onPointerMove={event => {
                 if (event.pointerType !== 'mouse') return;
                 const card = event.currentTarget, box = card.getBoundingClientRect();
-                card.style.setProperty('--row-x', `${event.clientX - box.left}px`);
-                card.style.setProperty('--row-y', `${event.clientY - box.top}px`);
+                const x = event.clientX - box.left, y = event.clientY - box.top;
+                card.style.setProperty('--row-x', `${x.toFixed(1)}px`);
+                card.style.setProperty('--row-y', `${y.toFixed(1)}px`);
+                const nx = (x / Math.max(1, box.width)) * 2 - 1;
+                const ny = (y / Math.max(1, box.height)) * 2 - 1;
+                card.style.setProperty('--card-rx', `${(-ny * 1.25).toFixed(2)}deg`);
+                card.style.setProperty('--card-ry', `${(nx * 1.45).toFixed(2)}deg`);
               }}
               onPointerEnter={() => setPreview(id)}
+              onPointerLeave={event => {
+                event.currentTarget.style.setProperty('--card-rx', '0deg');
+                event.currentTarget.style.setProperty('--card-ry', '0deg');
+              }}
               onFocus={() => setPreview(id)}
               onBlur={() => setPreview(current => current === id ? null : current)}
             >
               <span className="web-deck-card-head">
                 <span className="web-destination-number">{number}</span>
                 <strong>{t(title)}</strong>
-                <Glyph name="arrow"/>
+                <span className="web-deck-spec" lang="en">{spec}</span>
+                <span className="web-deck-arrow" aria-hidden="true"><Glyph name="arrow"/></span>
               </span>
               <span className="web-deck-card-body">
                 <span className="web-deck-card-copy">
                   <span>{t(detail)}</span>
-                  <small>{t(tools)}</small>
+                  <span className="web-deck-chips">
+                    {t(tools).split('·').map(chip => <em key={chip}>{chip.trim()}</em>)}
+                  </span>
                 </span>
-                <span className="web-destination-plate" aria-hidden="true">
-                  <DestinationCardConstellation kind={id}/>
-                </span>
+                <span className="web-destination-plate" data-star-plate={id} aria-hidden="true"/>
               </span>
             </button>
           );
         })}
+        <StarScore className="web-destination-stars" plates={deckPlates} focus={activeDeckCard} pointerApiRef={starPointerRef}/>
       </div>
     </section>
-    <div className="welcome-guide"><button className="web-text-button" onClick={onGuide}>{t('使用指引')}</button><a href={locale === 'zh' ? '/mp3-to-midi.html' : '/en/mp3-to-midi.html'}>{t('查看步骤与示例')}</a></div>
-    <div className="web-version-note"><div><strong>{t('工程备份')}</strong><p>{t('导出完整工程包，可在其他浏览器恢复。')}</p></div><AstrolabeSeal/></div>
+    <div className="welcome-bento">
+      <div className="welcome-guide">
+        <div>
+          <span className="web-eyebrow" lang="en">WORKFLOW &amp; BENCHMARKS</span>
+          <strong>{say('使用指引与实测对照', 'Workflow Guide & Benchmarks', 'Guía y ejemplos verificados')}</strong>
+          <p>{say('按步骤查阅本地转录、双轨校订与固定谱面导出规范。', 'Step-by-step reference for local transcription, A/B review, and score export.', 'Referencia paso a paso para transcripción local, revisión y exportación.')}</p>
+        </div>
+        <div className="welcome-guide-actions">
+          <button type="button" onClick={onGuide}><Glyph name="book"/>{t('使用指引')}</button>
+          <a href={locale === 'zh' ? '/mp3-to-midi.html' : '/en/mp3-to-midi.html'}>{t('查看步骤与示例')}<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div className="web-version-note">
+        <div>
+          <span className="web-eyebrow" lang="en">LOCAL ARCHIVE</span>
+          <strong>{t('工程备份')}</strong>
+          <p>{t('导出完整工程包，可在其他浏览器恢复。')}</p>
+        </div>
+        <AstrolabeSeal/>
+      </div>
+    </div>
   </section>;
 }
 

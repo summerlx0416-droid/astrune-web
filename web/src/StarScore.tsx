@@ -1,11 +1,11 @@
-import {useEffect, useRef, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type MutableRefObject, type ReactNode} from 'react';
 import type {StarMode, StarNote, StarScoreController} from './star-score-scene.mjs';
 import {startWhenIdle} from './scene-start';
 import {readStarCue, subscribeStarCue, type StarCueSource} from './star-cue';
 import {pitchName} from './CategoryStage';
 import './star-score.css';
 
-export type StarPlate = {id: string; mode: StarMode; notes: readonly StarNote[]; anchor?: string; limit?: number; idle?: boolean; dim?: boolean};
+export type StarPlate = {id: string; mode: StarMode; notes: readonly StarNote[]; anchor?: string; limit?: number; idle?: boolean; dim?: boolean; hideUnfocused?: boolean};
 export const starMode = (page: 'notes' | 'game' | 'piano' | 'guzheng'): StarMode => page === 'notes' ? 'melody' : page;
 
 /** An original D-major pentatonic phrase, shown only where no work has notes yet. */
@@ -16,9 +16,10 @@ export const demoMelody: StarNote[] = ([
 ] as const).map(([startSec, pitch, durationSec], index) => ({startSec, pitch, durationSec, velocity: .72 + (index % 3) * .08}));
 
 const playbackCues: readonly StarCueSource[] = ['score', 'notes'];
+export type StarPointerApi = {move: (clientX: number, clientY: number) => void; leave: () => void};
 /** Lazy WebGL star chart. Plates are fixed per mount; their mode and notes may change and morph. */
-export function StarScore({plates, focus = null, interactive = false, cues = playbackCues, className = '', label, children}: {
-  plates: StarPlate[]; focus?: string | null; interactive?: boolean; cues?: readonly StarCueSource[]; className?: string; label?: string; children?: ReactNode;
+export function StarScore({plates, focus = null, interactive = false, pointerApiRef, cues = playbackCues, className = '', label, children}: {
+  plates: StarPlate[]; focus?: string | null; interactive?: boolean; pointerApiRef?: MutableRefObject<StarPointerApi | null>; cues?: readonly StarCueSource[]; className?: string; label?: string; children?: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null), scene = useRef<StarScoreController | null>(null);
   const [near, setNear] = useState(false), [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'fallback'>('idle');
@@ -46,9 +47,15 @@ export function StarScore({plates, focus = null, interactive = false, cues = pla
         onState: value => {if (!cancelled) setStatus(value);},
       });
       scene.current.setFocus(latest.current.focus);
+      if (pointerApiRef) {
+        pointerApiRef.current = {
+          move: (clientX, clientY) => scene.current?.pointClient?.(clientX, clientY),
+          leave: () => scene.current?.leavePointer?.(),
+        };
+      }
     }).catch(() => {if (!cancelled) setStatus('fallback');});});
     const unsubscribe = subscribeStarCue(() => scene.current?.wake());
-    return () => {cancelled = true; cancelStart(); unsubscribe(); scene.current?.dispose(); scene.current = null;};
+    return () => {cancelled = true; cancelStart(); unsubscribe(); if (pointerApiRef) pointerApiRef.current = null; scene.current?.dispose(); scene.current = null;};
   }, [near, still, interactive]);
   useEffect(() => {for (const plate of plates) scene.current?.setPlate(plate.id, {mode: plate.mode, notes: plate.notes});}, [plates]);
   useEffect(() => {scene.current?.setFocus(focus);}, [focus]);

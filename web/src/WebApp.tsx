@@ -273,6 +273,7 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
   const [localError, setLocalError] = useState('');
   const [notice, setNotice] = useState('');
   const pack = useRef<HTMLInputElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const gliderInitRef = useRef(false);
   const project = state.project, library = state.desktopStatus;
@@ -324,6 +325,33 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
     for (const btn of nav.querySelectorAll('button')) ro?.observe(btn);
     return () => ro?.disconnect();
   }, [page, locale]);
+  useEffect(() => {
+    let raf = 0;
+    const syncHeaderContrast = () => {
+      raf = 0;
+      const header = headerRef.current;
+      if (!header) return;
+      const hero = page === 'home' ? document.querySelector<HTMLElement>('.welcome-lead') : null;
+      if (!hero) {
+        delete header.dataset.overDark;
+        return;
+      }
+      const hb = header.getBoundingClientRect();
+      const kb = hero.getBoundingClientRect();
+      const probeY = hb.top + hb.height * 0.52;
+      if (kb.top <= probeY + 8 && kb.bottom >= probeY - 8) header.dataset.overDark = 'true';
+      else delete header.dataset.overDark;
+    };
+    const schedule = () => {if (!raf) raf = requestAnimationFrame(syncHeaderContrast);};
+    syncHeaderContrast();
+    window.addEventListener('scroll', schedule, {passive: true});
+    window.addEventListener('resize', schedule, {passive: true});
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [page]);
   function requestNew(target:MusicPage=page==='home'||page==='converter'?'notes':musicPage){if(!initialized||locked)return;setDroppedSource(null);intakePage.current=target;setNewOpen(true);}
   async function handleGlobalFileDrop(file: File, kind: 'audio' | 'midi', target: MusicPage = page === 'home' || page === 'converter' ? 'notes' : musicPage) {
     if (!initialized || locked) return;
@@ -520,7 +548,7 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
   }
   return <div className="web-shell">
     <a className="web-skip-link" href="#web-main">{t("跳到工作区")}</a>
-    <header className="web-header"><button className="web-brand" onClick={()=>navigate('home')} aria-label={t("星弦 · Astrune 首页")}><span className="web-brand-name"><span className="web-wordmark">{t("星弦")}</span><span className="web-brand-separator" aria-hidden="true">·</span><span className="web-brand-latin web-latin-display" lang="en">Astrune</span></span><span className="web-brand-purpose">{t("原曲转谱工作台")}</span></button>
+    <header ref={headerRef} className="web-header"><button className="web-brand" onClick={()=>navigate('home')} aria-label={t("星弦 · Astrune 首页")}><span className="web-brand-name"><span className="web-wordmark">{t("星弦")}</span><span className="web-brand-separator" aria-hidden="true">·</span><span className="web-brand-latin web-latin-display" lang="en">Astrune</span></span><span className="web-brand-purpose">{t("原曲转谱工作台")}</span></button>
       <div className="web-header-actions"><span className="web-connection" data-connected={initialized} role="status">{initializationError?t("本机工作区不可用"):initialized?t("本机处理"):t("正在打开本机工作区…")}</span>
         <button className="web-help-button web-text-button" onClick={()=>setGuideOpen(true)}><Glyph name="book"/>{t("使用指引")}</button>
         <button className="web-download-shortcut" onClick={showDownloads}><Glyph name="download"/>{t("下载")}</button>
@@ -530,7 +558,7 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
     </header>
     {initializationError&&<div className="web-error web-startup-error" role="alert"><div><strong>{t("暂时无法打开本机工作区")}</strong><p>{t("请确认浏览器允许此网站存储数据，再重新打开页面；不要清除网站数据，以免移除尚未备份的本机工程。")}</p><p>{m(initializationError)}</p></div><button onClick={()=>location.reload()}>{t("重新打开")}</button></div>}
     {!initializationError&&alertMessage&&alertMessage!==dismissedError&&<div className="web-error" role="alert"><span>{m(alertMessage)}</span><button onClick={() => {setDismissedError(alertMessage);setLocalError('');controller.clearError();}}>{t("关闭提示")}</button></div>}
-    <div className="web-layout"><aside className="web-sidebar"><div className="web-sidebar-inner"><span className="web-eyebrow">{t("工作区")}</span><nav ref={navRef} aria-label={t("原曲转谱与独立工具")}><span className="web-nav-glider" aria-hidden="true"/>{pages.map(item => <button key={item.id} aria-current={page === item.id ? 'page' : undefined} disabled={item.id!=='converter'&&locked} onClick={() => navigate(item.id)}><span className="web-step">{item.number}</span><span className="web-nav-copy"><strong>{t(item.title)}</strong><small>{t(item.detail)}</small></span><BotanicalSpecimen kind={item.id}/></button>)}</nav>
+    <div className="web-layout"><aside className="web-sidebar"><div className="web-sidebar-inner"><span className="web-eyebrow">{t("工作区")}</span><nav ref={navRef} aria-label={t("原曲转谱与独立工具")} onPointerLeave={event => {event.currentTarget.style.setProperty('--hover-alpha', '0');}}><span className="web-nav-hover-glider" aria-hidden="true"/><span className="web-nav-glider" aria-hidden="true"/>{pages.map(item => <button key={item.id} aria-current={page === item.id ? 'page' : undefined} disabled={item.id!=='converter'&&locked} onPointerEnter={event => {if (event.pointerType !== 'mouse') return; const btn = event.currentTarget, nav = navRef.current; if (!nav) return; nav.style.setProperty('--hover-y', `${btn.offsetTop}px`); nav.style.setProperty('--hover-h', `${btn.offsetHeight}px`); nav.style.setProperty('--hover-alpha', page === item.id ? '0' : '1');}} onClick={() => {navRef.current?.style.setProperty('--hover-alpha', '0'); navigate(item.id);}}><span className="web-step">{item.number}</span><span className="web-nav-copy"><strong>{t(item.title)}</strong><small>{t(item.detail)}</small></span><BotanicalSpecimen kind={item.id}/></button>)}</nav>
       <a className="web-reading-shortcut" href={`${readingPrefix}/guides.html`}><Glyph name="book"/>{t("阅读指南")}<Glyph name="arrow"/></a>
       <button className="web-project-toggle" aria-expanded={projectsExpanded} aria-controls="web-projects" onClick={()=>setProjectsExpanded(value=>!value)}>{t("我的工程")}<span>{project?t("切换工程"):t("{v0} 项", {v0: state.projects.length})}</span></button>
       <div id="web-projects" className={`web-project-list${projectsExpanded?' is-expanded':''}`}><div className="web-section-heading"><h2>{t("我的工程")}<span>{state.projects.length}</span></h2><button aria-label={t("刷新工程列表")} disabled={!initialized||locked} onClick={() => void controller.refreshProjects()}>{t("刷新")}</button></div>

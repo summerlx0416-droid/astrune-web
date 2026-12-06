@@ -1,23 +1,26 @@
-/* Unified supple motion & brass/paper tactility across the workbench. */
-.web-shell {--interaction-ease: cubic-bezier(0.22, 1, 0.36, 1);}
+/* Unified supple motion & liquid-glass tactility across the workbench. */
+.web-shell {--interaction-ease: cubic-bezier(0.20, 0.92, 0.28, 1);}
 .web-shell button {
   transition:
-    color 180ms var(--interaction-ease),
-    background 180ms var(--interaction-ease),
-    border-color 180ms var(--interaction-ease),
-    box-shadow 180ms var(--interaction-ease),
-    translate 180ms var(--interaction-ease);
+    color 200ms var(--interaction-ease),
+    background 220ms var(--interaction-ease),
+    border-color 200ms var(--interaction-ease),
+    box-shadow 220ms var(--interaction-ease),
+    translate 220ms var(--interaction-ease),
+    scale 180ms var(--interaction-ease);
 }
-.web-shell button:not(:disabled):active {translate: 0 1px; transition-duration: 75ms;}
-.web-shell button:disabled {translate: none;}
+.web-shell button:not(:disabled):active {translate: 0 0.5px; scale: 0.988; transition-duration: 75ms;}
+.web-shell button:disabled {translate: none; scale: 1;}
 .web-shell :is(input, select, textarea) {
   transition: border-color 180ms var(--interaction-ease), background-color 180ms var(--interaction-ease), box-shadow 180ms var(--interaction-ease);
 }
-.web-shell :is(input, select, textarea):focus-visible {background-color: #FFFFFF; border-color: var(--accent);}
-.web-shell :is(.web-glyph, .category-icon) {transition: translate 220ms var(--interaction-ease), color 180ms var(--interaction-ease);}
+.web-shell :is(input, select, textarea):focus-visible {background-color: rgba(255, 255, 255, 0.82); border-color: var(--accent);}
+.web-shell :is(.web-glyph, .category-icon) {transition: translate 240ms var(--interaction-ease), rotate 240ms var(--interaction-ease), color 180ms var(--interaction-ease);}
+.web-shell button.primary:not(:disabled):is(:hover, :focus-visible) > .web-glyph {translate: 3px 0;}
 .web-shell :is(.web-download-shortcut, .category-file, .web-download-link):not(:disabled):is(:hover, :focus-visible) > :is(svg, .category-icon) {translate: 0 2px;}
-.web-shell .web-sidebar nav button:not(:disabled):is(:hover, :focus-visible) .web-nav-copy {translate: 2px 0;}
-.web-nav-copy {transition: translate 220ms var(--interaction-ease);}
+.web-shell .web-sidebar nav button:not(:disabled):is(:hover, :focus-visible) .web-nav-copy {translate: 2.5px 0;}
+.web-shell .web-sidebar nav button:not(:disabled):is(:hover, :focus-visible) .web-botanical-specimen {transform: rotate(-4deg) scale(1.08);}
+.web-nav-copy {transition: translate 240ms var(--interaction-ease);}
 .web-shell .web-reading-shortcut:is(:hover, :focus-visible) svg:last-child {translate: 3px 0;}
 .web-shell .web-back-top:is(:hover, :focus-visible) > svg {translate: 0 -2px;}
 .web-shell :is(.web-floating-toggle, .web-back-top) {
@@ -34,12 +37,12 @@
 .web-shell .web-floating-menu button {background: transparent; box-shadow: none;}
 .web-shell .web-floating-menu button:hover:not(:disabled) {background: var(--soft); box-shadow: none; translate: none;}
 .web-shell .web-project-actions > button {
-  background: linear-gradient(180deg, var(--panel) 0%, #F5F1E8 100%);
-  border-color: var(--border-strong);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.18) 100%);
+  border-color: rgba(255, 255, 255, 0.80);
 }
 .web-shell .web-project-actions > button:hover:not(:disabled) {
-  background: linear-gradient(180deg, #FFFFFF 0%, #EFE9DD 100%);
-  border-color: var(--brass);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.34) 100%);
+  border-color: #FFFFFF;
 }
 .web-shell .editor-window-tabs button {background: transparent; box-shadow: none;}
 .web-shell .editor-window-tabs button:hover:not(:disabled) {background: transparent; box-shadow: none; translate: none;}

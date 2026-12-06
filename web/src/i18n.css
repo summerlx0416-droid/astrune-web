@@ -62,8 +62,8 @@ html:is([data-ui-language="en"], [data-ui-language="es"]) .web-eyebrow {
 .web-language select {
   border: 0;
   background: transparent;
-  padding: 8px 3px;
-  min-height: 42px;
+  padding: 4px 3px;
+  min-height: 32px;
   max-width: 112px;
   font-size: 12px;
   cursor: pointer;
@@ -84,11 +84,11 @@ html:is([data-ui-language="en"], [data-ui-language="es"]) .web-eyebrow {
   .web-language select {max-width: 100px;}
 }
 @media (max-width: 760px) {
-  .web-header-actions {justify-content: flex-start; gap: 6px;}
-  .web-language {padding-left: 3px; margin-right: auto;}
-  .web-language select {max-width: 94px;}
+  .web-header-actions {justify-content: flex-start; align-items: center; gap: 6px;}
+  .web-language {padding-inline: 8px; min-height: 36px;}
+  .web-language select {max-width: 84px; min-height: 32px; padding: 2px;}
   .web-language .web-glyph {display: none;}
-  .web-header-actions .primary {margin-left: 0;}
+  .web-header-actions .primary {margin-left: auto;}
   .web-header-actions .web-restore-button {padding-left: 0;}
   html:is([data-ui-language="en"], [data-ui-language="es"]) .web-sidebar nav button {min-width: 150px;}
   html:is([data-ui-language="en"], [data-ui-language="es"]) .web-nav-copy small {font-size: 10px;}
