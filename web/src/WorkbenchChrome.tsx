@@ -187,9 +187,9 @@ function DestinationAstrolabe({activeMode}: {activeMode: 'game' | 'piano' | 'guz
   return <svg className="web-destination-astrolabe" data-mode={activeMode ?? 'idle'} viewBox="0 0 220 220" fill="none" aria-hidden="true" focusable="false">
     <defs>
       <radialGradient id="astrolabe-milky-glow" cx="52%" cy="48%" r="50%">
-        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.68"/>
-        <stop offset="60%" stopColor="#EEF4FC" stopOpacity="0.24"/>
-        <stop offset="100%" stopColor="#EEF4FC" stopOpacity="0"/>
+        <stop offset="0%" stopColor="#FFFDF8" stopOpacity="0.52"/>
+        <stop offset="60%" stopColor="#F5ECD8" stopOpacity="0.20"/>
+        <stop offset="100%" stopColor="#F5ECD8" stopOpacity="0"/>
       </radialGradient>
     </defs>
     <circle cx="114" cy="112" r="94" fill="url(#astrolabe-milky-glow)"/>
@@ -250,12 +250,36 @@ function StageRefractionBackdrop({activeMode}: {activeMode: 'game' | 'piano' | '
       <span className="stage-aurora-orb stage-aurora-primary"/>
       <span className="stage-aurora-orb stage-aurora-secondary"/>
       <svg className="stage-meridian-svg" viewBox="0 0 960 360" fill="none">
-        <ellipse cx="640" cy="176" rx="340" ry="136" transform="rotate(-11 640 176)" stroke="currentColor" strokeWidth="0.85" strokeOpacity="0.22"/>
-        <ellipse cx="640" cy="176" rx="276" ry="98" transform="rotate(8 640 176)" stroke="currentColor" strokeWidth="0.75" strokeDasharray="3 5" strokeOpacity="0.20"/>
-        <circle cx="652" cy="174" r="144" stroke="currentColor" strokeWidth="0.7" strokeOpacity="0.16"/>
-        <line x1="250" y1="176" x2="940" y2="176" stroke="currentColor" strokeWidth="0.65" strokeDasharray="2 6" strokeOpacity="0.18"/>
-        <circle cx="312" cy="218" r="3" fill="currentColor" fillOpacity="0.26"/>
-        <circle cx="894" cy="112" r="2.6" fill="currentColor" fillOpacity="0.24"/>
+        <ellipse cx="642" cy="176" rx="342" ry="138" transform="rotate(-11 642 176)" stroke="currentColor" strokeWidth="0.8" strokeOpacity="0.24"/>
+        <ellipse cx="642" cy="176" rx="282" ry="102" transform="rotate(7 642 176)" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 5" strokeOpacity="0.20"/>
+        <circle cx="656" cy="174" r="146" stroke="currentColor" strokeWidth="0.7" strokeOpacity="0.18"/>
+        <circle cx="656" cy="174" r="138" stroke="currentColor" strokeWidth="0.55" strokeDasharray="1.4 4.6" strokeOpacity="0.20"/>
+        {Array.from({length: 28}, (_, i) => {
+          const a = (i * Math.PI * 2) / 28;
+          const r0 = i % 7 === 0 ? 136 : 140.5;
+          return (
+            <line
+              key={i}
+              x1={656 + Math.cos(a) * r0}
+              y1={174 + Math.sin(a) * r0}
+              x2={656 + Math.cos(a) * 146}
+              y2={174 + Math.sin(a) * 146}
+              stroke="currentColor"
+              strokeWidth={i % 7 === 0 ? '0.85' : '0.55'}
+              strokeOpacity={i % 7 === 0 ? '0.28' : '0.16'}
+            />
+          );
+        })}
+        <line x1="236" y1="176" x2="942" y2="176" stroke="currentColor" strokeWidth="0.6" strokeDasharray="2 6" strokeOpacity="0.18"/>
+        {/* Weathered vermilion collector's star-seal printed on the Xuan paper partly under the glass deck */}
+        <g transform="translate(382 42) rotate(-4)" color="#A8432B" opacity="0.30">
+          <rect x="0" y="0" width="38" height="38" rx="4" stroke="currentColor" strokeWidth="1.35" strokeDasharray="16 2 11 1.5"/>
+          <rect x="3.5" y="3.5" width="31" height="31" rx="2" stroke="currentColor" strokeWidth="0.65"/>
+          <circle cx="19" cy="19" r="10.5" stroke="currentColor" strokeWidth="0.75"/>
+          <path d="M19 10.5L20.8 17.2L27.5 19L20.8 20.8L19 27.5L17.2 20.8L10.5 19L17.2 17.2Z" fill="currentColor"/>
+        </g>
+        <circle cx="310" cy="224" r="2.8" fill="#875F27" fillOpacity="0.28"/>
+        <circle cx="898" cy="108" r="2.4" fill="#A8432B" fillOpacity="0.26"/>
       </svg>
     </div>
   );

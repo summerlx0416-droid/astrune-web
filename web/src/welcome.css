@@ -17,12 +17,12 @@
     radial-gradient(ellipse 42% 58% at 88% 86%, rgba(92, 78, 148, 0.30) 0%, transparent 70%),
     radial-gradient(ellipse 50% 66% at 14% 48%, rgba(10, 19, 36, 0.92) 0%, transparent 78%),
     linear-gradient(125deg, #0B1528 0%, #12233E 56%, #0D192E 100%);
-  border: 1px solid rgba(188, 216, 255, 0.32);
+  border: 1px solid rgba(218, 192, 142, 0.38);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 -1px 0 rgba(148, 186, 242, 0.14),
-    0 26px 56px -22px rgba(13, 26, 52, 0.36),
-    0 6px 16px -4px rgba(13, 26, 52, 0.12);
+    inset 0 1px 0 rgba(255, 245, 222, 0.30),
+    inset 0 -1px 0 rgba(198, 172, 124, 0.16),
+    0 26px 54px -22px rgba(42, 28, 12, 0.36),
+    0 6px 16px -4px rgba(42, 28, 12, 0.14);
 }
 
 .welcome-nebula-stage {
@@ -211,14 +211,14 @@
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.12) 65%, rgba(255, 255, 255, 0.28) 100%);
-  backdrop-filter: blur(14px) saturate(195%);
-  -webkit-backdrop-filter: blur(14px) saturate(195%);
-  border: 1px solid rgba(255, 255, 255, 0.84);
+  background: linear-gradient(135deg, rgba(255, 252, 246, 0.42) 0%, rgba(255, 249, 238, 0.12) 65%, rgba(255, 251, 242, 0.26) 100%);
+  backdrop-filter: blur(7px) saturate(122%);
+  -webkit-backdrop-filter: blur(7px) saturate(122%);
+  border: 1px solid rgba(255, 253, 248, 0.82);
   box-shadow:
-    inset 0 1px 0 #FFFFFF,
-    0 12px 28px -10px rgba(20, 42, 82, 0.14),
-    0 0 0 1px rgba(128, 154, 194, 0.16);
+    inset 0 1px 0 #FFFDF9,
+    0 12px 26px -10px rgba(52, 36, 18, 0.15),
+    0 0 0 1px rgba(118, 94, 62, 0.16);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -228,15 +228,15 @@
 .web-destination-art[data-preview] .web-astrolabe-medallion {
   transform: scale(1.05);
   box-shadow:
-    inset 0 1px 0 #FFFFFF,
-    0 16px 34px -10px rgba(20, 42, 82, 0.20),
-    0 0 0 1px rgba(112, 144, 192, 0.22);
+    inset 0 1px 0 #FFFDF9,
+    0 16px 32px -10px rgba(52, 36, 18, 0.22),
+    0 0 0 1px rgba(134, 94, 38, 0.24);
 }
 
 .web-destination-astrolabe {
   width: 112px;
   height: 112px;
-  color: #486080;
+  color: #625341;
   opacity: 0.92;
   pointer-events: none;
   transition: color 360ms var(--ease-out), transform 520ms var(--ease-out), opacity 320ms var(--ease-out);
@@ -258,8 +258,8 @@
 }
 
 .web-destination-astrolabe[data-mode="game"] {
-  color: #264F84;
-  opacity: 0.92;
+  color: #35584E;
+  opacity: 0.94;
 }
 .web-destination-astrolabe[data-mode="game"] .astrolabe-orbit-primary {
   transform: rotate(-8deg) scale(1.02);
@@ -269,8 +269,8 @@
 }
 
 .web-destination-astrolabe[data-mode="piano"] {
-  color: #345682;
-  opacity: 0.92;
+  color: #7D4A34;
+  opacity: 0.94;
 }
 .web-destination-astrolabe[data-mode="piano"] .astrolabe-orbit-primary {
   transform: rotate(-28deg) scale(1.02);
@@ -280,8 +280,8 @@
 }
 
 .web-destination-astrolabe[data-mode="guzheng"] {
-  color: #7A5B2B;
-  opacity: 0.92;
+  color: #9C402A;
+  opacity: 0.94;
 }
 .web-destination-astrolabe[data-mode="guzheng"] .astrolabe-orbit-primary {
   transform: rotate(-36deg) scale(1.03);
@@ -303,8 +303,8 @@
 }
 
 .web-destination-art[data-preview] .astrolabe-node-halo {
-  fill: rgba(30, 66, 114, 0.14);
-  stroke: rgba(30, 66, 114, 0.44);
+  fill: rgba(168, 67, 43, 0.14);
+  stroke: rgba(168, 67, 43, 0.44);
 }
 
 .web-destination-art[data-preview] .astrolabe-node-core {
@@ -339,25 +339,25 @@
   margin: 0;
   padding: 20px 26px;
   border-radius: 24px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.12) 55%, rgba(255, 255, 255, 0.24) 100%);
-  backdrop-filter: blur(16px) saturate(195%);
-  -webkit-backdrop-filter: blur(16px) saturate(195%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: linear-gradient(135deg, rgba(255, 252, 246, 0.34) 0%, rgba(255, 249, 238, 0.10) 55%, rgba(255, 251, 242, 0.22) 100%);
+  backdrop-filter: blur(7.5px) saturate(122%);
+  -webkit-backdrop-filter: blur(7.5px) saturate(122%);
+  border: 1px solid rgba(255, 253, 248, 0.80);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.28),
-    0 18px 38px -18px rgba(20, 42, 82, 0.11),
-    0 0 0 1px rgba(132, 158, 198, 0.14);
+    inset 0 1px 0 rgba(255, 254, 250, 0.94),
+    inset 0 -1px 0 rgba(255, 248, 236, 0.26),
+    0 18px 38px -18px rgba(52, 36, 18, 0.12),
+    0 0 0 1px rgba(118, 94, 62, 0.14);
   transition: background 240ms var(--ease-out), border-color 220ms var(--ease-out), translate 240ms var(--ease-glide), box-shadow 240ms var(--ease-out);
 }
 
 .welcome-guide:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.18) 55%, rgba(255, 255, 255, 0.32) 100%);
-  border-color: #FFFFFF;
+  background: linear-gradient(135deg, rgba(255, 253, 248, 0.48) 0%, rgba(255, 250, 240, 0.16) 55%, rgba(255, 252, 245, 0.30) 100%);
+  border-color: #FFFDF9;
   box-shadow:
-    inset 0 1px 0 #FFFFFF,
-    0 22px 44px -18px rgba(20, 42, 82, 0.15),
-    0 0 0 1px rgba(118, 148, 194, 0.20);
+    inset 0 1px 0 #FFFDF9,
+    0 22px 44px -18px rgba(52, 36, 18, 0.16),
+    0 0 0 1px rgba(134, 94, 38, 0.22);
   translate: 0 -2px;
 }
 
@@ -416,8 +416,8 @@
   flex: 0 0 auto;
   width: 72px;
   height: 72px;
-  color: #6B7E99;
-  opacity: .84;
+  color: #6E5D49;
+  opacity: .86;
   transition: transform 520ms var(--ease-out), color 220ms var(--ease-out);
 }
 
@@ -506,7 +506,7 @@
   opacity: .34;
 }
 .horizon-string {
-  stroke: rgba(120, 142, 174, 0.56);
+  stroke: rgba(116, 94, 66, 0.54);
   stroke-width: .95;
   transition: stroke 180ms var(--ease-out), stroke-width 180ms var(--ease-out);
   pointer-events: none;
@@ -533,21 +533,21 @@
 .horizon-star-ripple circle {
   stroke: var(--accent);
   stroke-width: .9;
-  fill: rgba(196, 220, 252, 0.28);
+  fill: rgba(198, 152, 92, 0.24);
 }
 .horizon-star-ripple path {
-  fill: #FFFFFF;
+  fill: #FFFDF8;
   stroke: var(--accent);
   stroke-width: .45;
 }
 .horizon-star-halo {
-  fill: rgba(30, 66, 114, 0.09);
-  stroke: rgba(30, 66, 114, 0.28);
+  fill: rgba(134, 94, 38, 0.10);
+  stroke: rgba(134, 94, 38, 0.32);
   stroke-width: .65;
   transition: fill 180ms var(--ease-out), stroke 180ms var(--ease-out), r 180ms var(--ease-out);
 }
 .horizon-star-core {
-  fill: #4A6994;
+  fill: #6E5840;
   transition: fill 180ms var(--ease-out), transform 200ms var(--ease-out);
   transform-box: fill-box;
   transform-origin: center;
@@ -562,7 +562,7 @@
   pointer-events: none;
 }
 .horizon-star:is(:hover, :focus-visible, [data-active]) .horizon-star-halo {
-  fill: rgba(196, 220, 252, 0.48);
+  fill: rgba(214, 158, 112, 0.34);
   stroke: var(--accent);
 }
 .horizon-star:is(:hover, :focus-visible, [data-active]) .horizon-star-core {

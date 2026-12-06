@@ -3,7 +3,7 @@ import * as THREE from './assets/vendor/three/three.module.min.js';
 /** Melody star chart. Real notes become engraved stars that regroup into each score's
  * own layout: a free melody line, the 3 x 7 game keys, a grand staff, 21 guzheng strings.
  * The converter uses a fifth layout, a waveform sketch that is not note data. */
-const INK = 0x334762, ACCENT = 0xc25432;
+const INK = 0x463d33, ACCENT = 0xb8472b;
 const KEYS = ['ZXCVBNM', 'ASDFGHJ', 'QWERTYU'];
 // Semitone to C-major scale degree; sharps fold down to their natural, as on a 21-key game lyre.
 const DEGREE = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
