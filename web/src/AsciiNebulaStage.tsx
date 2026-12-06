@@ -1,6 +1,4 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {t} from '../../src/i18n/core';
-import {useLocale} from '../../src/i18n/react';
 
 type WavePulse = {
   x: number;
@@ -8,6 +6,14 @@ type WavePulse = {
   born: number;
   strength: number;
   radiusMax: number;
+};
+
+type WakeNode = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  born: number;
 };
 
 type AnchorStar = {
@@ -64,54 +70,86 @@ function nebulaFbm(u: number, v: number): number {
   return 0.5 + 0.33 * n1 + 0.17 * n2;
 }
 
+export type NebulaPointerApi = {
+  move: (x: number, y: number) => void;
+  click: (x: number, y: number) => void;
+  leave: () => void;
+};
+
 export function AsciiNebulaStage({
-  pointerPulseRef,
+  pointerApiRef,
 }: {
-  pointerPulseRef?: React.MutableRefObject<((x: number, y: number, strong?: boolean) => void) | null>;
+  pointerApiRef?: React.MutableRefObject<NebulaPointerApi | null>;
 }) {
-  useLocale();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(
     () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const pulsesRef = useRef<WavePulse[]>([]);
-  const pointerPosRef = useRef<{x: number; y: number; active: boolean}>({x: -999, y: -999, active: false});
-  const lastMoveSpawnRef = useRef<{t: number; x: number; y: number}>({t: 0, x: -999, y: -999});
+  const wakeRef = useRef<WakeNode[]>([]);
+  const pointerTargetRef = useRef<{x: number; y: number; active: boolean}>({x: 0, y: 0, active: false});
+  const pointerSmoothRef = useRef<{x: number; y: number; strength: number}>({x: 0, y: 0, strength: 0});
+  const lastWakeSpawnRef = useRef<{t: number; x: number; y: number}>({t: 0, x: -999, y: -999});
   const clockSecRef = useRef(9.6);
   const lastRafMsRef = useRef(0);
   const visibleRef = useRef(true);
   const drawOnceRef = useRef<(() => void) | null>(null);
 
-  const pushPulse = useCallback((x: number, y: number, strong = false) => {
+  const handleMove = useCallback((x: number, y: number) => {
     const now = clockSecRef.current;
-    pointerPosRef.current = {x, y, active: true};
-    if (!strong) {
-      const prev = lastMoveSpawnRef.current;
-      const dist = Math.hypot(x - prev.x, y - prev.y);
-      if (now - prev.t < 0.065 || dist < 18) return;
-      lastMoveSpawnRef.current = {t: now, x, y};
+    const prev = pointerTargetRef.current;
+    if (!prev.active) {
+      pointerSmoothRef.current.x = x;
+      pointerSmoothRef.current.y = y;
     }
+    pointerTargetRef.current = {x, y, active: true};
+
+    const last = lastWakeSpawnRef.current;
+    const dx = x - last.x;
+    const dy = y - last.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist >= 12 && now - last.t >= 0.028) {
+      lastWakeSpawnRef.current = {t: now, x, y};
+      const wake = wakeRef.current;
+      wake.push({
+        x,
+        y,
+        vx: dx / Math.max(1, dist),
+        vy: dy / Math.max(1, dist),
+        born: now,
+      });
+      if (wake.length > 22) wake.shift();
+    }
+    if (reducedMotion) drawOnceRef.current?.();
+  }, [reducedMotion]);
+
+  const handleClick = useCallback((x: number, y: number) => {
+    const now = clockSecRef.current;
+    pointerTargetRef.current = {x, y, active: true};
     const list = pulsesRef.current;
     list.push({
       x,
       y,
       born: now,
-      strength: strong ? 0.54 : 0.26,
-      radiusMax: strong ? 195 : 124,
+      strength: 0.58,
+      radiusMax: 215,
     });
-    if (list.length > 10) list.shift();
-    if (paused || reducedMotion) drawOnceRef.current?.();
-  }, [paused, reducedMotion]);
+    if (list.length > 8) list.shift();
+    if (reducedMotion) drawOnceRef.current?.();
+  }, [reducedMotion]);
+
+  const handleLeave = useCallback(() => {
+    pointerTargetRef.current.active = false;
+  }, []);
 
   useEffect(() => {
-    if (pointerPulseRef) {
-      pointerPulseRef.current = pushPulse;
+    if (pointerApiRef) {
+      pointerApiRef.current = {move: handleMove, click: handleClick, leave: handleLeave};
       return () => {
-        pointerPulseRef.current = null;
+        pointerApiRef.current = null;
       };
     }
-  }, [pointerPulseRef, pushPulse]);
+  }, [pointerApiRef, handleMove, handleClick, handleLeave]);
 
   useEffect(() => {
     if (typeof matchMedia !== 'function') return;
@@ -132,8 +170,8 @@ export function AsciiNebulaStage({
     let dpr = 1;
     let cols = 1;
     let rows = 1;
-    let cellW = 10;
-    let cellH = 15;
+    const cellW = 10;
+    const cellH = 15;
     let rafId = 0;
     let disposed = false;
 
@@ -142,9 +180,6 @@ export function AsciiNebulaStage({
       const nextW = Math.max(1, Math.round(rect.width));
       const nextH = Math.max(1, Math.round(rect.height));
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
-      const compact = nextW <= 760;
-      cellW = compact ? 10 : 10;
-      cellH = compact ? 15 : 15;
       cols = Math.max(12, Math.floor(nextW / cellW));
       rows = Math.max(8, Math.floor(nextH / cellH));
       if (nextW !== width || nextH !== height || nextDpr !== dpr) {
@@ -158,19 +193,33 @@ export function AsciiNebulaStage({
       return false;
     };
 
-    const renderFrame = (tSec: number) => {
+    const renderFrame = (tSec: number, dtSec = 0.016) => {
       if (disposed || width <= 4 || height <= 4) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
+      // Smooth spring follow for liquid gravity lens & subtle card parallax
+      const target = pointerTargetRef.current;
+      const smooth = pointerSmoothRef.current;
+      const lerp = 1 - Math.exp(-dtSec * 12);
+      if (target.active) {
+        smooth.x += (target.x - smooth.x) * lerp;
+        smooth.y += (target.y - smooth.y) * lerp;
+        smooth.strength += (1 - smooth.strength) * (1 - Math.exp(-dtSec * 8));
+      } else {
+        smooth.strength *= Math.exp(-dtSec * 3.8);
+      }
+
       const compact = width <= 760;
-      const gx = compact ? width * 0.76 : width * 0.73;
-      const gy = compact ? height * 0.25 : height * 0.50;
+      const parallaxX = !compact && smooth.strength > 0.01 ? ((smooth.x / width) - 0.65) * 14 * smooth.strength : 0;
+      const parallaxY = !compact && smooth.strength > 0.01 ? ((smooth.y / height) - 0.5) * 9 * smooth.strength : 0;
+
+      const gx = (compact ? width * 0.76 : width * 0.725) + parallaxX;
+      const gy = (compact ? height * 0.25 : height * 0.50) + parallaxY;
       const radiusScale = compact
         ? Math.max(76, Math.min(width * 0.44, height * 0.46))
-        : Math.max(115, Math.min(width * 0.30, height * 0.68));
+        : Math.max(116, Math.min(width * 0.30, height * 0.68));
 
-      // Open inclined spiral disk (~ -20 deg tilt, 0.64 minor-axis perspective)
       const cosTilt = Math.cos(-0.35);
       const sinTilt = Math.sin(-0.35);
       const squash = 0.64;
@@ -178,18 +227,29 @@ export function AsciiNebulaStage({
       const activePulses = pulsesRef.current.filter(p => tSec - p.born >= 0 && tSec - p.born < 1.35);
       pulsesRef.current = activePulses;
 
+      const activeWake = wakeRef.current.filter(w => tSec - w.born >= 0 && tSec - w.born < 0.92);
+      wakeRef.current = activeWake;
+
+      // Subtle liquid specular aura under pointer on dark sapphire glass
+      if (smooth.strength > 0.02 && !reducedMotion) {
+        const grad = ctx.createRadialGradient(smooth.x, smooth.y, 4, smooth.x, smooth.y, 136);
+        grad.addColorStop(0, `rgba(196, 222, 255, ${(0.095 * smooth.strength).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(243, 219, 173, ${(0.045 * smooth.strength).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(16, 28, 52, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+      }
+
       const fontSize = compact ? 10.5 : 11;
       ctx.font = `400 ${fontSize}px "IBM Plex Mono", "Cascadia Code", Consolas, monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      // Precompute anchored blinking field stars on fixed upright grid cells
       const starMap = new Map<number, {glyph: string; alpha: number; warm: boolean; rayAlpha: number}>();
       for (let s = 0; s < ANCHOR_STARS.length; s++) {
         const st = ANCHOR_STARS[s];
         const sc = Math.min(cols - 2, Math.max(1, Math.round(st.u * (cols - 1))));
         const sr = Math.min(rows - 2, Math.max(1, Math.round(st.v * (rows - 1))));
-        // Keep central-left copy block clear of bright foreground stars
         if (!compact && sc * cellW < width * 0.40 && sr * cellH > height * 0.20 && sr * cellH < height * 0.82) {
           continue;
         }
@@ -210,8 +270,6 @@ export function AsciiNebulaStage({
       }
 
       const coreBreath = 1 + 0.05 * Math.sin(tSec * 0.8);
-
-      // Drifting secondary ethereal nebula veil offset from main spiral
       const veilX = gx - radiusScale * 0.92;
       const veilY = gy - radiusScale * 0.36;
 
@@ -234,6 +292,8 @@ export function AsciiNebulaStage({
 
           let rippleBoost = 0;
           let phaseShift = 0;
+
+          // Click wave pulses
           for (let i = 0; i < activePulses.length; i++) {
             const p = activePulses[i];
             const age = (tSec - p.born) / 1.35;
@@ -241,13 +301,27 @@ export function AsciiNebulaStage({
             const dRing = Math.hypot(px - p.x, py - p.y) - ringR;
             const band = Math.exp(-(dRing * dRing) / 420) * (1 - age);
             rippleBoost += band * p.strength;
-            phaseShift += band * 0.36;
+            phaseShift += band * 0.42;
           }
-          if (pointerPosRef.current.active) {
-            const dPtr = Math.hypot(px - pointerPosRef.current.x, py - pointerPosRef.current.y);
-            if (dPtr < 76) {
-              const near = 1 - dPtr / 76;
-              rippleBoost += near * near * 0.14;
+
+          // Fluid pointer gravity lens & luminous star-wake ribbon
+          if (smooth.strength > 0.02) {
+            const dLens = Math.hypot(px - smooth.x, py - smooth.y);
+            if (dLens < 96) {
+              const lens = 1 - dLens / 96;
+              const sq = lens * lens * smooth.strength;
+              rippleBoost += sq * 0.28;
+              phaseShift += sq * 0.45;
+            }
+          }
+          for (let w = 0; w < activeWake.length; w++) {
+            const node = activeWake[w];
+            const age = (tSec - node.born) / 0.92;
+            const dWake = Math.hypot(px - node.x, py - node.y);
+            if (dWake < 52) {
+              const falloff = (1 - dWake / 52) * (1 - age);
+              rippleBoost += falloff * falloff * 0.22;
+              phaseShift += falloff * 0.24;
             }
           }
 
@@ -257,21 +331,17 @@ export function AsciiNebulaStage({
           let matB = r;
 
           if (rad < 1.72) {
-            // Smooth differential rotation: graceful sweeping S-curve arms with dark inter-arm sky
             const omega = 0.105 / (1 + rad * 0.65);
             const coTheta = theta - omega * tSec + phaseShift;
             const armTwist = 3.15 * Math.pow(rad, 0.72);
             const spiralAngle = coTheta - armTwist;
 
-            // Crisp twin spiral ribbons + soft trailing nebula mist behind each arm
             const armRidge = Math.pow(Math.max(0, 0.5 + 0.5 * Math.cos(2 * spiralAngle)), 5.4);
             const trailingVeil = Math.pow(Math.max(0, 0.5 + 0.5 * Math.cos(2 * (spiralAngle + 0.48))), 2.6) * 0.30;
             const outerFeather = Math.pow(Math.max(0, 0.5 + 0.5 * Math.cos(spiralAngle - 1.05)), 4.2) * 0.24;
 
             const clouds = nebulaFbm(rad * 2.8, coTheta * 1.6);
             const armEnvelope = smoothstep(0.06, 0.24, rad) * Math.exp(-rad * 1.26) * smoothstep(1.68, 1.02, rad);
-
-            // Compact pinpoint galactic nucleus (avoids filling a wide solid block)
             const corePinpoint = Math.exp(-rad * rad * 36.0) * 0.96 * coreBreath;
             const innerGlow = Math.exp(-rad * rad * 7.5) * 0.20 * clouds;
 
@@ -289,7 +359,6 @@ export function AsciiNebulaStage({
             matB = Math.floor(normAngle * cellsInRing);
           }
 
-          // Secondary drifting ethereal nebula mist cloud in nearby sky
           const vdx = (px - veilX) / (radiusScale * 0.85);
           const vdy = (py - veilY) / (radiusScale * 0.48);
           const vRad = Math.hypot(vdx, vdy);
@@ -306,9 +375,9 @@ export function AsciiNebulaStage({
             }
           }
 
-          lum = Math.min(1, lum + rippleBoost * Math.max(0.38, textSanctuary));
-          if (rippleBoost > 0.04) {
-            warmth = Math.min(1, warmth + rippleBoost * 0.85);
+          if (rippleBoost > 0.01) {
+            lum = Math.min(1, lum + rippleBoost * Math.max(0.42, textSanctuary));
+            warmth = Math.min(1, warmth + rippleBoost * 0.82);
           }
 
           const anchor = starMap.get(cellKey);
@@ -341,10 +410,10 @@ export function AsciiNebulaStage({
           if (lum < 0.082) continue;
 
           if (lum > 0.18) {
-            const tileAlpha = Math.min(0.105, (lum - 0.16) * 0.125);
-            const tr = Math.round(126 + warmth * 114);
-            const tg = Math.round(158 + warmth * 58);
-            const tb = Math.round(206 - warmth * 50);
+            const tileAlpha = Math.min(0.11, (lum - 0.16) * 0.13);
+            const tr = Math.round(132 + warmth * 110);
+            const tg = Math.round(164 + warmth * 56);
+            const tb = Math.round(216 - warmth * 56);
             ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, ${tileAlpha.toFixed(3)})`;
             ctx.fillRect(px - cellW * 0.5 + 0.75, py - cellH * 0.5 + 0.75, cellW - 1.5, cellH - 1.5);
           }
@@ -361,10 +430,10 @@ export function AsciiNebulaStage({
             glyph = TIER_CORE[Math.floor(h * TIER_CORE.length) % TIER_CORE.length];
           }
 
-          const cr = Math.round(146 + warmth * 107);
-          const cg = Math.round(172 + warmth * 68);
-          const cb = Math.round(210 + warmth * 2);
-          const glyphAlpha = Math.min(0.96, 0.20 + lum * 0.85);
+          const cr = Math.round(152 + warmth * 101);
+          const cg = Math.round(180 + warmth * 62);
+          const cb = Math.round(220 - warmth * 8);
+          const glyphAlpha = Math.min(0.96, 0.21 + lum * 0.85);
           ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${glyphAlpha.toFixed(3)})`;
           ctx.fillText(glyph, px, py);
         }
@@ -381,14 +450,15 @@ export function AsciiNebulaStage({
 
     const tick = (nowMs: number) => {
       if (disposed) return;
+      let dt = 0.016;
       if (lastRafMsRef.current > 0) {
-        const dt = Math.min(0.05, Math.max(0, (nowMs - lastRafMsRef.current) / 1000));
+        dt = Math.min(0.05, Math.max(0, (nowMs - lastRafMsRef.current) / 1000));
         clockSecRef.current += dt;
       }
       lastRafMsRef.current = nowMs;
       syncSize();
-      renderFrame(clockSecRef.current);
-      if (!paused && !reducedMotion && visibleRef.current && !document.hidden) {
+      renderFrame(clockSecRef.current, dt);
+      if (!reducedMotion && visibleRef.current && !document.hidden) {
         rafId = requestAnimationFrame(tick);
       } else {
         rafId = 0;
@@ -397,9 +467,8 @@ export function AsciiNebulaStage({
 
     const syncPlayback = () => {
       syncSize();
-      // Always paint synchronously so initial mount and ResizeObserver never leave a blank frame
-      renderFrame(clockSecRef.current);
-      if (!paused && !reducedMotion && visibleRef.current && !document.hidden) {
+      renderFrame(clockSecRef.current, 0.016);
+      if (!reducedMotion && visibleRef.current && !document.hidden) {
         if (!rafId) {
           lastRafMsRef.current = 0;
           rafId = requestAnimationFrame(tick);
@@ -411,7 +480,7 @@ export function AsciiNebulaStage({
 
     drawOnceRef.current = () => {
       syncSize();
-      renderFrame(clockSecRef.current);
+      renderFrame(clockSecRef.current, 0.016);
     };
 
     syncPlayback();
@@ -442,30 +511,11 @@ export function AsciiNebulaStage({
       io?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [paused, reducedMotion]);
-
-  const isStatic = paused || reducedMotion;
-  const toggleLabel = paused ? t('恢复星云') : t('暂停星云');
+  }, [reducedMotion]);
 
   return (
-    <div className="welcome-nebula-stage" data-static={isStatic || undefined}>
+    <div className="welcome-nebula-stage" data-static={reducedMotion || undefined}>
       <canvas ref={canvasRef} className="welcome-nebula-canvas" aria-hidden="true" />
-      {!reducedMotion && (
-        <button
-          type="button"
-          className="welcome-nebula-toggle"
-          aria-pressed={paused}
-          aria-label={toggleLabel}
-          title={toggleLabel}
-          onClick={event => {
-            event.stopPropagation();
-            setPaused(value => !value);
-          }}
-        >
-          <i aria-hidden="true" />
-          <span>{toggleLabel}</span>
-        </button>
-      )}
     </div>
   );
 }

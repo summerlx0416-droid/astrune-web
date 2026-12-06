@@ -1,23 +1,25 @@
-/* Welcome Observatory Window: Deep Indigo-Slate Sky + Generative Character Spiral Nebula */
+/* Welcome Observatory Card: 24px Rounded Sapphire Liquid-Glass Capsule + Generative Character Nebula */
 .web-welcome .welcome-lead {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: flex;
   align-items: center;
-  min-height: clamp(296px, 31vw, 372px);
-  padding: clamp(42px, 5vw, 68px) clamp(24px, 3.6vw, 54px);
-  border-radius: 3px;
-  color: #EFF4FB;
+  min-height: clamp(292px, 30vw, 364px);
+  padding: clamp(42px, 4.8vw, 64px) clamp(26px, 3.8vw, 56px);
+  border-radius: 24px;
+  color: #F2F6FC;
   background:
-    radial-gradient(ellipse 58% 76% at 73% 50%, rgba(36, 56, 86, 0.56) 0%, transparent 72%),
-    radial-gradient(ellipse 46% 62% at 14% 52%, rgba(12, 20, 34, 0.88) 0%, transparent 78%),
-    linear-gradient(122deg, #0E1624 0%, #131F32 58%, #0E1726 100%);
-  border: 1px solid #283A52;
+    radial-gradient(ellipse 56% 74% at 74% 48%, rgba(44, 76, 126, 0.54) 0%, transparent 72%),
+    radial-gradient(ellipse 42% 58% at 88% 86%, rgba(88, 76, 138, 0.28) 0%, transparent 70%),
+    radial-gradient(ellipse 48% 64% at 14% 52%, rgba(11, 20, 38, 0.90) 0%, transparent 78%),
+    linear-gradient(125deg, #0D172A 0%, #13233D 56%, #0E1A30 100%);
+  border: 1px solid rgba(176, 206, 248, 0.26);
   box-shadow:
-    inset 0 1px 0 rgba(243, 219, 173, 0.16),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.03),
-    0 16px 38px -22px rgba(14, 22, 36, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(148, 186, 242, 0.12),
+    0 24px 52px -22px rgba(15, 28, 54, 0.34),
+    0 4px 12px rgba(15, 28, 54, 0.10);
 }
 
 .welcome-nebula-stage {
@@ -31,53 +33,6 @@
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.web-shell button.welcome-nebula-toggle,
-button.welcome-nebula-toggle {
-  position: absolute;
-  right: 16px;
-  bottom: 14px;
-  z-index: 2;
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(243, 219, 173, 0.24);
-  background: rgba(12, 20, 34, 0.62);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: rgba(235, 241, 250, 0.76);
-  font: 400 11px/1 var(--sans, sans-serif);
-  letter-spacing: 0.04em;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  cursor: pointer;
-}
-
-.web-shell button.welcome-nebula-toggle:hover:not(:disabled),
-button.welcome-nebula-toggle:hover:not(:disabled) {
-  border-color: rgba(243, 219, 173, 0.52);
-  background: rgba(20, 33, 54, 0.84);
-  color: #FFF8E8;
-  translate: 0 -1px;
-}
-
-.welcome-nebula-toggle > i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #F3DBAD;
-  box-shadow: 0 0 6px rgba(243, 219, 173, 0.65);
-}
-
-.welcome-nebula-stage[data-static] .welcome-nebula-toggle > i {
-  background: transparent;
-  border: 1px solid rgba(243, 219, 173, 0.65);
-  box-shadow: none;
 }
 
 .welcome-lead-copy {
@@ -119,40 +74,42 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
 }
 
 .welcome-lead h1 {
-  color: #FCF7EC;
+  color: #FAFBFD;
   font-family: var(--serif);
-  font-size: clamp(32px, 3.8vw, 54px);
+  font-size: clamp(32px, 3.8vw, 52px);
   font-weight: 400;
   font-synthesis: none;
   letter-spacing: 0.01em;
   line-height: 1.2;
   margin: 16px 0 14px;
   text-wrap: balance;
-  text-shadow: 0 2px 18px rgba(10, 16, 28, 0.65);
+  text-shadow: 0 2px 18px rgba(8, 15, 28, 0.58);
 }
 
 .welcome-lead-copy > p {
-  color: rgba(220, 230, 244, 0.86);
+  color: rgba(226, 236, 250, 0.88);
   font-size: 14.5px;
   line-height: 1.82;
   max-width: 32em;
   margin: 0;
-  text-shadow: 0 1px 10px rgba(10, 16, 28, 0.55);
+  text-shadow: 0 1px 10px rgba(8, 15, 28, 0.50);
 }
 
 .welcome-lead .primary {
-  background: linear-gradient(180deg, #FBE8C2 0%, #E8CB93 100%);
-  color: #101A2B;
-  border-color: #DFC089;
-  font-weight: 500;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 4px 14px rgba(7, 12, 22, 0.36);
+  border-radius: 999px;
+  padding-inline: 22px;
+  background: linear-gradient(180deg, #FCEAC6 0%, #E7C98F 100%);
+  color: #0F1A2C;
+  border: 1px solid rgba(255, 246, 224, 0.85);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 18px -4px rgba(7, 13, 25, 0.42);
 }
 
 .welcome-lead .primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #FFF2D4 0%, #F2D69E 100%);
-  color: #0B1320;
-  border-color: #F6E2B8;
-  box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 18px -2px rgba(243, 219, 173, 0.32);
+  background: linear-gradient(180deg, #FFF4DA 0%, #F1D49B 100%);
+  color: #0A1220;
+  border-color: #FFFFFF;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 22px -3px rgba(243, 219, 173, 0.36);
   translate: 0 -1px;
 }
 
@@ -163,11 +120,12 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
 }
 
 .welcome-lead .web-text-button {
-  color: rgba(243, 219, 173, 0.88);
+  color: rgba(235, 242, 252, 0.86);
+  padding-inline: 8px;
 }
 
 .welcome-lead .web-text-button:hover:not(:disabled) {
-  color: #FFF8E8;
+  color: #FFFFFF;
 }
 
 .welcome-lead .web-actions button:focus-visible {
@@ -175,15 +133,15 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
   outline-offset: 3px;
 }
 
-/* Engraved Celestial Astrolabe inside the "Generate Score" Editorial Card */
+/* Engraved Celestial Astrolabe inside Left Liquid-Glass Card */
 .web-destination-astrolabe {
   position: absolute;
-  right: -20px;
-  bottom: -24px;
-  width: min(68%, 236px);
+  right: -18px;
+  bottom: -22px;
+  width: min(68%, 234px);
   height: auto;
-  color: #8E8475;
-  opacity: 0.86;
+  color: #6E8099;
+  opacity: 0.78;
   pointer-events: none;
   transition: color 360ms var(--ease-out), transform 520ms var(--ease-out), opacity 320ms var(--ease-out);
 }
@@ -204,7 +162,8 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
 }
 
 .web-destination-astrolabe[data-mode="game"] {
-  color: #9A4630;
+  color: #264F84;
+  opacity: 0.92;
 }
 .web-destination-astrolabe[data-mode="game"] .astrolabe-orbit-primary {
   transform: rotate(-8deg) scale(1.02);
@@ -214,7 +173,8 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
 }
 
 .web-destination-astrolabe[data-mode="piano"] {
-  color: #8C6430;
+  color: #345682;
+  opacity: 0.92;
 }
 .web-destination-astrolabe[data-mode="piano"] .astrolabe-orbit-primary {
   transform: rotate(-28deg) scale(1.02);
@@ -224,7 +184,8 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
 }
 
 .web-destination-astrolabe[data-mode="guzheng"] {
-  color: #7D5B3A;
+  color: #7A5B2B;
+  opacity: 0.92;
 }
 .web-destination-astrolabe[data-mode="guzheng"] .astrolabe-orbit-primary {
   transform: rotate(-36deg) scale(1.03);
@@ -235,19 +196,19 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
 
 .astrolabe-node-halo {
   fill: rgba(184, 137, 70, 0.14);
-  stroke: rgba(184, 137, 70, 0.34);
+  stroke: rgba(142, 98, 36, 0.34);
   stroke-width: 0.55;
   transition: fill 280ms var(--ease-out), stroke 280ms var(--ease-out);
 }
 
 .astrolabe-node-core {
-  fill: #9A6E3A;
+  fill: #8E6224;
   transition: fill 280ms var(--ease-out);
 }
 
 .web-destination-art[data-preview] .astrolabe-node-halo {
-  fill: rgba(243, 219, 173, 0.36);
-  stroke: rgba(154, 70, 48, 0.48);
+  fill: rgba(30, 66, 114, 0.14);
+  stroke: rgba(30, 66, 114, 0.44);
 }
 
 .web-destination-art[data-preview] .astrolabe-node-core {
@@ -261,12 +222,54 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
 }
 
 @keyframes astrolabe-drift {
-  from {
-    transform: rotate(0deg);
+  from {transform: rotate(0deg);}
+  to {transform: rotate(360deg);}
+}
+
+/* Per-Card Constellation Vector Art inside the 3D Glass Deck */
+.deck-card-constellation {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #4D607A;
+  overflow: visible;
+  transition: color 260ms var(--ease-out), transform 320ms var(--ease-out);
+}
+
+.web-deck-card[data-front] .deck-card-constellation {
+  color: #224470;
+}
+
+.deck-star-dot {
+  fill: currentColor;
+  opacity: 0.78;
+}
+
+.deck-star-spark {
+  fill: #B67F32;
+}
+
+.web-deck-card[data-front] .deck-star-spark {
+  fill: var(--accent);
+}
+
+.deck-star-ripple {
+  stroke: currentColor;
+  stroke-width: 0.75;
+  opacity: 0.32;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .web-deck-card[data-front] .deck-star-ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: deck-ripple-breathe 2.6s ease-in-out infinite;
   }
-  to {
-    transform: rotate(360deg);
-  }
+}
+
+@keyframes deck-ripple-breathe {
+  0%, 100% {opacity: 0.22; transform: scale(0.88);}
+  50% {opacity: 0.55; transform: scale(1.18);}
 }
 
 .welcome-guide {
@@ -281,7 +284,7 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
   padding-block: 8px;
   font-size: 13px;
   text-decoration-thickness: 1px;
-  text-decoration-color: rgba(154, 70, 48, 0.38);
+  text-decoration-color: rgba(30, 66, 114, 0.34);
   text-underline-offset: 5px;
   transition: color 180ms var(--ease-out), text-decoration-color 180ms var(--ease-out);
 }
@@ -294,8 +297,8 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
   flex: 0 0 auto;
   width: 72px;
   height: 72px;
-  color: var(--brass);
-  opacity: .88;
+  color: #6B7E99;
+  opacity: .84;
   transition: transform 520ms var(--ease-out), color 220ms var(--ease-out);
 }
 
@@ -323,7 +326,7 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
   padding-inline: 2px;
   font: 9.5px/1.4 var(--mono);
   letter-spacing: .16em;
-  color: var(--muted);
+  color: var(--subtle);
 }
 .horizon-inscription {
   overflow: hidden;
@@ -339,7 +342,7 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
 .horizon-scale {
   font-size: 9.5px;
   letter-spacing: .1em;
-  color: #7D7569;
+  color: var(--subtle);
   font-variant-numeric: tabular-nums;
 }
 .web-shell .horizon-mute {
@@ -349,18 +352,18 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--panel);
+  background: rgba(255, 255, 255, 0.72);
   color: var(--muted);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 0 #FFFFFF;
 }
 .web-shell .horizon-mute:hover:not(:disabled) {
-  border-color: var(--brass);
+  border-color: var(--accent);
   color: var(--accent);
   background: #FFFFFF;
 }
 .web-shell .horizon-mute[aria-pressed="true"] {
-  color: #9A9388;
-  background: var(--soft);
+  color: var(--subtle);
+  background: rgba(235, 241, 250, 0.65);
 }
 .horizon-mute svg {
   width: 14px;
@@ -378,19 +381,19 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
   color: var(--brass);
 }
 .horizon-constellation {
-  stroke: var(--brass);
+  stroke: var(--accent);
   stroke-width: .75;
   stroke-dasharray: 2.2 4.4;
-  opacity: .38;
+  opacity: .34;
 }
 .horizon-string {
-  stroke: #C4BAA9;
+  stroke: rgba(120, 142, 174, 0.56);
   stroke-width: .95;
   transition: stroke 180ms var(--ease-out), stroke-width 180ms var(--ease-out);
   pointer-events: none;
 }
 .horizon-string[data-active] {
-  stroke: var(--brass);
+  stroke: var(--accent);
   stroke-width: 1.45;
 }
 .horizon-string-hit {
@@ -409,23 +412,23 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
   transform-origin: center;
 }
 .horizon-star-ripple circle {
-  stroke: var(--brass);
+  stroke: var(--accent);
   stroke-width: .9;
-  fill: rgba(243, 219, 173, 0.18);
+  fill: rgba(196, 220, 252, 0.28);
 }
 .horizon-star-ripple path {
-  fill: var(--starlight);
-  stroke: var(--brass);
+  fill: #FFFFFF;
+  stroke: var(--accent);
   stroke-width: .45;
 }
 .horizon-star-halo {
-  fill: rgba(184, 137, 70, 0.12);
-  stroke: rgba(184, 137, 70, 0.28);
+  fill: rgba(30, 66, 114, 0.09);
+  stroke: rgba(30, 66, 114, 0.28);
   stroke-width: .65;
   transition: fill 180ms var(--ease-out), stroke 180ms var(--ease-out), r 180ms var(--ease-out);
 }
 .horizon-star-core {
-  fill: var(--brass);
+  fill: #4A6994;
   transition: fill 180ms var(--ease-out), transform 200ms var(--ease-out);
   transform-box: fill-box;
   transform-origin: center;
@@ -440,7 +443,7 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
   pointer-events: none;
 }
 .horizon-star:is(:hover, :focus-visible, [data-active]) .horizon-star-halo {
-  fill: rgba(243, 219, 173, 0.44);
+  fill: rgba(196, 220, 252, 0.48);
   stroke: var(--accent);
 }
 .horizon-star:is(:hover, :focus-visible, [data-active]) .horizon-star-core {
@@ -458,16 +461,13 @@ button.welcome-nebula-toggle:hover:not(:disabled) {
 
 @media (max-width: 760px) {
   .web-welcome .welcome-lead {
-    min-height: 268px;
+    min-height: 260px;
+    border-radius: 20px;
     align-items: flex-end;
-    padding: 58px 20px 44px;
+    padding: 54px 20px 32px;
   }
   .welcome-lead h1 {
     margin: 12px 0 10px;
-  }
-  .welcome-nebula-toggle {
-    right: 12px;
-    bottom: 10px;
   }
   .web-destination-astrolabe {
     width: 164px;

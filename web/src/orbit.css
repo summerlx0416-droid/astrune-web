@@ -1,30 +1,26 @@
-/* Warm xuan-paper, charcoal ink, antique brass and mineral cinnabar. */
+/* Liquid Glass Chrome & 3D Layered Thin-Glass Card Deck over Light Diffused Backdrop */
 :root {color-scheme: light;}
-.web-header {min-height: 78px; padding-block: 13px;}
+.web-header {min-height: 76px; padding-block: 12px;}
 .web-wordmark {font-weight: 500; font-synthesis: none; letter-spacing: .14em;}
-.web-layout {grid-template-columns: 216px minmax(0, 1fr);}
-.web-sidebar {padding: 28px 18px; background: #F6F3EC;}
-.web-sidebar-inner {top: 104px; max-height: calc(100dvh - 125px);}
+.web-layout {grid-template-columns: 220px minmax(0, 1fr);}
+.web-sidebar {padding: 22px 16px 24px;}
+.web-sidebar-inner {top: 94px; max-height: calc(100dvh - 110px);}
 .web-sidebar nav {min-width: 0; max-width: 100%;}
 .web-sidebar nav button {
-  display: grid; grid-template-columns: 14px minmax(0, 1fr) 30px; align-items: center; gap: 8px;
-  padding: 13px 10px 13px 12px; border-radius: 2px;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px 9px 13px;
+  border-radius: 14px;
 }
 .web-sidebar nav .web-nav-copy {min-width: 0;}
-.web-sidebar nav strong {font-size: 14px; font-weight: 600; padding-right: 0;}
-.web-sidebar nav small {font-size: 9px; overflow-wrap: anywhere;}
-.web-sidebar nav button[aria-current="page"] {
-  background: var(--panel);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 2px 8px -3px rgba(29, 35, 42, 0.08), 0 0 0 1px var(--border);
-}
-.web-sidebar nav button[aria-current="page"]::after {
-  width: 3px; top: 8px; bottom: 8px; height: auto; left: 0; right: auto;
-  border-radius: 0 2px 2px 0;
-  background: linear-gradient(180deg, var(--accent) 0%, var(--brass) 100%);
-}
-.web-botanical-specimen {width: 30px; height: 45px; color: #8D867B; pointer-events: none; justify-self: end; overflow: visible; transition: color 200ms var(--ease-out);}
-.web-sidebar nav button[aria-current="page"] .web-botanical-specimen {color: var(--accent);}
-.web-sidebar nav button:hover .web-botanical-specimen {color: #5C554B;}
+.web-sidebar nav strong {font-size: 13.5px; font-weight: 600; padding-right: 0; color: var(--ink);}
+.web-sidebar nav small {font-size: 9.5px; color: var(--muted); overflow-wrap: anywhere;}
+.web-botanical-specimen {width: 26px; height: 38px; color: #6C7D95; pointer-events: none; justify-self: end; overflow: visible; transition: color 200ms var(--ease-out), transform 240ms var(--ease-out);}
+.web-sidebar nav button[aria-current="page"] .web-botanical-specimen {color: var(--accent); transform: scale(1.04);}
+.web-sidebar nav button:hover .web-botanical-specimen {color: #3E5576;}
+
 .web-empty-music {max-width: 820px; min-height: 380px; padding-top: 10px;}
 .web-empty-music h1 {font-size: clamp(30px, 3.1vw, 40px); font-weight: 500; font-synthesis: none;}
 .web-empty-description {max-width: 560px; font-size: 14px; color: var(--muted); margin: 17px 0 30px;}
@@ -34,27 +30,53 @@
 .web-empty-music > .hint {font-size: 11px; margin-top: 16px;}
 .web-project-heading h1:focus, .web-section-intro h2:focus, .web-empty-music h1:focus, #welcome-title:focus, #mp4-converter-title:focus {outline: none;}
 .web-sidebar-colophon i {display: none;}
-.web-connection-note {background: #F7ECE2; color: #7E3A27;}
-.web-connection::before {background: #557363;}
+.web-connection-note {background: rgba(255, 245, 232, 0.85); color: #6E431E;}
+.web-connection::before {background: #3B8266;}
 .web-main {padding: 22px clamp(24px, 3.1vw, 52px) 0;}
 .web-welcome {padding: 0;}
-.web-destinations {display: grid; grid-template-columns: minmax(240px, .85fr) minmax(0, 1.15fr); gap: 35px; padding: 28px 0 24px;}
-.web-destination-art {
-  position: relative; overflow: hidden; min-height: 262px; padding: 26px 26px 24px;
-  background:
-    radial-gradient(ellipse 75% 70% at 80% 82%, rgba(255, 255, 255, 0.78) 0%, transparent 72%),
-    linear-gradient(150deg, #FBF9F4 0%, #F2EDE2 100%);
-  border: 1px solid var(--border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 20px -14px rgba(29, 35, 42, 0.08);
+
+/* Two-column Destination Section: Left Thin Liquid-Glass Guide Card + Right 3D Layered Glass Deck */
+.web-destinations {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.82fr) minmax(0, 1.18fr);
+  gap: 28px;
+  align-items: stretch;
+  padding: 26px 0 24px;
 }
+
+.web-destination-art {
+  position: relative;
+  overflow: hidden;
+  min-height: 272px;
+  padding: 28px 28px 26px;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse 80% 70% at 18% 12%, rgba(255, 255, 255, 0.72) 0%, transparent 68%),
+    rgba(255, 255, 255, 0.56);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 16px 38px -18px rgba(18, 32, 58, 0.11),
+    0 0 0 1px rgba(140, 162, 194, 0.18);
+  transition: background-color 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
+}
+
+.web-destination-art:hover {
+  background:
+    radial-gradient(ellipse 80% 70% at 18% 12%, rgba(255, 255, 255, 0.82) 0%, transparent 68%),
+    rgba(255, 255, 255, 0.66);
+}
+
 .web-destination-art > div {position: relative; z-index: 1; max-width: 17em;}
-.web-destination-art h2 {font: 500 28px/1.36 var(--serif); font-synthesis: none; letter-spacing: .01em; margin: 0 0 12px;}
-.web-destination-art p {font-size: 13px; color: var(--muted); line-height: 1.82; margin: 0 0 16px;}
+.web-destination-art h2 {font: 500 28px/1.34 var(--serif); font-synthesis: none; letter-spacing: .01em; color: var(--ink); margin: 0 0 12px;}
+.web-destination-art p {font-size: 13.5px; color: var(--muted); line-height: 1.8; margin: 0 0 18px;}
 .web-destination-art .web-eyebrow {
   margin-bottom: 10px;
   font: 500 13.5px/1.3 var(--font-latin-editorial, "Cormorant Garamond", Georgia, serif);
   letter-spacing: .06em;
-  color: #8A7A63;
+  color: var(--subtle);
   font-synthesis: none;
 }
 .web-destination-art .web-eyebrow em {font-style: italic; font-weight: 400; color: var(--accent);}
@@ -63,69 +85,258 @@
   align-items: baseline;
   gap: 4px;
   font-size: 13px;
+  font-weight: 500;
   color: var(--accent);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: rgba(154, 70, 48, 0.34);
+  text-decoration-color: rgba(30, 66, 114, 0.34);
   text-underline-offset: 5px;
   transition: color 180ms var(--ease-out), text-decoration-color 180ms var(--ease-out);
 }
 .web-destination-art a:hover {
-  color: #7D3320;
+  color: #142E52;
   text-decoration-color: var(--accent);
 }
-.web-destination-list {display: flex; flex-direction: column;}
-.web-destination-list > button {
-  justify-content: start; padding: 18px 8px; gap: 17px;
-  border: 0; border-bottom: 1px solid var(--border); border-radius: 0;
-  text-align: left; position: relative; overflow: hidden;
-  background: transparent; box-shadow: none;
-  transition:
-    padding 240ms var(--ease-out),
-    background-color 240ms var(--ease-out),
-    border-color 220ms var(--ease-out);
+
+/* Feather-Light 3D Layered Glass Deck (Pure-White Hairline Specular Rim, Zero Acrylic Bulk) */
+.web-glass-deck {
+  position: relative;
+  min-height: 272px;
 }
-.web-destination-list > button:first-child {border-top: 1px solid var(--border);}
-.web-destination-list > button:hover:not(:disabled) {
-  padding-inline: 14px;
+
+.web-shell .web-glass-deck > button.web-deck-card,
+.web-glass-deck > button.web-deck-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 10px;
+  width: 100%;
+  padding: 15px 22px 16px;
+  border-radius: 20px;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
   background:
-    radial-gradient(240px circle at var(--row-x, 50%) var(--row-y, 50%), rgba(184, 137, 70, 0.13), transparent 72%),
-    linear-gradient(90deg, rgba(255, 254, 252, 0.92) 0%, rgba(242, 238, 230, 0.55) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    radial-gradient(280px circle at var(--row-x, 50%) var(--row-y, 20%), rgba(255, 255, 255, 0.56), transparent 72%),
+    rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(22px) saturate(172%);
+  -webkit-backdrop-filter: blur(22px) saturate(172%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 14px 32px -16px rgba(18, 32, 58, 0.11),
+    0 0 0 1px rgba(140, 162, 194, 0.18);
   translate: none;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 260ms var(--ease-out),
+    border-color 240ms var(--ease-out),
+    box-shadow 300ms var(--ease-out);
 }
-.web-destination-list > button:active:not(:disabled) {
-  background: var(--soft);
-  box-shadow: inset 0 1px 3px rgba(29, 35, 42, 0.08);
-  translate: 0 1px;
+
+.web-deck-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 26px;
+  flex: 0 0 auto;
 }
-.web-destination-list > button[aria-pressed="true"] {
-  border-left: 2px solid var(--accent); padding-left: 14px;
-  background: rgba(255, 254, 252, 0.65);
-}
+
 .web-destination-number {
-  font: 11px var(--mono); color: var(--brass);
-  transition: translate 260ms var(--ease-out), color 200ms var(--ease-out);
+  font: 400 12px/1 var(--mono);
+  color: var(--brass);
+  letter-spacing: 0.04em;
+  transition: color 200ms var(--ease-out), transform 240ms var(--ease-out);
 }
-.web-destination-list > button > span:nth-child(2) {
-  transition: translate 320ms var(--ease-out);
+
+.web-deck-card-head > strong {
+  font: 500 19px/1.28 var(--serif);
+  font-synthesis: none;
+  letter-spacing: 0.01em;
+  color: var(--ink);
 }
-.web-destination-list > button:is(:hover, :focus-visible):not(:disabled) .web-destination-number {
+
+.web-deck-card-head > svg {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  color: var(--subtle);
+  transition: transform 240ms var(--ease-out), color 200ms var(--ease-out);
+}
+
+.web-deck-card-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+  transition: opacity 240ms var(--ease-out), transform 280ms var(--ease-out);
+}
+
+.web-deck-card-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 28px;
+  min-width: 0;
+}
+
+.web-deck-card-copy > span {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.web-deck-card-copy > small {
+  font-size: 11px;
+  color: var(--subtle);
+  line-height: 1.4;
+}
+
+.web-glass-deck .web-destination-plate {
+  flex: 0 0 auto;
+  width: clamp(140px, 36%, 212px);
+  height: 68px;
+  margin-left: auto;
+}
+
+.web-deck-card[data-front] .web-destination-number {
   color: var(--accent);
-  translate: 2px 0;
 }
-.web-destination-list > button:is(:hover, :focus-visible):not(:disabled) > span:nth-child(2) {
-  translate: 5px 0;
+
+.web-deck-card:is(:hover, :focus-visible):not(:disabled) .web-deck-card-head > svg {
+  color: var(--accent);
+  transform: translateX(4px);
 }
-.web-destination-list strong {font: 500 18px/1.38 var(--serif); font-synthesis: none; letter-spacing: .01em; display: block;}
-.web-destination-list span > span {font-size: 12px; color: var(--muted); display: block; margin-top: 3px;}
-.web-destination-list small {display: block; font-size: 10px; color: #787166; margin-top: 5px;}
-.web-destination-list > button > svg {margin-left: auto; width: 20px; color: var(--muted);}
+
+/* Desktop 3D Perspective Layered Deck Geometry (TriggerBand strictly inside ExpandedRect -> Zero Jitter) */
+@media (min-width: 901px) {
+  .web-glass-deck > button.web-deck-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    transform-origin: center top;
+  }
+
+  /* Non-front tucked cards softly dim their lower body so overlapping glass reads crystal-clean */
+  .web-glass-deck > button.web-deck-card:not([data-front]) .web-deck-card-body {
+    opacity: 0.22;
+  }
+
+  /* State A: 01 Game in front (default resting stack & hovering 01) */
+  .web-glass-deck[data-active-card="game"] > button[data-card-id="guzheng"] {
+    z-index: 1;
+    height: 148px;
+    transform: translate3d(0, 0px, 0) scale(0.936);
+    background-color: rgba(255, 255, 255, 0.46);
+  }
+  .web-glass-deck[data-active-card="game"] > button[data-card-id="piano"] {
+    z-index: 2;
+    height: 148px;
+    transform: translate3d(0, 54px, 0) scale(0.968);
+    background-color: rgba(255, 255, 255, 0.54);
+  }
+  .web-glass-deck[data-active-card="game"] > button[data-card-id="game"] {
+    z-index: 5;
+    height: 160px;
+    transform: translate3d(0, 112px, 0) scale(1);
+    background-color: rgba(255, 255, 255, 0.72);
+    box-shadow:
+      inset 0 1px 0 #FFFFFF,
+      0 18px 40px -16px rgba(18, 32, 58, 0.14),
+      0 0 0 1px rgba(136, 160, 196, 0.22);
+  }
+  .web-glass-deck[data-active-card="game"][data-hovering="true"] > button[data-card-id="game"] {
+    transform: translate3d(0, 106px, 0) scale(1.016);
+    background-color: rgba(255, 255, 255, 0.82);
+    border-color: #FFFFFF;
+    box-shadow:
+      inset 0 1px 0 #FFFFFF,
+      0 24px 50px -18px rgba(18, 34, 64, 0.20),
+      0 0 0 1px rgba(126, 154, 196, 0.26);
+  }
+
+  /* State B: 02 Piano popped out front-center; 03 peeks above, 01 tucks cleanly below */
+  .web-glass-deck[data-active-card="piano"] > button[data-card-id="guzheng"] {
+    z-index: 1;
+    height: 148px;
+    transform: translate3d(0, 0px, 0) scale(0.936);
+    background-color: rgba(255, 255, 255, 0.46);
+  }
+  .web-glass-deck[data-active-card="piano"] > button[data-card-id="piano"] {
+    z-index: 6;
+    height: 162px;
+    transform: translate3d(0, 50px, 0) scale(1.016);
+    background-color: rgba(255, 255, 255, 0.82);
+    border-color: #FFFFFF;
+    box-shadow:
+      inset 0 1px 0 #FFFFFF,
+      0 24px 50px -18px rgba(18, 34, 64, 0.20),
+      0 0 0 1px rgba(126, 154, 196, 0.26);
+  }
+  .web-glass-deck[data-active-card="piano"] > button[data-card-id="game"] {
+    z-index: 3;
+    height: 56px;
+    transform: translate3d(0, 216px, 0) scale(0.972);
+    background-color: rgba(255, 255, 255, 0.54);
+  }
+
+  /* State C: 03 Guzheng popped out front-top; 02 and 01 fan neatly below */
+  .web-glass-deck[data-active-card="guzheng"] > button[data-card-id="guzheng"] {
+    z-index: 6;
+    height: 162px;
+    transform: translate3d(0, 0px, 0) scale(1.016);
+    background-color: rgba(255, 255, 255, 0.82);
+    border-color: #FFFFFF;
+    box-shadow:
+      inset 0 1px 0 #FFFFFF,
+      0 24px 50px -18px rgba(18, 34, 64, 0.20),
+      0 0 0 1px rgba(126, 154, 196, 0.26);
+  }
+  .web-glass-deck[data-active-card="guzheng"] > button[data-card-id="piano"] {
+    z-index: 3;
+    height: 92px;
+    transform: translate3d(0, 166px, 0) scale(0.972);
+    background-color: rgba(255, 255, 255, 0.52);
+  }
+  .web-glass-deck[data-active-card="guzheng"] > button[data-card-id="game"] {
+    z-index: 4;
+    height: 54px;
+    transform: translate3d(0, 218px, 0) scale(0.946);
+    background-color: rgba(255, 255, 255, 0.58);
+  }
+
+  .web-glass-deck > button.web-deck-card:active:not(:disabled) {
+    transition-duration: 90ms;
+  }
+}
+
+/* Tablet & Mobile: Full-Face Stepped Glass Cards (Direct Single-Tap without Hover Requirement) */
+@media (max-width: 900px) {
+  .web-glass-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+  /* Display 01 -> 02 -> 03 in natural reading order on touch screens */
+  .web-glass-deck > button[data-card-id="game"] {order: 1;}
+  .web-glass-deck > button[data-card-id="piano"] {order: 2;}
+  .web-glass-deck > button[data-card-id="guzheng"] {order: 3;}
+}
+
 .web-version-note {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px;
-  padding: 20px 24px; border: 1px solid var(--border);
-  background: linear-gradient(180deg, var(--panel) 0%, #F5F1E8 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 2px 8px -4px rgba(29, 35, 42, 0.06);
+  padding: 20px 26px; border-radius: 20px;
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 32px -18px rgba(18, 32, 58, 0.10), 0 0 0 1px rgba(140, 162, 194, 0.18);
   overflow: hidden;
 }
 .web-version-note > div {position: relative; max-width: 68%;}
@@ -134,32 +345,35 @@
 .web-version-note p {font-size: 12.5px; color: var(--muted); margin: 6px 0 0;}
 .web-project-heading {padding-bottom: 20px;}
 .web-project-heading h1 {font-weight: 500; font-synthesis: none; font-size: 28px;}
-.web-version-bar {padding-block: 16px; gap: 12px; background: #F6F3EC; padding-inline: 14px;}
+.web-version-bar {padding-block: 16px; gap: 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.56); backdrop-filter: blur(16px); padding-inline: 16px; border: 1px solid rgba(255, 255, 255, 0.84);}
 .web-workspace {padding-top: 20px;}
 .web-shell .notes-workspace > section.config-fields {padding-block: 18px;}
 .web-source-player audio {color-scheme: light;}
 .web-download-job {border-color: var(--border);}
 .web-download-link {border-color: var(--border-strong);}
 .web-dialog {
-  border-color: var(--border-strong); border-top-color: var(--brass);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 24px 72px rgba(16, 28, 48, 0.22);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(28px) saturate(165%); -webkit-backdrop-filter: blur(28px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 28px 72px rgba(15, 28, 54, 0.24), 0 0 0 1px rgba(140, 162, 194, 0.24);
 }
-.web-dialog::backdrop {background: rgba(16, 24, 36, 0.44);}
+.web-dialog::backdrop {background: rgba(15, 26, 46, 0.36); backdrop-filter: blur(4px);}
 .web-footer i {display: none;}
+
 @media (min-width: 1500px) {.web-main {padding-top: 28px;}}
 @media (max-width: 1180px) {
-  .web-layout {grid-template-columns: 188px minmax(0, 1fr);}
+  .web-layout {grid-template-columns: 192px minmax(0, 1fr);}
   .web-main {padding: 20px 24px 0;}
-  .web-sidebar {padding: 26px 12px;}
-  .web-sidebar nav button {grid-template-columns: 12px minmax(0, 1fr) 28px; gap: 6px; padding-inline: 10px 6px;}
-  .web-botanical-specimen {width: 28px;}
-  .web-destinations {gap: 24px; grid-template-columns: minmax(210px, .85fr) minmax(0, 1.15fr);}
+  .web-sidebar {padding: 20px 12px;}
+  .web-sidebar nav button {grid-template-columns: 12px minmax(0, 1fr) 26px; gap: 6px; padding-inline: 10px 6px;}
+  .web-botanical-specimen {width: 26px;}
+  .web-destinations {gap: 22px; grid-template-columns: minmax(220px, .82fr) minmax(0, 1.18fr);}
 }
 @media (max-width: 900px) {
   .web-destinations {grid-template-columns: 1fr; gap: 16px;}
   .web-destination-art {min-height: 200px;}
-  .web-destination-art > img {width: 40%; right: 0; bottom: -20%;}
-  .web-destination-art p {margin-bottom: 0;}
+  .web-destination-art p {margin-bottom: 12px;}
 }
 @media (max-width: 760px) {
   .web-header {padding: 14px 20px; min-height: 0;}
@@ -167,23 +381,23 @@
   .web-brand-name {gap: 7px;}
   .web-brand-latin {font-size: 28px;}
   .web-layout {display: block;}
-  .web-sidebar {padding: 6px 20px 10px;}
-  .web-sidebar nav {scrollbar-width: thin; padding-bottom: 3px;}
-  .web-sidebar nav button {grid-template-columns: 14px max-content 22px; gap: 6px; padding-inline: 2px;}
+  .web-sidebar {padding: 8px 20px 10px;}
+  .web-sidebar nav {scrollbar-width: none; padding-bottom: 2px;}
+  .web-sidebar nav::-webkit-scrollbar {display: none;}
+  .web-sidebar nav button {grid-template-columns: 14px max-content 22px; gap: 6px; padding: 8px 13px;}
   .web-sidebar nav strong {white-space: nowrap;}
-  .web-botanical-specimen {width: 22px; height: 34px;}
-  .web-sidebar nav button[aria-current="page"] {background: transparent; box-shadow: none;}
+  .web-botanical-specimen {width: 22px; height: 32px;}
   .web-main {padding: 18px 20px 0;}
   .web-empty-music {min-height: 350px; padding-top: 7px;}
   .web-empty-prerequisite {grid-template-columns: 1fr; gap: 8px; margin-bottom: 23px;}
-  .web-destinations {padding-top: 23px; gap: 14px;}
-  .web-destination-art {min-height: 220px; padding: 22px;}
-  .web-destination-art > img {width: 62%; right: -8%; bottom: -12%;}
+  .web-destinations {padding-top: 22px; gap: 14px;}
+  .web-destination-art {min-height: 204px; padding: 22px;}
   .web-destination-art h2 {font-size: 25px;}
-  .web-version-note {padding: 18px; gap: 16px;}
+  .web-glass-deck .web-destination-plate {display: none;}
+  .web-version-note {padding: 18px 20px; gap: 16px;}
   .web-version-note > div {max-width: 100%;}
   .web-project-heading h1 {font-size: 25px;}
-  .web-version-bar {padding-inline: 10px;}
+  .web-version-bar {padding-inline: 12px;}
 }
 @media (max-width: 520px) {
   .web-brand > span.web-brand-purpose {display: none;}

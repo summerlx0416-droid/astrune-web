@@ -19,9 +19,7 @@
 .web-shell .web-sidebar nav button:not(:disabled):is(:hover, :focus-visible) .web-nav-copy {translate: 2px 0;}
 .web-nav-copy {transition: translate 220ms var(--interaction-ease);}
 .web-shell .web-reading-shortcut:is(:hover, :focus-visible) svg:last-child {translate: 3px 0;}
-.web-shell .web-destination-list > button:not(:disabled):is(:hover, :focus-visible) > svg:last-child {translate: 6px 0; color: var(--accent);}
 .web-shell .web-back-top:is(:hover, :focus-visible) > svg {translate: 0 -2px;}
-.web-shell .web-sidebar nav button[aria-current="page"]::after {animation: selection-ink 260ms var(--interaction-ease) both; transform-origin: center;}
 .web-shell :is(.web-floating-toggle, .web-back-top) {
   background: rgba(255, 254, 252, 0.94);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);

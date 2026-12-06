@@ -1,9 +1,8 @@
 import {t} from '../../src/i18n/core';
 import {useLocale} from '../../src/i18n/react';
-import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
-import {AsciiNebulaStage} from './AsciiNebulaStage';
+import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
+import {AsciiNebulaStage, type NebulaPointerApi} from './AsciiNebulaStage';
 import './welcome.css';
-import {StarScore, demoMelody} from './StarScore';
 
 const HORIZON_STRINGS = [
   {midi: 62, note: 'D4', u: 0.20, baseY: 64, restCy: 50},
@@ -187,9 +186,9 @@ function DestinationAstrolabe({activeMode}: {activeMode: 'game' | 'piano' | 'guz
   return <svg className="web-destination-astrolabe" data-mode={activeMode ?? 'idle'} viewBox="0 0 220 220" fill="none" aria-hidden="true" focusable="false">
     <defs>
       <radialGradient id="astrolabe-milky-glow" cx="52%" cy="48%" r="50%">
-        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.82"/>
-        <stop offset="58%" stopColor="#FAF7F0" stopOpacity="0.34"/>
-        <stop offset="100%" stopColor="#F4EFE4" stopOpacity="0"/>
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.68"/>
+        <stop offset="60%" stopColor="#EEF4FC" stopOpacity="0.24"/>
+        <stop offset="100%" stopColor="#EEF4FC" stopOpacity="0"/>
       </radialGradient>
     </defs>
     <circle cx="114" cy="112" r="94" fill="url(#astrolabe-milky-glow)"/>
@@ -244,6 +243,95 @@ function DestinationAstrolabe({activeMode}: {activeMode: 'game' | 'piano' | 'guz
   </svg>;
 }
 
+function DestinationCardConstellation({kind}: {kind: 'game' | 'piano' | 'guzheng'}) {
+  if (kind === 'game') {
+    const activeSet = new Set(['0-2', '0-4', '1-1', '1-3', '1-5', '2-4']);
+    const pathPts = '62,16 106,16 40,36 84,36 128,36 106,56';
+    return (
+      <svg className="deck-card-constellation" viewBox="0 0 184 72" fill="none" aria-hidden="true">
+        {Array.from({length: 3}, (_, r) =>
+          Array.from({length: 7}, (__, c) => {
+            const cx = 18 + c * 22;
+            const cy = 16 + r * 20;
+            const lit = activeSet.has(`${r}-${c}`);
+            return (
+              <g key={`${r}-${c}`}>
+                <circle cx={cx} cy={cy} r="6.4" stroke="currentColor" strokeWidth="0.7" opacity={lit ? '0.52' : '0.22'} />
+                {lit && <circle cx={cx} cy={cy} r="2.2" className="deck-star-dot" />}
+              </g>
+            );
+          }),
+        )}
+        <polyline points={pathPts} stroke="currentColor" strokeWidth="0.8" opacity="0.42" />
+        <g transform="translate(84 36)" className="deck-star-focus">
+          <circle r="9.5" className="deck-star-ripple" />
+          <path d="M0 -4.8 L1.1 -1.1 L4.8 0 L1.1 1.1 L0 4.8 L-1.1 1.1 L-4.8 0 L-1.1 -1.1 Z" className="deck-star-spark" />
+        </g>
+      </svg>
+    );
+  }
+  if (kind === 'piano') {
+    const notes: readonly [number, number, boolean][] = [
+      [20, 50, false], [42, 42, false], [64, 34, true], [88, 26, true], [112, 30, false], [136, 22, true], [160, 18, false],
+    ];
+    return (
+      <svg className="deck-card-constellation" viewBox="0 0 184 72" fill="none" aria-hidden="true">
+        {[18, 26, 34, 42, 50].map(y => (
+          <line key={y} x1="8" y1={y} x2="176" y2={y} stroke="currentColor" strokeWidth="0.65" opacity="0.25" />
+        ))}
+        <polyline
+          points={notes.map(([x, y]) => `${x},${y}`).join(' ')}
+          stroke="currentColor"
+          strokeWidth="0.8"
+          opacity="0.42"
+        />
+        {notes.map(([x, y, star], i) => (
+          <g key={i} transform={`translate(${x} ${y})`}>
+            {star ? (
+              <>
+                {i === 3 && <circle r="9.5" className="deck-star-ripple" />}
+                <path d="M0 -4.5 L1.05 -1.05 L4.5 0 L1.05 1.05 L0 4.5 L-1.05 1.05 L-4.5 0 L-1.05 -1.05 Z" className="deck-star-spark" />
+              </>
+            ) : (
+              <ellipse rx="3.4" ry="2.4" transform="rotate(-18)" className="deck-star-dot" />
+            )}
+          </g>
+        ))}
+      </svg>
+    );
+  }
+  const strings = [14, 22, 30, 38, 46, 54, 62];
+  const plucks: readonly [number, number, boolean][] = [
+    [28, 56, false], [52, 49, true], [78, 41, false], [104, 33, true], [130, 26, true], [154, 19, false],
+  ];
+  return (
+    <svg className="deck-card-constellation" viewBox="0 0 184 72" fill="none" aria-hidden="true">
+      {strings.map((y, idx) => (
+        <line key={y} x1="10" y1={y + 4} x2="174" y2={y - 6} stroke="currentColor" strokeWidth={idx % 2 === 0 ? '0.7' : '0.55'} opacity="0.26" />
+      ))}
+      <polyline
+        points={plucks.map(([x, y]) => `${x},${y}`).join(' ')}
+        stroke="currentColor"
+        strokeWidth="0.8"
+        strokeDasharray="2 2.5"
+        opacity="0.44"
+      />
+      {plucks.map(([x, y, star], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          {star ? (
+            <>
+              {i === 3 && <circle r="9.5" className="deck-star-ripple" />}
+              <path d="M0 -4.5 L1.05 -1.05 L4.5 0 L1.05 1.05 L0 4.5 L-1.05 1.05 L-4.5 0 L-1.05 -1.05 Z" className="deck-star-spark" />
+            </>
+          ) : (
+            <circle r="2.2" className="deck-star-dot" />
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export function Welcome({section, ready, unavailable = false, locked, onCreate, onRestore, onGuide, onNavigate}: {
   section: string; ready: boolean; unavailable?: boolean; locked: boolean; onCreate: () => void; onRestore: () => void; onGuide: () => void;
   onNavigate: (page: 'game' | 'piano' | 'guzheng') => void;
@@ -251,22 +339,23 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
   const locale = useLocale();
   const mode = section === '游戏谱' ? 'game' : section === '钢琴谱' ? 'piano' : section === '古筝谱' ? 'guzheng' : 'notes';
   const [preview, setPreview] = useState<'game' | 'piano' | 'guzheng' | null>(null);
-  const nebulaPulseRef = useRef<((x: number, y: number, strong?: boolean) => void) | null>(null);
-  const plates = useMemo(() => (['game', 'piano', 'guzheng'] as const).map(id =>
-    ({id, mode: id, notes: demoMelody, anchor: `[data-star-plate="${id}"]`, idle: false, dim: true})), []);
+  const nebulaApiRef = useRef<NebulaPointerApi | null>(null);
+  const activeDeckCard = preview ?? (mode === 'notes' ? 'game' : mode);
+
   return <section className="web-welcome" aria-labelledby="welcome-title">
     <div className="welcome-lead"
       onPointerMove={event => {
         if (event.pointerType !== 'mouse') return;
         const box = event.currentTarget.getBoundingClientRect();
-        nebulaPulseRef.current?.(event.clientX - box.left, event.clientY - box.top, false);
+        nebulaApiRef.current?.move(event.clientX - box.left, event.clientY - box.top);
       }}
+      onPointerLeave={() => nebulaApiRef.current?.leave()}
       onClick={event => {
         if ((event.target as HTMLElement).closest('button, a')) return;
         const box = event.currentTarget.getBoundingClientRect();
-        nebulaPulseRef.current?.(event.clientX - box.left, event.clientY - box.top, true);
+        nebulaApiRef.current?.click(event.clientX - box.left, event.clientY - box.top);
       }}>
-      <AsciiNebulaStage pointerPulseRef={nebulaPulseRef}/>
+      <AsciiNebulaStage pointerApiRef={nebulaApiRef}/>
       <div className="welcome-lead-copy">
         <small className="welcome-label" lang="en"><i aria-hidden="true"/><span>Astrune</span><span className="welcome-label-sep">/</span><em>Studio</em></small>
         <h1 id="welcome-title">{t('把原曲转成乐谱')}</h1>
@@ -285,20 +374,57 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
           <a href="/guides/audio-to-sheet-music.html" hrefLang={locale === 'zh' ? undefined : 'zh-CN'}>{t('从音频到乐谱的步骤')}<span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <div className="web-destination-list" onPointerLeave={() => setPreview(null)}><StarScore className="web-destination-stars" plates={plates} focus={preview}/>{([
-        ['game', '01', '游戏谱', '原神预设与自定义键位', '键位适配 · 冲突检查'],
-        ['piano', '02', '钢琴谱', '独立旋律与双手编配', '左右手 · 局部简化'],
-        ['guzheng', '03', '古筝谱', '按弦位与技法制作简谱', '弦位 · 技法 · 简谱'],
-      ] as const).map(([id, number, title, detail, tools]) => <button key={id} data-page-link={id} disabled={locked} aria-pressed={mode === id} onClick={() => onNavigate(id)}
-        onPointerMove={event => {
-          if (event.pointerType !== 'mouse') return;
-          const row = event.currentTarget, box = row.getBoundingClientRect();
-          row.style.setProperty('--row-x', `${event.clientX - box.left}px`);
-          row.style.setProperty('--row-y', `${event.clientY - box.top}px`);
-        }}
-        onPointerEnter={() => setPreview(id)} onFocus={() => setPreview(id)} onBlur={() => setPreview(null)}>
-        <span className="web-destination-number">{number}</span><span><strong>{t(title)}</strong><span>{t(detail)}</span><small>{t(tools)}</small></span>
-        <span className="web-destination-plate" data-star-plate={id} aria-hidden="true"/><Glyph name="arrow"/></button>)}</div>
+      <div
+        className="web-destination-list web-glass-deck"
+        data-active-card={activeDeckCard}
+        data-hovering={preview ? 'true' : undefined}
+        onPointerLeave={() => setPreview(null)}
+      >
+        {([
+          ['guzheng', '03', '古筝谱', '按弦位与技法制作简谱', '弦位 · 技法 · 简谱'],
+          ['piano', '02', '钢琴谱', '独立旋律与双手编配', '左右手 · 局部简化'],
+          ['game', '01', '游戏谱', '原神预设与自定义键位', '键位适配 · 冲突检查'],
+        ] as const).map(([id, number, title, detail, tools]) => {
+          const isFront = activeDeckCard === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              className="web-deck-card"
+              data-card-id={id}
+              data-page-link={id}
+              data-front={isFront || undefined}
+              disabled={locked}
+              aria-pressed={mode === id}
+              onClick={() => onNavigate(id)}
+              onPointerMove={event => {
+                if (event.pointerType !== 'mouse') return;
+                const card = event.currentTarget, box = card.getBoundingClientRect();
+                card.style.setProperty('--row-x', `${event.clientX - box.left}px`);
+                card.style.setProperty('--row-y', `${event.clientY - box.top}px`);
+              }}
+              onPointerEnter={() => setPreview(id)}
+              onFocus={() => setPreview(id)}
+              onBlur={() => setPreview(current => current === id ? null : current)}
+            >
+              <span className="web-deck-card-head">
+                <span className="web-destination-number">{number}</span>
+                <strong>{t(title)}</strong>
+                <Glyph name="arrow"/>
+              </span>
+              <span className="web-deck-card-body">
+                <span className="web-deck-card-copy">
+                  <span>{t(detail)}</span>
+                  <small>{t(tools)}</small>
+                </span>
+                <span className="web-destination-plate" aria-hidden="true">
+                  <DestinationCardConstellation kind={id}/>
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </section>
     <div className="welcome-guide"><button className="web-text-button" onClick={onGuide}>{t('使用指引')}</button><a href={locale === 'zh' ? '/mp3-to-midi.html' : '/en/mp3-to-midi.html'}>{t('查看步骤与示例')}</a></div>
     <div className="web-version-note"><div><strong>{t('工程备份')}</strong><p>{t('导出完整工程包，可在其他浏览器恢复。')}</p></div><AstrolabeSeal/></div>

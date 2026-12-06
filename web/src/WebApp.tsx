@@ -1,6 +1,6 @@
 import {t, m, LANGUAGES, setLocale, localeTag, type Locale} from '../../src/i18n/core';
 import {useLocale} from '../../src/i18n/react';
-import {useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore,type ReactNode} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,type ReactNode} from 'react';
 import {uid, working, type Project} from '../../src/domain/model';
 import type {TaskIntakeIntent} from '../../src/domain/task-intake';
 import type {LibraryAsset} from '../../src/storage/desktop';
@@ -273,6 +273,8 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
   const [localError, setLocalError] = useState('');
   const [notice, setNotice] = useState('');
   const pack = useRef<HTMLInputElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const gliderInitRef = useRef(false);
   const project = state.project, library = state.desktopStatus;
   const composition = project ? working(project) : null;
   const libraryIdentity = library ? JSON.stringify([library.root, library.library_id]) : '';
@@ -298,6 +300,30 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
   const say=(zh:string,en:string,es:string)=>locale==='zh'?zh:locale==='en'?en:es;
   const headingPlates=useMemo(()=>[{id:'heading',mode:starMode(musicPage),notes:shownNotes?.notes.length?shownNotes.notes:demoMelody}],[musicPage,shownNotes?.notes]);
   useEffect(()=>publishStarCue('notes',clock.playing,clock.position),[clock.playing,clock.position]);
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const syncGlider = () => {
+      const activeBtn = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!activeBtn) return;
+      nav.style.setProperty('--glider-y', `${activeBtn.offsetTop}px`);
+      nav.style.setProperty('--glider-h', `${activeBtn.offsetHeight}px`);
+      if (!gliderInitRef.current) {
+        nav.dataset.gliderInit = 'true';
+        nav.style.setProperty('--glider-ready', '1');
+        gliderInitRef.current = true;
+        requestAnimationFrame(() => {
+          delete nav.dataset.gliderInit;
+        });
+      }
+    };
+    syncGlider();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncGlider) : null;
+    ro?.observe(nav);
+    for (const btn of nav.querySelectorAll('button')) ro?.observe(btn);
+    return () => ro?.disconnect();
+  }, [page, locale]);
   function requestNew(target:MusicPage=page==='home'||page==='converter'?'notes':musicPage){if(!initialized||locked)return;setDroppedSource(null);intakePage.current=target;setNewOpen(true);}
   async function handleGlobalFileDrop(file: File, kind: 'audio' | 'midi', target: MusicPage = page === 'home' || page === 'converter' ? 'notes' : musicPage) {
     if (!initialized || locked) return;
@@ -504,7 +530,7 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
     </header>
     {initializationError&&<div className="web-error web-startup-error" role="alert"><div><strong>{t("暂时无法打开本机工作区")}</strong><p>{t("请确认浏览器允许此网站存储数据，再重新打开页面；不要清除网站数据，以免移除尚未备份的本机工程。")}</p><p>{m(initializationError)}</p></div><button onClick={()=>location.reload()}>{t("重新打开")}</button></div>}
     {!initializationError&&alertMessage&&alertMessage!==dismissedError&&<div className="web-error" role="alert"><span>{m(alertMessage)}</span><button onClick={() => {setDismissedError(alertMessage);setLocalError('');controller.clearError();}}>{t("关闭提示")}</button></div>}
-    <div className="web-layout"><aside className="web-sidebar"><div className="web-sidebar-inner"><span className="web-eyebrow">{t("工作区")}</span><nav aria-label={t("原曲转谱与独立工具")}>{pages.map(item => <button key={item.id} aria-current={page === item.id ? 'page' : undefined} disabled={item.id!=='converter'&&locked} onClick={() => navigate(item.id)}><span className="web-step">{item.number}</span><span className="web-nav-copy"><strong>{t(item.title)}</strong><small>{t(item.detail)}</small></span><BotanicalSpecimen kind={item.id}/></button>)}</nav>
+    <div className="web-layout"><aside className="web-sidebar"><div className="web-sidebar-inner"><span className="web-eyebrow">{t("工作区")}</span><nav ref={navRef} aria-label={t("原曲转谱与独立工具")}><span className="web-nav-glider" aria-hidden="true"/>{pages.map(item => <button key={item.id} aria-current={page === item.id ? 'page' : undefined} disabled={item.id!=='converter'&&locked} onClick={() => navigate(item.id)}><span className="web-step">{item.number}</span><span className="web-nav-copy"><strong>{t(item.title)}</strong><small>{t(item.detail)}</small></span><BotanicalSpecimen kind={item.id}/></button>)}</nav>
       <a className="web-reading-shortcut" href={`${readingPrefix}/guides.html`}><Glyph name="book"/>{t("阅读指南")}<Glyph name="arrow"/></a>
       <button className="web-project-toggle" aria-expanded={projectsExpanded} aria-controls="web-projects" onClick={()=>setProjectsExpanded(value=>!value)}>{t("我的工程")}<span>{project?t("切换工程"):t("{v0} 项", {v0: state.projects.length})}</span></button>
       <div id="web-projects" className={`web-project-list${projectsExpanded?' is-expanded':''}`}><div className="web-section-heading"><h2>{t("我的工程")}<span>{state.projects.length}</span></h2><button aria-label={t("刷新工程列表")} disabled={!initialized||locked} onClick={() => void controller.refreshProjects()}>{t("刷新")}</button></div>

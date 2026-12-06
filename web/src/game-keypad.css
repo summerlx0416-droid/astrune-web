@@ -15,15 +15,15 @@
   overflow: hidden;
   margin: 20px 0 8px;
   padding: 18px clamp(14px, 2.6vw, 26px) 20px;
-  border-radius: 10px;
-  background:
-    radial-gradient(ellipse at 50% -10%, rgba(243, 219, 173, 0.35), transparent 62%),
-    linear-gradient(180deg, #fcfbf8 0%, #f6f1e7 100%);
-  border: 1px solid rgba(184, 137, 70, 0.34);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.86),
-    0 10px 28px -20px rgba(16, 28, 48, 0.28),
-    0 2px 6px rgba(34, 39, 45, 0.05);
+    inset 0 1px 0 #FFFFFF,
+    0 12px 28px -18px rgba(18, 32, 58, 0.14),
+    0 0 0 1px rgba(148, 168, 196, 0.22);
 }
 
 /* Subtle astronomical orbit arc behind the lyre console */
