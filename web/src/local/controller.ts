@@ -173,16 +173,11 @@ export class BrowserWorkbenchController extends WorkbenchController {
     apply("asset.import", { asset });
     apply(type, params);
   }
-  override async chooseIntakeLocal(
+  override async acceptIntakeFile(
+    file: File,
     kind: "audio" | "midi",
-  ): Promise<LibraryAsset | null> {
+  ): Promise<LibraryAsset> {
     assert(!this.intakeBusy, "正在读取来源，请稍候");
-    const file = await chooseLocalFile(
-      kind === "audio"
-        ? ".mp3,.wav,.m4a,.aac,.ogg,.flac,.webm,audio/*"
-        : ".mid,.midi",
-    );
-    if (!file) return null;
     assert(
       file.size > 0 &&
         file.size <= (kind === "midi" ? 1024 * 1024 : 64 * 1024 * 1024),
@@ -224,6 +219,18 @@ export class BrowserWorkbenchController extends WorkbenchController {
       sources: [],
       references: [],
     };
+  }
+  override async chooseIntakeLocal(
+    kind: "audio" | "midi",
+  ): Promise<LibraryAsset | null> {
+    assert(!this.intakeBusy, "正在读取来源，请稍候");
+    const file = await chooseLocalFile(
+      kind === "audio"
+        ? ".mp3,.wav,.m4a,.aac,.ogg,.flac,.webm,audio/*"
+        : ".mid,.midi",
+    );
+    if (!file) return null;
+    return this.acceptIntakeFile(file, kind);
   }
   override async startIntake(
     intent: TaskIntakeIntent,

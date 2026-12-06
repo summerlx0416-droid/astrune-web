@@ -9,24 +9,25 @@ import {useAudioClock, useBlobUrl} from '../../src/features/hooks';
 import {arrangementSources} from '../../src/score/arrangement-workflow';
 import type {ArrangeCommand} from '../../src/score/arrangement-types';
 import type {PianoSimplificationCommand} from '../../src/score/piano-simplification-types';
-import {renderJianpu} from '../../src/score/jianpu';
 import type {JianpuOptions, JianpuScore} from '../../src/score/guzheng-types';
 import type {LocalDownloads} from './local/downloads';
 import {CelestialHorizon, Glyph, Guide, Modal, Welcome} from './WorkbenchChrome';
 import {deferFeature} from './deferred-feature';
 import {BotanicalSpecimen} from './BotanicalSpecimen';
-import {Mp4ToMp3} from './Mp4ToMp3';
-import {EditorWindow,type EditorSection} from './EditorWindow';
+import type {EditorSection} from './EditorWindow';
 import {WorkbenchNavigation} from './WorkbenchControls';
-import {CategoryScorePanel} from './CategoryScorePanel';
 import {CategoryIcon} from './CategoryIcons';
 import {categoryCopy} from './CategoryStage';
 import {DeferredImage} from './DeferredImage';
 import {StarScore, demoMelody, starMode} from './StarScore';
+import {DropIntakeZone} from './DropIntakeZone';
 import {publishStarCue} from './star-cue';
 import sproutStart from './assets/botanical-v1/sprout-start.webp';
 import leafCorner from './assets/botanical-v1/leaf-corner.webp';
 
+const CategoryScorePanel = deferFeature(async () => ({default: (await import('./CategoryScorePanel')).CategoryScorePanel}));
+const EditorWindow = deferFeature(async () => ({default: (await import('./EditorWindow')).EditorWindow}));
+const Mp4ToMp3 = deferFeature(async () => ({default: (await import('./Mp4ToMp3')).Mp4ToMp3}));
 const NotesWorkspace = deferFeature(async () => ({default: (await import('../../src/features/NotesWorkspace')).NotesWorkspace}));
 const ArrangementPanel = deferFeature(async () => ({default: (await import('../../src/features/ArrangementPanel')).ArrangementPanel}));
 const PianoSimplificationPanel = deferFeature(async () => ({default: (await import('../../src/features/PianoSimplificationPanel')).PianoSimplificationPanel}));
@@ -97,9 +98,9 @@ function EmptyMusicPage({page, ready, unavailable, locked, back, onBack, onCreat
   </section>;
 }
 
-function NewProject({controller, target, onClose, onCreated}: {controller: WorkbenchController; target: MusicPage; onClose: () => void; onCreated: () => void}) {
-  const [source, setSource] = useState<LibraryAsset | null>(null);
-  const [name, setName] = useState('');
+function NewProject({controller, target, initialSource = null, onClose, onCreated}: {controller: WorkbenchController; target: MusicPage; initialSource?: LibraryAsset | null; onClose: () => void; onCreated: () => void}) {
+  const [source, setSource] = useState<LibraryAsset | null>(initialSource);
+  const [name, setName] = useState(() => initialSource ? initialSource.name.replace(/\.[^.]+$/, '') : '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const fixed = useRef<TaskIntakeIntent | null>(null);
@@ -108,6 +109,14 @@ function NewProject({controller, target, onClose, onCreated}: {controller: Workb
     setBusy(true); setError('');
     try {
       const selected = await controller.chooseIntakeLocal(kind);
+      if (selected) {setSource(selected); setName(selected.name.replace(/\.[^.]+$/, '')); fixed.current = null;}
+    } catch (e) {setError(message(e));} finally {setBusy(false);}
+  }
+  async function acceptDropped(file: File, kind: 'audio' | 'midi') {
+    if (busy) return;
+    setBusy(true); setError('');
+    try {
+      const selected = await controller.acceptIntakeFile(file, kind);
       if (selected) {setSource(selected); setName(selected.name.replace(/\.[^.]+$/, '')); fixed.current = null;}
     } catch (e) {setError(message(e));} finally {setBusy(false);}
   }
@@ -124,6 +133,7 @@ function NewProject({controller, target, onClose, onCreated}: {controller: Workb
     } catch (e) {setError(message(e));} finally {submitting.current = false; setBusy(false);}
   }
   return <Modal title={t("导入原曲")} titleId="new-project-title" busy={busy} onClose={onClose} decoration={leafCorner}>
+    <DropIntakeZone disabled={busy} onDropAudioOrMidi={(file, kind) => void acceptDropped(file, kind)} onUnsupportedFile={() => setError(t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。"))}>
     <form onSubmit={event => {event.preventDefault(); void create();}} onKeyDown={event => {
       if (event.key === 'Enter' && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
     }}>
@@ -138,6 +148,7 @@ function NewProject({controller, target, onClose, onCreated}: {controller: Workb
     {busy && <p role="status">{t("正在处理，请稍候…")}</p>}{error && <p role="alert" className="nr-error">{m(error)}</p>}
     <div className="web-dialog-footer"><button type="submit" className="primary" disabled={busy || !source || !name.trim()}>{t("使用这个文件")}</button></div>
     </form>
+    </DropIntakeZone>
   </Modal>;
 }
 
@@ -179,8 +190,12 @@ function JianpuExport({controller, project}: {controller: WorkbenchController; p
     if(!doc||busy)return;
     const operation=new AbortController();previewOperation.current?.abort();previewOperation.current=operation;setBusy(true);setError('');
     try{
+      const [{renderJianpu},{finishScorePages},{removeJianpuMetadata}]=await Promise.all([
+        import('../../src/score/jianpu'),
+        import('./local/exports/score-folio'),
+        import('./local/exports/category-pages'),
+      ]);
       const score=renderJianpu(doc,options());
-      const [{finishScorePages},{removeJianpuMetadata}]=await Promise.all([import('./local/exports/score-folio'),import('./local/exports/category-pages')]);
       const pages=await finishScorePages(score.pages.map(page=>removeJianpuMetadata(page.svg,doc.id)),'jianpu',operation.signal);
       if(!operation.signal.aborted)setPreview({binding,score:{...score,pages:score.pages.map((page,index)=>({...page,svg:pages[index],width:1200,height:1640}))}});
     }catch(e){if(!operation.signal.aborted)setError(message(e));}finally{if(previewOperation.current===operation){previewOperation.current=null;setBusy(false);}}
@@ -239,6 +254,7 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
   const [cameFrom, setCameFrom] = useState<Page>('home');
   const returnTo = useRef<{top: number; focus: Page} | null>(null);
   const [newOpen, setNewOpen] = useState(false);
+  const [droppedSource, setDroppedSource] = useState<LibraryAsset | null>(null);
   const intakePage=useRef<MusicPage>('notes');
   const [guideOpen,setGuideOpen]=useState(false),[projectQuery,setProjectQuery]=useState(''),[projectsExpanded,setProjectsExpanded]=useState(false);
   const [downloadReveal,setDownloadReveal]=useState(0),[dismissedError,setDismissedError]=useState(''),[opening,setOpening]=useState(false);
@@ -282,7 +298,19 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
   const say=(zh:string,en:string,es:string)=>locale==='zh'?zh:locale==='en'?en:es;
   const headingPlates=useMemo(()=>[{id:'heading',mode:starMode(musicPage),notes:shownNotes?.notes.length?shownNotes.notes:demoMelody}],[musicPage,shownNotes?.notes]);
   useEffect(()=>publishStarCue('notes',clock.playing,clock.position),[clock.playing,clock.position]);
-  function requestNew(target:MusicPage=page==='home'||page==='converter'?'notes':musicPage){if(!initialized||locked)return;intakePage.current=target;setNewOpen(true);}
+  function requestNew(target:MusicPage=page==='home'||page==='converter'?'notes':musicPage){if(!initialized||locked)return;setDroppedSource(null);intakePage.current=target;setNewOpen(true);}
+  async function handleGlobalFileDrop(file: File, kind: 'audio' | 'midi', target: MusicPage = page === 'home' || page === 'converter' ? 'notes' : musicPage) {
+    if (!initialized || locked) return;
+    setLocalError(''); setDismissedError('');
+    try {
+      const selected = await controller.acceptIntakeFile(file, kind);
+      if (selected) {
+        intakePage.current = target;
+        setDroppedSource(selected);
+        setNewOpen(true);
+      }
+    } catch (error) { setLocalError(message(error)); }
+  }
   async function restoreProject(file: File) {
     if (!initialized || locked) return;
     const previousId = controller.state.project?.id;
@@ -488,8 +516,8 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
     </aside><main id="web-main" className="web-main" tabIndex={-1}>
       {page==='converter'&&<Mp4ToMp3/>}
       <div hidden={page==='converter'}>
-        {page==='home'&&<Welcome section="原曲与校订" ready={initialized} unavailable={!!initializationError} locked={locked} onCreate={()=>requestNew('notes')} onRestore={()=>pack.current?.click()} onGuide={()=>setGuideOpen(true)} onNavigate={navigate}/>}
-        <div hidden={page==='home'}>{!project ? <EmptyMusicPage page={musicPage} ready={initialized} unavailable={!!initializationError} locked={locked} back={cameFrom} onBack={goBack} onCreate={()=>requestNew()} onRestore={()=>pack.current?.click()}/> : <>
+        {page==='home'&&<DropIntakeZone disabled={!initialized||locked} onDropAudioOrMidi={(file,kind)=>void handleGlobalFileDrop(file,kind,'notes')} onDropBackup={file=>void restoreProject(file)} onUnsupportedFile={()=>setLocalError(t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。"))}><Welcome section="原曲与校订" ready={initialized} unavailable={!!initializationError} locked={locked} onCreate={()=>requestNew('notes')} onRestore={()=>pack.current?.click()} onGuide={()=>setGuideOpen(true)} onNavigate={navigate}/></DropIntakeZone>}
+        <div hidden={page==='home'}>{!project ? <DropIntakeZone disabled={!initialized||locked} onDropAudioOrMidi={(file,kind)=>void handleGlobalFileDrop(file,kind,musicPage)} onDropBackup={file=>void restoreProject(file)} onUnsupportedFile={()=>setLocalError(t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。"))}><EmptyMusicPage page={musicPage} ready={initialized} unavailable={!!initializationError} locked={locked} back={cameFrom} onBack={goBack} onCreate={()=>requestNew()} onRestore={()=>pack.current?.click()}/></DropIntakeZone> : <>
         <section className="web-project-heading" data-category={musicPage}><div className="web-project-title"><PageTrail number={currentPage.number} back={cameFrom} locked={locked} onBack={goBack}/><h1>{t(currentPage.title)}</h1><p>{categoryCopy[musicPage][locale].lede}</p></div>
           <StarScore className="web-heading-stars" plates={headingPlates} interactive label={t('旋律星图：作品的每颗星是一个音符，随乐谱类型重新排列。')}>
             <span className="star-score-caption">{shownNotes?.notes.length?t('旋律星图 · 点星试音'):t('示例旋律 · 转录后换成你的音符')}</span></StarScore>
@@ -531,7 +559,7 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
       </div><ul><li><a href={`${readingPrefix}/mp3-to-midi.html`}><strong>{t("MP3转MIDI")}</strong><span>{t("输入范围、校订步骤与固定版本导出")}</span><Glyph name="arrow"/></a></li><li><a href="/guides/fix-automatic-transcription.html" hrefLang="zh-CN"><strong>{t("自动扒谱校订")}</strong><span>{t("按音高、八度与节奏逐项检查")}</span><Glyph name="arrow"/></a></li><li><a href={`${readingPrefix}/examples/guitar-transcription.html`}><strong>{t("真人吉他转录实测")}</strong><span>{t("四段录音、参考标注与原始预测")}</span><Glyph name="arrow"/></a></li></ul>
     </section><footer className="web-footer"><span className="web-brand-name"><span>{t("星弦")}</span><span className="web-brand-separator" aria-hidden="true">·</span><span className="web-brand-latin web-latin-display" lang="en">Astrune</span></span><span className="hint">{t('音频与计算留在本机。工程保存在此浏览器，清除网站数据会移除；下载工程包可备份。')}</span><button className="web-text-button" onClick={()=>setGuideOpen(true)}>{t("使用指引")}<Glyph name="arrow"/></button></footer>
     <WorkbenchNavigation page={page} onNavigate={navigate} disabled={locked}/>
-    {newOpen && <NewProject controller={controller} target={intakePage.current} onClose={() => setNewOpen(false)} onCreated={() => {setNewOpen(false);setEditorOpen(false);navigate(intakePage.current,true);}}/>}
+    {newOpen && <NewProject controller={controller} target={intakePage.current} initialSource={droppedSource} onClose={() => {setNewOpen(false);setDroppedSource(null);}} onCreated={() => {setNewOpen(false);setDroppedSource(null);setEditorOpen(false);navigate(intakePage.current,true);}}/>}
     {guideOpen&&<Guide onClose={()=>setGuideOpen(false)}/>}
   </div>;
 }

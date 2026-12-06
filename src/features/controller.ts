@@ -613,6 +613,9 @@ export class WorkbenchController {
     const result = await this.libraryRequest<DesktopProject>("project_read", { project_id: projectId });
     return validateProject(result.project);
   }
+  async acceptIntakeFile(_file: File, _kind: "audio" | "midi"): Promise<LibraryAsset | null> {
+    assert(false, "拖拽导入需要浏览器本机工作区");
+  }
   async chooseIntakeLocal(kind: "audio" | "midi"): Promise<LibraryAsset | null> {
     assert(this.desktop, "本地来源选择需要桌面版");
     const libraryId = this.state.desktopStatus?.library_id;
