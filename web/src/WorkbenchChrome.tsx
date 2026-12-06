@@ -1,11 +1,7 @@
 import {t} from '../../src/i18n/core';
 import {useLocale} from '../../src/i18n/react';
 import {useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
-import dunesSmall from './assets/delivery-v2/mars-dunes-384.webp';
-import dunes from './assets/delivery-v2/mars-dunes-768.webp';
 import galaxyDetail from './assets/galaxy-v1/galaxy-detail-480.webp';
-import polarSmall from './assets/delivery-v2/mars-polar-480.webp';
-import polar from './assets/delivery-v2/mars-polar-960.webp';
 import './welcome.css';
 import {DeferredImage} from './DeferredImage';
 import {StarScore, demoMelody} from './StarScore';
@@ -87,14 +83,12 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
     </section>
     <details className="welcome-mobile-score"><summary>{t("查看谱面示例")}</summary>{scoreExample}</details>
     <div className="welcome-guide"><button className="web-text-button" onClick={onGuide}>{t("使用指引")}</button><a href="/mp3-to-midi.html">{t("查看步骤与示例")}</a></div>
-    <div className="web-version-note"><DeferredImage src={polar} srcSet={`${polarSmall} 480w, ${polar} 960w`}
-      sizes="(max-width: 760px) 40vw, 32vw" width={1915} height={821} alt=""/><div><strong>{t("工程备份")}</strong><p>{t("导出完整工程包，可在其他浏览器恢复。")}</p></div></div>
+    <div className="web-version-note"><div><strong>{t("工程备份")}</strong><p>{t("导出完整工程包，可在其他浏览器恢复。")}</p></div></div>
   </section>;
 }
 
-export function DuneDecoration() {
-  return <DeferredImage className="web-dunes" src={dunes} srcSet={`${dunesSmall} 384w, ${dunes} 768w`}
-    sizes="(max-width: 760px) 45vw, 330px" width="1774" height="887" alt="" aria-hidden="true" draggable="false"/>;
+export function CelestialHorizon() {
+  return <div className="web-celestial-horizon" aria-hidden="true"/>;
 }
 
 export function Guide({onClose}: {onClose: () => void}) {

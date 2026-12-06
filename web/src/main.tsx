@@ -6,7 +6,6 @@ import {WebApp} from './WebApp';
 import '../../src/styles.css';
 import './styles.css';
 import './orbit.css';
-import './workflow-preview.css';
 import './i18n.css';
 import './workspace-depth.css';
 import './interaction-details.css';

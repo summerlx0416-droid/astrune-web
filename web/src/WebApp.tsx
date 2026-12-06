@@ -12,7 +12,7 @@ import type {PianoSimplificationCommand} from '../../src/score/piano-simplificat
 import {renderJianpu} from '../../src/score/jianpu';
 import type {JianpuOptions, JianpuScore} from '../../src/score/guzheng-types';
 import type {LocalDownloads} from './local/downloads';
-import {DuneDecoration, Glyph, Guide, Modal, Welcome} from './WorkbenchChrome';
+import {CelestialHorizon, Glyph, Guide, Modal, Welcome} from './WorkbenchChrome';
 import {deferFeature} from './deferred-feature';
 import {BotanicalSpecimen} from './BotanicalSpecimen';
 import {Mp4ToMp3} from './Mp4ToMp3';
@@ -519,9 +519,8 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
           <PreservedTool active={editorOpen&&editorSection==='export'}><JianpuExport key={editorOwner} controller={controller} project={project}/><Downloads downloads={downloads} projectId={project.id} reveal={downloadReveal}/></PreservedTool>
         </EditorWindow>}
       </>}
-      {!project&&<Downloads downloads={downloads} reveal={downloadReveal}/>}</div>
-      <aside className="web-custom-contact" aria-label={t("联系作者定制")}><div><p className="web-custom-contact-title">{t("对生成结果不满意？")}</p><p>{t("联系作者定制：")}<a href="mailto:summerlx0416@gmail.com">summerlx0416@gmail.com</a></p></div><BotanicalSpecimen kind="converter"/></aside></div>
-      <div className="web-landscape-end" aria-hidden="true"><DuneDecoration/></div>
+      {!project&&<Downloads downloads={downloads} reveal={downloadReveal}/>}</div></div>
+      <CelestialHorizon/>
     </main></div><section className="web-reading-section" aria-labelledby="web-reading-title">
       <div><span className="web-eyebrow">{t("使用与阅读")}</span><h2 id="web-reading-title">{t("转录之后，怎样校订与导出")}</h2><p>{t("按当前任务选择指南，也可以先下载一份输入与输出样例。")}</p><a href={`${readingPrefix}/guides.html`}>{t("阅读全部指南")}<span aria-hidden="true">→</span></a>
         <nav className="web-example-links" aria-label={t("可下载的操作实例")}><h3>{t("可下载的操作实例")}</h3>
