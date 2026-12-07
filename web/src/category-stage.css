@@ -10,11 +10,10 @@
 .category-chip {
   position: relative; display: inline-flex; align-items: center; gap: 9px;
   min-height: 44px; padding: 8px 16px 8px 13px; border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: rgba(255, 255, 255, 0.64);
-  backdrop-filter: blur(14px) saturate(155%); -webkit-backdrop-filter: blur(14px) saturate(155%);
+  border: 1px solid rgba(255, 253, 248, 0.88);
+  background: rgba(255, 253, 248, 0.78);
   font-size: 13px; cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 2px 8px -3px rgba(18, 32, 58, 0.06);
+  box-shadow: inset 0 1px 0 #FFFDF9, 0 2px 8px -3px rgba(52, 36, 18, 0.08), 0 0 0 1px rgba(118, 94, 62, 0.18);
   transition:
     border-color 180ms var(--ease-out),
     color 180ms var(--ease-out),
@@ -52,10 +51,9 @@
   position: relative; isolation: isolate; overflow: hidden; min-width: 0;
   margin-top: 8px; padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
   border-radius: 24px;
-  background: rgba(255, 255, 255, 0.42);
-  backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 16px 40px -22px rgba(18, 32, 58, 0.12), 0 0 0 1px rgba(148, 168, 196, 0.18);
+  background: linear-gradient(150deg, rgba(255, 252, 246, 0.56) 0%, rgba(248, 240, 226, 0.38) 100%);
+  border: 1px solid rgba(255, 253, 248, 0.84);
+  box-shadow: inset 0 1px 0 #FFFDF9, 0 14px 34px -20px rgba(52, 36, 18, 0.12), 0 0 0 1px rgba(118, 94, 62, 0.15);
 }
 .category-stage::before {
   content: ''; position: absolute; left: -14%; top: 14px; width: 74%; height: 190px; z-index: -2;
@@ -79,11 +77,9 @@
   position: relative; z-index: 1; min-width: 0;
   padding: 0 clamp(16px, 2.4vw, 32px) clamp(18px, 2.4vw, 28px);
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.80);
-  backdrop-filter: blur(24px) saturate(165%); -webkit-backdrop-filter: blur(24px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow: inset 0 1px 0 #FFFFFF, 0 12px 32px -18px rgba(18, 32, 58, 0.14), 0 0 0 1px rgba(148, 168, 196, 0.20);
-  animation: sheet-settle 420ms var(--ease-out) both;
+  background: rgba(255, 253, 249, 0.88);
+  border: 1px solid rgba(255, 254, 250, 0.96);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 10px 26px -16px rgba(52, 36, 18, 0.13), 0 0 0 1px rgba(118, 94, 62, 0.15);
 }
 .category-sheet-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px;
@@ -273,6 +269,7 @@
 @keyframes status-pulse {0%, 100% {background: transparent;} 50% {background: var(--accent);}}
 
 @media (max-width: 760px) {
+  .stage-ghost :is(.ghost-bar, .ghost-note, .ghost-key, .ghost-digit, .ghost-roll) {animation: none !important;}
   .category-stage {--pad-top: 46px; --pad-x: 10px; --pad-bottom: 14px; margin-inline: -6px;}
   .category-stage-specimen {height: 88px; right: 6px;}
   .category-stage-specimen[data-kind="notes"] {height: 62px; right: 8px;}

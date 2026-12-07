@@ -2,6 +2,8 @@ import {t} from '../../src/i18n/core';
 import {useLocale} from '../../src/i18n/react';
 import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {AsciiNebulaStage, type NebulaPointerApi} from './AsciiNebulaStage';
+import {GlassLayer} from './liquid-glass/glass-layer';
+import {GlassLens} from './liquid-glass/glass-lens';
 import {StarScore, demoMelody, type StarPlate, type StarPointerApi} from './StarScore';
 import './welcome.css';
 
@@ -285,8 +287,8 @@ function StageRefractionBackdrop({activeMode}: {activeMode: 'game' | 'piano' | '
   );
 }
 
-export function Welcome({section, ready, unavailable = false, locked, onCreate, onRestore, onGuide, onNavigate}: {
-  section: string; ready: boolean; unavailable?: boolean; locked: boolean; onCreate: () => void; onRestore: () => void; onGuide: () => void;
+export function Welcome({section, ready, active = true, unavailable = false, locked, onCreate, onRestore, onGuide, onNavigate}: {
+  section: string; ready: boolean; active?: boolean; unavailable?: boolean; locked: boolean; onCreate: () => void; onRestore: () => void; onGuide: () => void;
   onNavigate: (page: 'game' | 'piano' | 'guzheng') => void;
 }) {
   const locale = useLocale();
@@ -335,13 +337,21 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
         const box = event.currentTarget.getBoundingClientRect();
         nebulaApiRef.current?.click(event.clientX - box.left, event.clientY - box.top);
       }}>
-      <AsciiNebulaStage pointerApiRef={nebulaApiRef}/>
+      <AsciiNebulaStage pointerApiRef={nebulaApiRef} active={active}/>
       <div className="welcome-lead-copy">
         <small className="welcome-label" lang="en"><i aria-hidden="true"/><span>Astrune</span><span className="welcome-label-sep">/</span><em>Acoustic Studio</em></small>
         <h1 id="welcome-title">{t('拾音成星，落弦为谱')}</h1>
         <p>{t('导入音频或 MIDI，在本机校订音符，制作钢琴谱、古筝谱或游戏谱。')}</p>
-        <div className="web-actions"><button className="primary" disabled={!ready || locked} onClick={onCreate}>{unavailable ? t('本机工作区不可用') : ready ? t('选择原曲') : t('正在打开本机工作区…')}<Glyph name="arrow"/></button>
-          <button className="web-text-button" disabled={!ready || locked} onClick={onRestore}>{t('恢复工程')}</button></div>
+        <div className="web-actions">
+          <button data-glass-host className="primary welcome-cta-glass" disabled={!ready || locked} onClick={onCreate}>
+            <GlassLayer material="tinted" backdrop=".welcome-lead" disabled={!ready || locked}/>
+            <span className="welcome-glass-btn-content">{unavailable ? t('本机工作区不可用') : ready ? t('选择原曲') : t('正在打开本机工作区…')}<Glyph name="arrow"/></span>
+          </button>
+          <button data-glass-host className="web-text-button welcome-restore-glass" disabled={!ready || locked} onClick={onRestore}>
+            <GlassLayer material="clear" backdrop=".welcome-lead" tint={0.14} blur={2} disabled={!ready || locked}/>
+            <span className="welcome-glass-btn-content">{t('恢复工程')}</span>
+          </button>
+        </div>
       </div>
       <ol className="welcome-cadence" aria-label={say('核心制谱流程', 'Core score workflow', 'Flujo principal')}>
         <li><span>01</span><strong>{say('音频切片与转录', 'Slice & Transcribe', 'Recorte y transcripción')}</strong><small>{say('WAV · MP3 · MIDI 本机直读', 'Local WAV · MP3 · MIDI', 'Lectura local sin subida')}</small></li>
@@ -356,36 +366,45 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
           <span className="web-eyebrow" lang="en">Score Editions · <em>I — III</em></span>
           <h2>{t('生成乐谱')}</h2>
           <p>{say('同一份校订音符，实时重排为三种演奏谱面。切换叠卡或掠过星图，即可查看音高与弦位响应。', 'One verified note source regroups into three playable score editions. Switch cards or sweep across the stars to preview live pitch response.', 'Una misma fuente de notas se reorganiza en tres ediciones. Cambia de tarjeta o recorre las estrellas para previsualizar.')}</p>
-          <div className="web-edition-pills" role="group" aria-label={t('乐谱方向')}>
+          <div data-glass-host className="web-edition-pills" role="radiogroup" aria-label={t('乐谱方向')}>
+            <GlassLens value={activeDeckCard} disabled={locked}/>
             {([
               ['game', '01', '游戏谱'],
               ['piano', '02', '钢琴谱'],
               ['guzheng', '03', '古筝谱'],
-            ] as const).map(([id, num, label]) => (
-              <button
-                key={id}
-                type="button"
-                className="web-edition-pill"
-                data-active={activeDeckCard === id || undefined}
-                disabled={locked}
-                onPointerDown={event => {
-                  lastPointerTypeRef.current = event.pointerType;
-                  wasFrontOnPressRef.current = activeDeckCard;
-                }}
-                onPointerEnter={event => {if (event.pointerType === 'mouse') setPreview(id);}}
-                onFocus={event => {if (event.currentTarget.matches(':focus-visible')) setPreview(id);}}
-                onClick={() => {
-                  if (lastPointerTypeRef.current !== 'mouse' && wasFrontOnPressRef.current !== id) {
-                    setPreview(id);
-                    return;
-                  }
-                  onNavigate(id);
-                }}
-              >
-                <span>{num}</span>
-                <strong>{t(label)}</strong>
-              </button>
-            ))}
+            ] as const).map(([id, num, label]) => {
+              const isSelected = activeDeckCard === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  className="web-edition-pill"
+                  data-active={isSelected || undefined}
+                  disabled={locked}
+                  onPointerDown={event => {
+                    lastPointerTypeRef.current = event.pointerType;
+                    wasFrontOnPressRef.current = activeDeckCard;
+                  }}
+                  onPointerEnter={event => {if (event.pointerType === 'mouse') setPreview(id);}}
+                  onFocus={event => {if (event.currentTarget.matches(':focus-visible')) setPreview(id);}}
+                  onClick={() => {
+                    if (lastPointerTypeRef.current !== 'mouse' && wasFrontOnPressRef.current !== id) {
+                      setPreview(id);
+                      return;
+                    }
+                    onNavigate(id);
+                  }}
+                >
+                  {isSelected && <span data-glass-highlight className="web-edition-pill-highlight" aria-hidden="true"/>}
+                  <span className="web-edition-pill-content">
+                    <span>{num}</span>
+                    <strong>{t(label)}</strong>
+                  </span>
+                </button>
+              );
+            })}
           </div>
           <p className="web-mobile-deck-hint">{say('轻触或横划叠卡预览扫弦 · 再点前景卡进入制谱', 'Tap or swipe cards to preview · Tap front card to open', 'Toca o desliza para previsualizar · Toca al frente para abrir')}</p>
           <div className="web-astrolabe-row">

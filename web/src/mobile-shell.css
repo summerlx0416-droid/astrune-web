@@ -1,5 +1,124 @@
 /* Native-grade Mobile Crystal Shell, 5-Tab Bottom Dock, Utility Sheet & Lazy Stage Skeleton */
 
+/* Liquid Glass (WebGL2 GlassLens & GlassLayer) + Plain-Panel GPU Architecture */
+
+.welcome-glass-btn-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.welcome-lead .welcome-cta-glass {
+  background-color: #ECCB8F;
+}
+
+.welcome-lead .welcome-cta-glass,
+.welcome-lead .welcome-restore-glass {
+  position: relative;
+  isolation: isolate;
+  min-height: 44px;
+  padding-inline: 20px;
+}
+
+.welcome-lead .web-actions {
+  gap: 12px;
+}
+
+/* Segmented Score Editions Pills powered by WebGL2 GlassLens */
+.web-edition-pills {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(114, 92, 62, 0.11);
+  border: 1px solid rgba(255, 253, 248, 0.72);
+  box-shadow: inset 0 1px 2px rgba(52, 36, 18, 0.06);
+}
+
+.web-shell .web-edition-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+.web-shell .web-edition-pill:hover:not(:disabled),
+.web-shell .web-edition-pill[data-active] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  translate: none;
+}
+
+.web-edition-pill-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 999px;
+  background: #FFFDF9;
+  box-shadow: 0 3px 10px -4px rgba(36, 24, 12, 0.22), 0 0 0 1px rgba(168, 67, 43, 0.16);
+  transition: opacity 120ms ease;
+}
+
+.web-edition-pill-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.web-edition-pill-content > span {
+  font: 400 10.5px/1 var(--mono);
+  color: var(--brass);
+}
+.web-edition-pill[data-active] .web-edition-pill-content > span {
+  color: var(--accent);
+}
+.web-edition-pill-content > strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* While WebGL2 GlassLens travels or swells under finger drag, hide the flat CSS pill & keep labels crisp beneath clear glass */
+[data-glass-moving] [data-glass-highlight] {
+  opacity: 0 !important;
+}
+[data-glass-traveling] .web-edition-pill[data-active] .web-edition-pill-content > span {
+  color: var(--brass);
+}
+
+/* Remove expensive CSS filter:blur(34px) & secondary panel backdrop-filters ("Glass on controls, plain panels") */
+.stage-aurora-orb {
+  filter: none !important;
+}
+.welcome-guide,
+.web-version-note,
+.web-astrolabe-medallion {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: linear-gradient(145deg, rgba(255, 253, 248, 0.66) 0%, rgba(249, 242, 229, 0.46) 100%);
+}
+.welcome-cadence {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: linear-gradient(135deg, rgba(16, 32, 58, 0.68) 0%, rgba(12, 24, 46, 0.52) 100%);
+}
+
 .web-deferred-loading {
   display: flex;
   flex-direction: column;
@@ -10,13 +129,11 @@
   margin: 12px 0 24px;
   padding: 28px 20px;
   border-radius: 24px;
-  background: linear-gradient(135deg, rgba(255, 252, 246, 0.34) 0%, rgba(255, 249, 238, 0.12) 56%, rgba(255, 251, 242, 0.24) 100%);
-  backdrop-filter: blur(8px) saturate(122%);
-  -webkit-backdrop-filter: blur(8px) saturate(122%);
-  border: 1px solid rgba(255, 253, 248, 0.80);
+  background: linear-gradient(145deg, rgba(255, 252, 246, 0.68) 0%, rgba(249, 242, 229, 0.48) 100%);
+  border: 1px solid rgba(255, 253, 248, 0.86);
   box-shadow:
-    inset 0 1px 0 rgba(255, 254, 250, 0.92),
-    0 16px 36px -18px rgba(52, 36, 18, 0.12),
+    inset 0 1px 0 #FFFDF9,
+    0 14px 32px -18px rgba(52, 36, 18, 0.11),
     0 0 0 1px rgba(118, 94, 62, 0.14);
 }
 
@@ -227,9 +344,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    background: linear-gradient(135deg, rgba(252, 247, 237, 0.78) 0%, rgba(247, 239, 226, 0.62) 55%, rgba(252, 248, 240, 0.74) 100%);
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    background: linear-gradient(135deg, rgba(252, 247, 237, 0.88) 0%, rgba(247, 239, 226, 0.80) 55%, rgba(252, 248, 240, 0.86) 100%);
+    backdrop-filter: blur(10px) saturate(130%);
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
   }
 
   .web-brand {
@@ -261,7 +378,7 @@
     flex-wrap: nowrap;
     justify-content: flex-end;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
 
   /* Move secondary top-bar clutter into the Bottom Crystal Utility Sheet */
@@ -390,7 +507,7 @@
     gap: 6px 10px;
   }
 
-  /* 3. 5-Tab Floating Bottom Crystal Dock */
+  /* 3. 5-Tab Floating Bottom Liquid-Glass Dock (powered by WebGL2 GlassLens — press/drag lens refraction, 0% GPU at rest) */
   .web-mobile-dock {
     display: block;
     position: fixed;
@@ -403,6 +520,7 @@
 
   .web-mobile-dock-nav {
     position: relative;
+    isolation: isolate;
     pointer-events: auto;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -412,45 +530,30 @@
     margin: 0 auto;
     padding: 5px;
     border-radius: 999px;
-    background: linear-gradient(155deg, rgba(252, 247, 237, 0.82) 0%, rgba(244, 235, 220, 0.68) 54%, rgba(251, 246, 236, 0.80) 100%);
-    backdrop-filter: blur(20px) saturate(150%);
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
-    border: 1px solid rgba(255, 254, 250, 0.92);
+    background: linear-gradient(155deg, rgba(250, 244, 233, 0.92) 0%, rgba(242, 233, 217, 0.87) 54%, rgba(250, 245, 235, 0.91) 100%);
+    backdrop-filter: blur(8px) saturate(130%);
+    -webkit-backdrop-filter: blur(8px) saturate(130%);
+    border: 1px solid rgba(255, 254, 250, 0.94);
     box-shadow:
       inset 0 1px 0 #FFFDF9,
-      inset 0 -1px 0 rgba(255, 248, 236, 0.42),
-      0 18px 42px -12px rgba(34, 22, 10, 0.28),
+      inset 0 -1px 0 rgba(255, 248, 236, 0.46),
+      0 16px 36px -12px rgba(34, 22, 10, 0.26),
       0 0 0 1px rgba(116, 90, 56, 0.20);
   }
 
-  .web-dock-glider {
+  .web-dock-pill-highlight {
     position: absolute;
-    left: 0;
-    top: 5px;
-    bottom: 5px;
-    width: var(--dock-w, 20%);
+    inset: 0;
+    z-index: 1;
     border-radius: 999px;
-    pointer-events: none;
-    z-index: 0;
-    background: linear-gradient(180deg, rgba(255, 254, 251, 0.95) 0%, rgba(255, 248, 235, 0.74) 100%);
-    border: 1px solid #FFFDF9;
+    background: #FFFDF9;
     box-shadow:
       inset 0 1px 0 #FFFFFF,
-      0 6px 16px -6px rgba(134, 94, 38, 0.28),
+      0 5px 14px -5px rgba(134, 94, 38, 0.28),
       0 0 0 1px rgba(168, 67, 43, 0.16);
-    transform: translate3d(var(--dock-x, 5px), 0, 0);
-    opacity: var(--dock-alpha, 1);
-    transition:
-      transform 340ms cubic-bezier(0.22, 1.14, 0.32, 1),
-      width 300ms cubic-bezier(0.20, 0.92, 0.28, 1),
-      opacity 180ms ease;
   }
 
-  .web-mobile-dock-nav[data-dock-init] .web-dock-glider {
-    transition: none;
-  }
-
-  .web-dock-glider::after {
+  .web-dock-pill-highlight::after {
     content: "";
     position: absolute;
     left: 50%;
@@ -464,14 +567,12 @@
 
   .web-shell .web-mobile-dock-nav > button.web-dock-tab {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
     min-height: 48px;
-    padding: 5px 2px 6px;
+    padding: 4px 2px 5px;
     border: 0;
     border-radius: 999px;
     background: transparent;
@@ -479,34 +580,36 @@
     -webkit-backdrop-filter: none;
     box-shadow: none;
     color: var(--muted);
-    touch-action: manipulation;
+    touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
-    transition:
-      color 200ms var(--ease-out),
-      transform 160ms var(--ease-out);
   }
 
-  .web-shell .web-mobile-dock-nav > button.web-dock-tab:hover:not(:disabled) {
-    background: transparent;
-    box-shadow: none;
-    translate: none;
+  .web-dock-tab-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    max-width: 100%;
   }
 
+  .web-shell .web-mobile-dock-nav > button.web-dock-tab:hover:not(:disabled),
   .web-shell .web-mobile-dock-nav > button.web-dock-tab:active:not(:disabled) {
     background: transparent;
     box-shadow: none;
     translate: none;
-    scale: 0.93;
-    transition-duration: 75ms;
+    scale: 1;
   }
 
-  .web-dock-tab > .web-dock-icon {
+  .web-dock-tab-content > .web-dock-icon {
     width: 19px;
     height: 19px;
-    transition: transform 280ms cubic-bezier(0.22, 1.25, 0.32, 1), color 200ms var(--ease-out);
+    transition: transform 240ms cubic-bezier(0.22, 1.2, 0.32, 1), color 180ms var(--ease-out);
   }
 
-  .web-dock-tab > span {
+  .web-dock-tab-content > span {
     font-size: 10.5px;
     line-height: 1.2;
     font-weight: 500;
@@ -520,13 +623,17 @@
   .web-shell .web-mobile-dock-nav > button.web-dock-tab[aria-current="page"] {
     color: var(--ink);
   }
-  .web-shell .web-mobile-dock-nav > button.web-dock-tab[aria-current="page"] > .web-dock-icon {
+  .web-shell .web-mobile-dock-nav:not([data-glass-traveling]) > button.web-dock-tab[aria-current="page"] .web-dock-icon {
     color: var(--accent);
-    transform: translateY(-1.5px) scale(1.08);
+    transform: translateY(-1px) scale(1.06);
   }
-  .web-shell .web-mobile-dock-nav > button.web-dock-tab[aria-current="page"] > span {
+  .web-shell .web-mobile-dock-nav:not([data-glass-traveling]) > button.web-dock-tab[aria-current="page"] .web-dock-tab-content > span {
     font-weight: 600;
     color: var(--ink);
+  }
+  /* While GlassLens travels across tabs, paint unselected color underneath so the WebGL refractive lens cleanly magnifies & tints only what lies inside the droplet */
+  .web-shell .web-mobile-dock-nav[data-glass-traveling] > button.web-dock-tab[aria-current="page"] {
+    color: var(--muted);
   }
 
   .web-deferred-loading {
@@ -817,16 +924,19 @@
 }
 
 .mobile-sheet-languages {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  background: rgba(114, 92, 62, 0.10);
+  background: rgba(114, 92, 62, 0.11);
 }
 
 .web-shell .mobile-sheet-languages > button {
-  min-height: 36px;
+  position: relative;
+  min-height: 38px;
   padding: 5px 10px;
   font-size: 12.5px;
   border: 0;
@@ -834,10 +944,27 @@
   box-shadow: none;
   color: var(--muted);
 }
+.web-shell .mobile-sheet-languages > button:hover:not(:disabled) {
+  background: transparent;
+  box-shadow: none;
+  translate: none;
+}
 
-.web-shell .mobile-sheet-languages > button[aria-pressed="true"] {
+.mobile-lang-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 999px;
   background: #FFFDF9;
+  box-shadow: 0 3px 10px -4px rgba(36, 24, 12, 0.20), 0 0 0 1px rgba(118, 94, 62, 0.14);
+}
+
+.mobile-lang-label {
+  position: relative;
+  z-index: 2;
+}
+
+.web-shell .mobile-sheet-languages:not([data-glass-traveling]) > button[aria-checked="true"] {
   color: var(--ink);
   font-weight: 600;
-  box-shadow: 0 3px 10px -4px rgba(36, 24, 12, 0.20), 0 0 0 1px rgba(118, 94, 62, 0.14);
 }

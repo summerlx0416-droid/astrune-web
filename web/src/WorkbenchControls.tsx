@@ -1,6 +1,7 @@
-import {useEffect, useLayoutEffect, useRef} from 'react';
+import {useEffect, useRef} from 'react';
 import {LANGUAGES, t, type Locale} from '../../src/i18n/core';
 import {useLocale} from '../../src/i18n/react';
+import {GlassLens} from './liquid-glass/glass-lens';
 import {Glyph} from './WorkbenchChrome';
 import './workbench-controls.css';
 
@@ -87,42 +88,12 @@ export function MobileTabDock({
   disabled?: boolean;
 }) {
   const locale = useLocale();
-  const navRef = useRef<HTMLElement>(null);
-  const initRef = useRef(false);
-
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const sync = () => {
-      const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
-      if (!active) {
-        nav.style.setProperty('--dock-alpha', '0');
-        return;
-      }
-      nav.style.setProperty('--dock-x', `${active.offsetLeft}px`);
-      nav.style.setProperty('--dock-w', `${active.offsetWidth}px`);
-      nav.style.setProperty('--dock-alpha', '1');
-      if (!initRef.current) {
-        nav.dataset.dockInit = 'true';
-        initRef.current = true;
-        requestAnimationFrame(() => {
-          delete nav.dataset.dockInit;
-        });
-      }
-    };
-    sync();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
-    ro?.observe(nav);
-    for (const btn of nav.querySelectorAll('button')) ro?.observe(btn);
-    return () => ro?.disconnect();
-  }, [page, locale]);
-
   const navLabel = locale === 'zh' ? '主工作区导航' : locale === 'en' ? 'Primary navigation' : 'Navegación principal';
 
   return (
     <div className="web-mobile-dock">
-      <nav ref={navRef} className="web-mobile-dock-nav" aria-label={navLabel}>
-        <span className="web-dock-glider" aria-hidden="true"/>
+      <nav data-glass-host role="tablist" className="web-mobile-dock-nav" aria-label={navLabel}>
+        <GlassLens value={page === 'converter' ? '' : page} disabled={disabled}/>
         {DOCK_ITEMS.map(item => {
           const isCurrent = page === item.id;
           const shortLabel = locale === 'zh' ? item.zh : locale === 'en' ? item.en : item.es;
@@ -130,9 +101,11 @@ export function MobileTabDock({
             <button
               key={item.id}
               type="button"
-              className="web-dock-tab"
+              role="tab"
+              aria-selected={isCurrent}
               aria-current={isCurrent ? 'page' : undefined}
               aria-label={t(item.fullKey)}
+              className="web-dock-tab"
               disabled={disabled}
               onClick={() => {
                 if (isCurrent) {
@@ -142,8 +115,11 @@ export function MobileTabDock({
                 onNavigate(item.id);
               }}
             >
-              <DockIcon kind={item.id}/>
-              <span>{shortLabel}</span>
+              {isCurrent && <span data-glass-highlight className="web-dock-pill-highlight" aria-hidden="true"/>}
+              <span className="web-dock-tab-content">
+                <DockIcon kind={item.id}/>
+                <span>{shortLabel}</span>
+              </span>
             </button>
           );
         })}
@@ -407,19 +383,25 @@ export function MobileUtilitySheet({
           <div className="mobile-sheet-section-head">
             <h3 id="mobile-sheet-lang-heading">{t('界面语言')}</h3>
           </div>
-          <div className="mobile-sheet-languages" role="group" aria-label={t('界面语言')} aria-busy={changingLanguage}>
-            {LANGUAGES.map(item => (
-              <button
-                key={item.value}
-                type="button"
-                lang={item.value}
-                aria-pressed={locale === item.value}
-                disabled={changingLanguage}
-                onClick={() => onChangeLanguage(item.value)}
-              >
-                {item.label}
-              </button>
-            ))}
+          <div data-glass-host className="mobile-sheet-languages" role="radiogroup" aria-label={t('界面语言')} aria-busy={changingLanguage}>
+            <GlassLens value={locale} disabled={changingLanguage}/>
+            {LANGUAGES.map(item => {
+              const selected = locale === item.value;
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  role="radio"
+                  lang={item.value}
+                  aria-checked={selected}
+                  disabled={changingLanguage}
+                  onClick={() => onChangeLanguage(item.value)}
+                >
+                  {selected && <span data-glass-highlight className="mobile-lang-highlight" aria-hidden="true"/>}
+                  <span className="mobile-lang-label">{item.label}</span>
+                </button>
+              );
+            })}
           </div>
         </section>
       </div>

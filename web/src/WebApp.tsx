@@ -45,7 +45,6 @@ const pages: {id: Page; number: string; title: string; detail: string}[] = [
   {id:'home',number:'0',title:'主页',detail:'星弦主页'},...musicPages,
   {id: 'converter', number: '5', title: 'MP4 转 MP3', detail: '提取视频中的声音'},
 ];
-const PAGE_ORDER: Record<Page, number> = {home: 0, notes: 1, game: 2, piano: 3, guzheng: 4, converter: 5};
 const gamePresetIds = ['genshin-windsong-lyre', 'genshin-floral-zither'];
 function message(error: unknown) {return error instanceof Error ? error.message : String(error);}
 /** One browser-history entry per page, so the browser back button and the in-page one agree. */
@@ -335,30 +334,29 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
     return () => ro?.disconnect();
   }, [page, locale]);
   useEffect(() => {
-    let raf = 0;
-    const syncHeaderContrast = () => {
-      raf = 0;
-      const header = headerRef.current;
-      if (!header) return;
-      const hero = page === 'home' ? document.querySelector<HTMLElement>('.welcome-lead') : null;
-      if (!hero) {
-        delete header.dataset.overDark;
-        return;
-      }
-      const hb = header.getBoundingClientRect();
-      const kb = hero.getBoundingClientRect();
-      const probeY = hb.top + hb.height * 0.52;
-      if (kb.top <= probeY + 8 && kb.bottom >= probeY - 8) header.dataset.overDark = 'true';
-      else delete header.dataset.overDark;
-    };
-    const schedule = () => {if (!raf) raf = requestAnimationFrame(syncHeaderContrast);};
-    syncHeaderContrast();
-    window.addEventListener('scroll', schedule, {passive: true});
-    window.addEventListener('resize', schedule, {passive: true});
+    const header = headerRef.current;
+    if (!header) return;
+    if (page !== 'home' || typeof IntersectionObserver === 'undefined') {
+      delete header.dataset.overDark;
+      return;
+    }
+    const hero = document.querySelector<HTMLElement>('.welcome-lead');
+    if (!hero) {
+      delete header.dataset.overDark;
+      return;
+    }
+    // Zero scroll-listener layout thrashing: IntersectionObserver tracks when the dark nebula occupies the top header band.
+    const io = new IntersectionObserver(
+      entries => {
+        if (entries[0]?.isIntersecting) header.dataset.overDark = 'true';
+        else delete header.dataset.overDark;
+      },
+      {rootMargin: '-26px 0px -94% 0px', threshold: 0},
+    );
+    io.observe(hero);
     return () => {
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      io.disconnect();
+      delete header.dataset.overDark;
     };
   }, [page]);
   function requestNew(target:MusicPage=page==='home'||page==='converter'?'notes':musicPage){if(!initialized||locked)return;setDroppedSource(null);intakePage.current=target;setNewOpen(true);}
@@ -470,25 +468,17 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
       const prev = prevPageRef.current;
       prevPageRef.current = page;
       if (!reduced && prev !== page && mainRef.current) {
-        const dir = PAGE_ORDER[page] >= PAGE_ORDER[prev] ? 1 : -1;
-        const shift = isMobile ? 18 : 12;
-        const selector = page === 'home'
-          ? '.web-welcome'
-          : page === 'converter'
-            ? '.web-mp4, .web-deferred-loading'
-            : !project
-              ? '.web-empty-music'
-              : '.web-project-title, .web-work-context, .category-score';
-        const stages = mainRef.current.querySelectorAll<HTMLElement>(selector);
-        stages.forEach((el, idx) => {
-          el.animate(
-            [
-              {opacity: 0.32, transform: `translate3d(${dir * shift}px, 0, 0)`},
-              {opacity: 1, transform: 'translate3d(0, 0, 0)'},
-            ],
-            {duration: 260 + idx * 25, easing: 'cubic-bezier(0.20, 0.92, 0.28, 1)'},
-          );
-        });
+        // Lightweight title-only opacity settle avoids promoting multi-megapixel score panels to temporary GPU layers.
+        const heading = mainRef.current.querySelector<HTMLElement>(
+          page === 'home'
+            ? '.welcome-lead-copy'
+            : page === 'converter'
+              ? '#mp4-converter-title'
+              : !project
+                ? '.web-empty-copy'
+                : '.web-project-title',
+        );
+        heading?.animate([{opacity: 0.45}, {opacity: 1}], {duration: 160, easing: 'ease-out'});
       }
     });
     return()=>cancelAnimationFrame(frame);
@@ -601,7 +591,7 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
     </aside><main ref={mainRef} id="web-main" className="web-main" tabIndex={-1}>
       {page==='converter'&&<Mp4ToMp3/>}
       <div hidden={page==='converter'}>
-        {page==='home'&&<DropIntakeZone disabled={!initialized||locked} onDropAudioOrMidi={(file,kind)=>void handleGlobalFileDrop(file,kind,'notes')} onDropBackup={file=>void restoreProject(file)} onUnsupportedFile={()=>setLocalError(t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。"))}><Welcome section="原曲与校订" ready={initialized} unavailable={!!initializationError} locked={locked} onCreate={()=>requestNew('notes')} onRestore={()=>pack.current?.click()} onGuide={()=>setGuideOpen(true)} onNavigate={navigate}/></DropIntakeZone>}
+        <div hidden={page!=='home'}><DropIntakeZone disabled={!initialized||locked} onDropAudioOrMidi={(file,kind)=>void handleGlobalFileDrop(file,kind,'notes')} onDropBackup={file=>void restoreProject(file)} onUnsupportedFile={()=>setLocalError(t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。"))}><Welcome section="原曲与校订" active={page==='home'} ready={initialized} unavailable={!!initializationError} locked={locked} onCreate={()=>requestNew('notes')} onRestore={()=>pack.current?.click()} onGuide={()=>setGuideOpen(true)} onNavigate={navigate}/></DropIntakeZone></div>
         <div hidden={page==='home'}>{!project ? <DropIntakeZone disabled={!initialized||locked} onDropAudioOrMidi={(file,kind)=>void handleGlobalFileDrop(file,kind,musicPage)} onDropBackup={file=>void restoreProject(file)} onUnsupportedFile={()=>setLocalError(t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。"))}><EmptyMusicPage page={musicPage} ready={initialized} unavailable={!!initializationError} locked={locked} back={cameFrom} projectCount={state.projects.length} onBack={goBack} onCreate={()=>requestNew()} onRestore={()=>pack.current?.click()} onOpenProjects={()=>setMobileSheetMode('projects')}/></DropIntakeZone> : <>
         <section className="web-project-heading" data-category={musicPage}><div className="web-project-title"><PageTrail number={currentPage.number} back={cameFrom} locked={locked} onBack={goBack}/><h1>{t(currentPage.title)}</h1><p>{categoryCopy[musicPage][locale].lede}</p></div>
           <StarScore className="web-heading-stars" plates={headingPlates} interactive label={t('旋律星图：作品的每颗星是一个音符，随乐谱类型重新排列。')}>

@@ -25,10 +25,14 @@ type AnchorStar = {
   major: boolean;
 };
 
+const ALL_GLYPHS = ['.', '·', ',', "'", ':', ';', '-', '~', '/', '(', ')', '1', '2', '3', '5', '6', '+', '*', '✦', '✧'] as const;
+const GLYPH_INDEX: Record<string, number> = Object.fromEntries(ALL_GLYPHS.map((g, i) => [g, i]));
+
 const TIER_MIST = ['.', '·', ',', "'", '·'] as const;
 const TIER_DUST = [':', ';', '-', '~', '/', '(', ')', '·'] as const;
 const TIER_ARMS = ['~', '1', '2', '3', '5', '6', '+', '~', '1', '3', '5', ':'] as const;
 const TIER_CORE = ['+', '*', '✦', '✧', '✦'] as const;
+const WARMTH_BINS = 5;
 
 const ANCHOR_STARS: readonly AnchorStar[] = [
   {u: 0.06, v: 0.14, period: 4.8, phase: 0.2, warm: false, major: false},
@@ -78,8 +82,10 @@ export type NebulaPointerApi = {
 
 export function AsciiNebulaStage({
   pointerApiRef,
+  active = true,
 }: {
   pointerApiRef?: React.MutableRefObject<NebulaPointerApi | null>;
+  active?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [reducedMotion, setReducedMotion] = useState(
@@ -92,7 +98,11 @@ export function AsciiNebulaStage({
   const lastWakeSpawnRef = useRef<{t: number; x: number; y: number}>({t: 0, x: -999, y: -999});
   const clockSecRef = useRef(9.6);
   const lastRafMsRef = useRef(0);
+  const lastDrawMsRef = useRef(0);
   const visibleRef = useRef(true);
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const wakeLoopRef = useRef<(() => void) | null>(null);
   const drawOnceRef = useRef<(() => void) | null>(null);
 
   const handleMove = useCallback((x: number, y: number) => {
@@ -121,6 +131,7 @@ export function AsciiNebulaStage({
       if (wake.length > 22) wake.shift();
     }
     if (reducedMotion) drawOnceRef.current?.();
+    else wakeLoopRef.current?.();
   }, [reducedMotion]);
 
   const handleClick = useCallback((x: number, y: number) => {
@@ -136,6 +147,7 @@ export function AsciiNebulaStage({
     });
     if (list.length > 8) list.shift();
     if (reducedMotion) drawOnceRef.current?.();
+    else wakeLoopRef.current?.();
   }, [reducedMotion]);
 
   const handleLeave = useCallback(() => {
@@ -160,6 +172,10 @@ export function AsciiNebulaStage({
   }, []);
 
   useEffect(() => {
+    wakeLoopRef.current?.();
+  }, [active]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -170,18 +186,72 @@ export function AsciiNebulaStage({
     let dpr = 1;
     let cols = 1;
     let rows = 1;
-    const cellW = 10;
-    const cellH = 15;
+    let cellW = 10;
+    let cellH = 15;
     let rafId = 0;
     let disposed = false;
 
+    // Pre-baked monochrome-to-gold glyph sprite atlas: eliminates hundreds of FreeType fillText calls & GC strings per frame.
+    const atlas = document.createElement('canvas');
+    const actx = atlas.getContext('2d');
+    let atlasDpr = 0;
+    let atlasCompact = false;
+    let slotW = 16;
+    let slotH = 20;
+    let cssSlotW = 16;
+    let cssSlotH = 20;
+
+    const ensureAtlas = (compact: boolean, curDpr: number) => {
+      if (!actx || (atlasDpr === curDpr && atlasCompact === compact)) return;
+      atlasDpr = curDpr;
+      atlasCompact = compact;
+      cssSlotW = 16;
+      cssSlotH = 20;
+      slotW = Math.round(cssSlotW * curDpr);
+      slotH = Math.round(cssSlotH * curDpr);
+      atlas.width = ALL_GLYPHS.length * slotW;
+      atlas.height = (WARMTH_BINS + 2) * slotH; // last 2 rows = anchor cool & anchor warm
+      actx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+      actx.clearRect(0, 0, ALL_GLYPHS.length * cssSlotW, (WARMTH_BINS + 2) * cssSlotH);
+      const fontSize = compact ? 10.5 : 11;
+      actx.font = `400 ${fontSize}px "IBM Plex Mono", "Cascadia Code", Consolas, monospace`;
+      actx.textAlign = 'center';
+      actx.textBaseline = 'middle';
+
+      for (let b = 0; b < WARMTH_BINS; b++) {
+        const w = b / (WARMTH_BINS - 1);
+        const cr = Math.round(152 + w * 101);
+        const cg = Math.round(180 + w * 62);
+        const cb = Math.round(220 - w * 8);
+        actx.fillStyle = `rgb(${cr}, ${cg}, ${cb})`;
+        const cy = (b + 0.5) * cssSlotH;
+        for (let g = 0; g < ALL_GLYPHS.length; g++) {
+          actx.fillText(ALL_GLYPHS[g], (g + 0.5) * cssSlotW, cy);
+        }
+      }
+      // Row WARMTH_BINS: anchor cool, Row WARMTH_BINS + 1: anchor warm
+      actx.fillStyle = 'rgb(220, 235, 255)';
+      for (let g = 0; g < ALL_GLYPHS.length; g++) {
+        actx.fillText(ALL_GLYPHS[g], (g + 0.5) * cssSlotW, (WARMTH_BINS + 0.5) * cssSlotH);
+      }
+      actx.fillStyle = 'rgb(255, 241, 208)';
+      for (let g = 0; g < ALL_GLYPHS.length; g++) {
+        actx.fillText(ALL_GLYPHS[g], (g + 0.5) * cssSlotW, (WARMTH_BINS + 1.5) * cssSlotH);
+      }
+    };
+
     const syncSize = (): boolean => {
       const rect = canvas.getBoundingClientRect();
+      if (rect.width < 4 || rect.height < 4) return false;
       const nextW = Math.max(1, Math.round(rect.width));
       const nextH = Math.max(1, Math.round(rect.height));
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const compact = nextW <= 760;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, compact ? 1.35 : 1.85);
+      cellW = compact ? 12 : 10;
+      cellH = compact ? 16.5 : 15;
       cols = Math.max(12, Math.floor(nextW / cellW));
       rows = Math.max(8, Math.floor(nextH / cellH));
+      ensureAtlas(compact, nextDpr);
       if (nextW !== width || nextH !== height || nextDpr !== dpr) {
         width = nextW;
         height = nextH;
@@ -193,12 +263,14 @@ export function AsciiNebulaStage({
       return false;
     };
 
+    const starMap = new Map<number, {glyphIdx: number; alpha: number; warm: boolean; rayAlpha: number}>();
+
     const renderFrame = (tSec: number, dtSec = 0.016) => {
       if (disposed || width <= 4 || height <= 4) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, width, height);
 
-      // Smooth spring follow for liquid gravity lens & subtle card parallax
       const target = pointerTargetRef.current;
       const smooth = pointerSmoothRef.current;
       const lerp = 1 - Math.exp(-dtSec * 12);
@@ -230,7 +302,6 @@ export function AsciiNebulaStage({
       const activeWake = wakeRef.current.filter(w => tSec - w.born >= 0 && tSec - w.born < 0.92);
       wakeRef.current = activeWake;
 
-      // Subtle liquid specular aura under pointer on dark sapphire glass
       if (smooth.strength > 0.02 && !reducedMotion) {
         const grad = ctx.createRadialGradient(smooth.x, smooth.y, 4, smooth.x, smooth.y, 136);
         grad.addColorStop(0, `rgba(196, 222, 255, ${(0.095 * smooth.strength).toFixed(3)})`);
@@ -240,12 +311,7 @@ export function AsciiNebulaStage({
         ctx.fillRect(0, 0, width, height);
       }
 
-      const fontSize = compact ? 10.5 : 11;
-      ctx.font = `400 ${fontSize}px "IBM Plex Mono", "Cascadia Code", Consolas, monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      const starMap = new Map<number, {glyph: string; alpha: number; warm: boolean; rayAlpha: number}>();
+      starMap.clear();
       for (let s = 0; s < ANCHOR_STARS.length; s++) {
         const st = ANCHOR_STARS[s];
         const sc = Math.min(cols - 2, Math.max(1, Math.round(st.u * (cols - 1))));
@@ -257,12 +323,12 @@ export function AsciiNebulaStage({
           continue;
         }
         const wave = 0.5 + 0.5 * Math.sin((tSec * Math.PI * 2) / st.period + st.phase);
-        const blink = Math.pow(wave, 4.2);
+        const blink = wave * wave * wave * wave;
         const glyph = blink > 0.68 ? (st.major ? '✦' : '*') : blink > 0.32 ? '+' : '·';
         const alpha = 0.26 + blink * 0.72;
         const key = sr * cols + sc;
         starMap.set(key, {
-          glyph,
+          glyphIdx: GLYPH_INDEX[glyph] ?? 1,
           alpha,
           warm: st.warm,
           rayAlpha: st.major && blink > 0.78 ? (blink - 0.78) * 2.4 : 0,
@@ -272,6 +338,9 @@ export function AsciiNebulaStage({
       const coreBreath = 1 + 0.05 * Math.sin(tSec * 0.8);
       const veilX = gx - radiusScale * 0.92;
       const veilY = gy - radiusScale * 0.36;
+      const halfDrawW = cssSlotW * 0.5;
+      const halfDrawH = cssSlotH * 0.5;
+      const dashIdx = GLYPH_INDEX['-'];
 
       for (let r = 0; r < rows; r++) {
         const py = (r + 0.5) * cellH;
@@ -283,28 +352,29 @@ export function AsciiNebulaStage({
             ? smoothstep(0.18, 0.62, (px / width) * 0.58 + (1 - py / height) * 0.62)
             : smoothstep(width * 0.33, width * 0.51, px);
 
+          if (textSanctuary < 0.02 && !starMap.has(cellKey)) continue;
+
           const dx = px - gx;
           const dy = py - gy;
           const rx = (dx * cosTilt - dy * sinTilt) / radiusScale;
           const ry = (dx * sinTilt + dy * cosTilt) / (radiusScale * squash);
           const rad = Math.hypot(rx, ry);
-          const theta = Math.atan2(ry, rx);
 
           let rippleBoost = 0;
           let phaseShift = 0;
 
-          // Click wave pulses
           for (let i = 0; i < activePulses.length; i++) {
             const p = activePulses[i];
             const age = (tSec - p.born) / 1.35;
             const ringR = 10 + (1 - Math.pow(1 - age, 2.6)) * p.radiusMax;
             const dRing = Math.hypot(px - p.x, py - p.y) - ringR;
-            const band = Math.exp(-(dRing * dRing) / 420) * (1 - age);
-            rippleBoost += band * p.strength;
-            phaseShift += band * 0.42;
+            if (Math.abs(dRing) < 48) {
+              const band = Math.exp(-(dRing * dRing) / 420) * (1 - age);
+              rippleBoost += band * p.strength;
+              phaseShift += band * 0.42;
+            }
           }
 
-          // Fluid pointer gravity lens & luminous star-wake ribbon
           if (smooth.strength > 0.02) {
             const dLens = Math.hypot(px - smooth.x, py - smooth.y);
             if (dLens < 96) {
@@ -316,9 +386,9 @@ export function AsciiNebulaStage({
           }
           for (let w = 0; w < activeWake.length; w++) {
             const node = activeWake[w];
-            const age = (tSec - node.born) / 0.92;
             const dWake = Math.hypot(px - node.x, py - node.y);
             if (dWake < 52) {
+              const age = (tSec - node.born) / 0.92;
               const falloff = (1 - dWake / 52) * (1 - age);
               rippleBoost += falloff * falloff * 0.22;
               phaseShift += falloff * 0.24;
@@ -331,14 +401,20 @@ export function AsciiNebulaStage({
           let matB = r;
 
           if (rad < 1.72) {
+            const theta = Math.atan2(ry, rx);
             const omega = 0.105 / (1 + rad * 0.65);
             const coTheta = theta - omega * tSec + phaseShift;
             const armTwist = 3.15 * Math.pow(rad, 0.72);
             const spiralAngle = coTheta - armTwist;
 
-            const armRidge = Math.pow(Math.max(0, 0.5 + 0.5 * Math.cos(2 * spiralAngle)), 5.4);
-            const trailingVeil = Math.pow(Math.max(0, 0.5 + 0.5 * Math.cos(2 * (spiralAngle + 0.48))), 2.6) * 0.30;
-            const outerFeather = Math.pow(Math.max(0, 0.5 + 0.5 * Math.cos(spiralAngle - 1.05)), 4.2) * 0.24;
+            const c0 = Math.max(0, 0.5 + 0.5 * Math.cos(2 * spiralAngle));
+            const c0_2 = c0 * c0;
+            const armRidge = c0_2 * c0_2 * c0;
+            const c1 = Math.max(0, 0.5 + 0.5 * Math.cos(2 * (spiralAngle + 0.48)));
+            const trailingVeil = c1 * c1 * Math.sqrt(c1) * 0.30;
+            const c2 = Math.max(0, 0.5 + 0.5 * Math.cos(spiralAngle - 1.05));
+            const c2_2 = c2 * c2;
+            const outerFeather = c2_2 * c2_2 * 0.24;
 
             const clouds = nebulaFbm(rad * 2.8, coTheta * 1.6);
             const armEnvelope = smoothstep(0.06, 0.24, rad) * Math.exp(-rad * 1.26) * smoothstep(1.68, 1.02, rad);
@@ -361,10 +437,10 @@ export function AsciiNebulaStage({
 
           const vdx = (px - veilX) / (radiusScale * 0.85);
           const vdy = (py - veilY) / (radiusScale * 0.48);
-          const vRad = Math.hypot(vdx, vdy);
-          if (vRad < 1.25) {
+          const vRadSq = vdx * vdx + vdy * vdy;
+          if (vRadSq < 1.56) {
             const vClouds = nebulaFbm(vdx * 2.1 + tSec * 0.035, vdy * 2.4 - tSec * 0.025);
-            const veilLum = Math.exp(-vRad * vRad * 2.4) * vClouds * 0.24 * textSanctuary;
+            const veilLum = Math.exp(-vRadSq * 2.4) * vClouds * 0.24 * textSanctuary;
             if (veilLum > lum) {
               lum = veilLum;
               warmth = 0.08;
@@ -381,40 +457,54 @@ export function AsciiNebulaStage({
           }
 
           const anchor = starMap.get(cellKey);
-          const leftRay = starMap.get(cellKey + 1);
-          const rightRay = starMap.get(cellKey - 1);
-
           if (anchor && anchor.alpha > lum * 0.92) {
             if (anchor.alpha > 0.42) {
-              ctx.fillStyle = anchor.warm
-                ? `rgba(243, 219, 173, ${(anchor.alpha * 0.095).toFixed(3)})`
-                : `rgba(168, 198, 236, ${(anchor.alpha * 0.085).toFixed(3)})`;
+              ctx.globalAlpha = anchor.alpha * 0.09;
+              ctx.fillStyle = anchor.warm ? '#F3DBAD' : '#A8C6EC';
               ctx.fillRect(px - cellW * 0.5 + 1, py - cellH * 0.5 + 1, cellW - 2, cellH - 2);
             }
-            ctx.fillStyle = anchor.warm
-              ? `rgba(255, 241, 208, ${anchor.alpha.toFixed(3)})`
-              : `rgba(220, 235, 255, ${anchor.alpha.toFixed(3)})`;
-            ctx.fillText(anchor.glyph, px, py);
+            ctx.globalAlpha = anchor.alpha;
+            const atlasRow = anchor.warm ? WARMTH_BINS + 1 : WARMTH_BINS;
+            ctx.drawImage(
+              atlas,
+              anchor.glyphIdx * slotW,
+              atlasRow * slotH,
+              slotW,
+              slotH,
+              px - halfDrawW,
+              py - halfDrawH,
+              cssSlotW,
+              cssSlotH,
+            );
             continue;
           }
 
+          const leftRay = starMap.get(cellKey + 1);
+          const rightRay = starMap.get(cellKey - 1);
           if ((leftRay && leftRay.rayAlpha > 0.05) || (rightRay && rightRay.rayAlpha > 0.05)) {
             const ra = Math.max(leftRay?.rayAlpha ?? 0, rightRay?.rayAlpha ?? 0);
             if (lum < 0.16) {
-              ctx.fillStyle = `rgba(243, 219, 173, ${Math.min(0.62, ra).toFixed(3)})`;
-              ctx.fillText('-', px, py);
+              ctx.globalAlpha = Math.min(0.62, ra);
+              ctx.drawImage(
+                atlas,
+                dashIdx * slotW,
+                (WARMTH_BINS + 1) * slotH,
+                slotW,
+                slotH,
+                px - halfDrawW,
+                py - halfDrawH,
+                cssSlotW,
+                cssSlotH,
+              );
               continue;
             }
           }
 
           if (lum < 0.082) continue;
 
-          if (lum > 0.18) {
-            const tileAlpha = Math.min(0.11, (lum - 0.16) * 0.13);
-            const tr = Math.round(132 + warmth * 110);
-            const tg = Math.round(164 + warmth * 56);
-            const tb = Math.round(216 - warmth * 56);
-            ctx.fillStyle = `rgba(${tr}, ${tg}, ${tb}, ${tileAlpha.toFixed(3)})`;
+          if (lum > 0.20) {
+            ctx.globalAlpha = Math.min(0.105, (lum - 0.17) * 0.125);
+            ctx.fillStyle = warmth > 0.5 ? '#EAD2A4' : '#96B4DC';
             ctx.fillRect(px - cellW * 0.5 + 0.75, py - cellH * 0.5 + 0.75, cellW - 1.5, cellH - 1.5);
           }
 
@@ -430,14 +520,23 @@ export function AsciiNebulaStage({
             glyph = TIER_CORE[Math.floor(h * TIER_CORE.length) % TIER_CORE.length];
           }
 
-          const cr = Math.round(152 + warmth * 101);
-          const cg = Math.round(180 + warmth * 62);
-          const cb = Math.round(220 - warmth * 8);
-          const glyphAlpha = Math.min(0.96, 0.21 + lum * 0.85);
-          ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${glyphAlpha.toFixed(3)})`;
-          ctx.fillText(glyph, px, py);
+          const gIdx = GLYPH_INDEX[glyph] ?? 1;
+          const wBin = Math.min(WARMTH_BINS - 1, Math.max(0, Math.round(warmth * (WARMTH_BINS - 1))));
+          ctx.globalAlpha = Math.min(0.96, 0.21 + lum * 0.85);
+          ctx.drawImage(
+            atlas,
+            gIdx * slotW,
+            wBin * slotH,
+            slotW,
+            slotH,
+            px - halfDrawW,
+            py - halfDrawH,
+            cssSlotW,
+            cssSlotH,
+          );
         }
       }
+      ctx.globalAlpha = 1;
     };
 
     const stopLoop = () => {
@@ -449,25 +548,45 @@ export function AsciiNebulaStage({
     };
 
     const tick = (nowMs: number) => {
-      if (disposed) return;
+      rafId = 0;
+      if (disposed || !activeRef.current || !visibleRef.current || document.hidden) {
+        lastRafMsRef.current = 0;
+        return;
+      }
+      const isInteracting =
+        pointerTargetRef.current.active ||
+        pointerSmoothRef.current.strength > 0.03 ||
+        pulsesRef.current.length > 0 ||
+        wakeRef.current.length > 0;
+      const compact = width <= 760;
+      // Featherlight at rest: 20fps calm ambient drift on mobile (30fps desktop), boosting to 60fps during touch/pointer springs.
+      const minIntervalMs = isInteracting ? 15 : compact ? 48 : 32;
+      if (lastDrawMsRef.current > 0 && nowMs - lastDrawMsRef.current < minIntervalMs) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
       let dt = 0.016;
       if (lastRafMsRef.current > 0) {
-        dt = Math.min(0.05, Math.max(0, (nowMs - lastRafMsRef.current) / 1000));
+        dt = Math.min(0.08, Math.max(0, (nowMs - lastRafMsRef.current) / 1000));
         clockSecRef.current += dt;
       }
       lastRafMsRef.current = nowMs;
+      lastDrawMsRef.current = nowMs;
       syncSize();
       renderFrame(clockSecRef.current, dt);
-      if (!reducedMotion && visibleRef.current && !document.hidden) {
+      if (!reducedMotion) {
         rafId = requestAnimationFrame(tick);
-      } else {
-        rafId = 0;
       }
     };
 
     const syncPlayback = () => {
-      syncSize();
-      renderFrame(clockSecRef.current, 0.016);
+      if (!activeRef.current) {
+        stopLoop();
+        return;
+      }
+      if (syncSize()) {
+        renderFrame(clockSecRef.current, 0.016);
+      }
       if (!reducedMotion && visibleRef.current && !document.hidden) {
         if (!rafId) {
           lastRafMsRef.current = 0;
@@ -478,13 +597,16 @@ export function AsciiNebulaStage({
       }
     };
 
+    wakeLoopRef.current = syncPlayback;
     drawOnceRef.current = () => {
+      if (!activeRef.current) return;
       syncSize();
       renderFrame(clockSecRef.current, 0.016);
     };
 
     syncPlayback();
     document.fonts?.ready.then(() => {
+      atlasDpr = 0; // re-bake glyph atlas once webfont finishes loading
       if (!disposed) drawOnceRef.current?.();
     }).catch(() => {});
 
