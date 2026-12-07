@@ -295,7 +295,11 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
   const [preview, setPreview] = useState<'game' | 'piano' | 'guzheng' | null>(null);
   const nebulaApiRef = useRef<NebulaPointerApi | null>(null);
   const starPointerRef = useRef<StarPointerApi | null>(null);
+  const lastPointerTypeRef = useRef<string>('mouse');
+  const wasFrontOnPressRef = useRef<'game' | 'piano' | 'guzheng'>('game');
+  const deckGestureRef = useRef<{x: number; y: number; swiped: boolean} | null>(null);
   const activeDeckCard = preview ?? (mode === 'notes' ? 'game' : mode);
+  const deckOrder: readonly ('game' | 'piano' | 'guzheng')[] = ['game', 'piano', 'guzheng'];
   const deckPlates = useMemo<StarPlate[]>(() => [
     {id: 'guzheng', mode: 'guzheng', notes: demoMelody, anchor: '[data-star-plate="guzheng"]', hideUnfocused: true},
     {id: 'piano', mode: 'piano', notes: demoMelody, anchor: '[data-star-plate="piano"]', hideUnfocused: true},
@@ -319,7 +323,6 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
         nebulaApiRef.current?.move(x, y);
       }}
       onPointerMove={event => {
-        if (event.pointerType !== 'mouse') return;
         const card = event.currentTarget, box = card.getBoundingClientRect();
         const x = event.clientX - box.left, y = event.clientY - box.top;
         card.style.setProperty('--hero-x', `${x.toFixed(1)}px`);
@@ -352,7 +355,7 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
         <div className="web-destination-editorial">
           <span className="web-eyebrow" lang="en">Score Editions · <em>I — III</em></span>
           <h2>{t('生成乐谱')}</h2>
-          <p>{say('同一份校订音符，实时重排为三种演奏谱面。悬停切换叠卡，掠过星图可查看音高与弦位响应。', 'One verified note source regroups into three playable score editions. Hover the glass deck to preview live string sweeps.', 'Una misma fuente de notas se reorganiza en tres ediciones. Pasa el cursor por las tarjetas para previsualizar.')}</p>
+          <p>{say('同一份校订音符，实时重排为三种演奏谱面。切换叠卡或掠过星图，即可查看音高与弦位响应。', 'One verified note source regroups into three playable score editions. Switch cards or sweep across the stars to preview live pitch response.', 'Una misma fuente de notas se reorganiza en tres ediciones. Cambia de tarjeta o recorre las estrellas para previsualizar.')}</p>
           <div className="web-edition-pills" role="group" aria-label={t('乐谱方向')}>
             {([
               ['game', '01', '游戏谱'],
@@ -365,15 +368,26 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
                 className="web-edition-pill"
                 data-active={activeDeckCard === id || undefined}
                 disabled={locked}
-                onPointerEnter={() => setPreview(id)}
-                onFocus={() => setPreview(id)}
-                onClick={() => onNavigate(id)}
+                onPointerDown={event => {
+                  lastPointerTypeRef.current = event.pointerType;
+                  wasFrontOnPressRef.current = activeDeckCard;
+                }}
+                onPointerEnter={event => {if (event.pointerType === 'mouse') setPreview(id);}}
+                onFocus={event => {if (event.currentTarget.matches(':focus-visible')) setPreview(id);}}
+                onClick={() => {
+                  if (lastPointerTypeRef.current !== 'mouse' && wasFrontOnPressRef.current !== id) {
+                    setPreview(id);
+                    return;
+                  }
+                  onNavigate(id);
+                }}
               >
                 <span>{num}</span>
                 <strong>{t(label)}</strong>
               </button>
             ))}
           </div>
+          <p className="web-mobile-deck-hint">{say('轻触或横划叠卡预览扫弦 · 再点前景卡进入制谱', 'Tap or swipe cards to preview · Tap front card to open', 'Toca o desliza para previsualizar · Toca al frente para abrir')}</p>
           <div className="web-astrolabe-row">
             <div className="web-astrolabe-medallion" aria-hidden="true">
               <DestinationAstrolabe activeMode={activeDeckCard}/>
@@ -389,12 +403,39 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
         className="web-destination-list web-glass-deck"
         data-active-card={activeDeckCard}
         data-hovering={preview ? 'true' : undefined}
-        onPointerMove={event => {
-          if (event.pointerType !== 'mouse') return;
-          starPointerRef.current?.move(event.clientX, event.clientY);
+        onPointerDown={event => {
+          lastPointerTypeRef.current = event.pointerType;
+          wasFrontOnPressRef.current = activeDeckCard;
+          if (event.pointerType !== 'mouse') {
+            deckGestureRef.current = {x: event.clientX, y: event.clientY, swiped: false};
+            starPointerRef.current?.move(event.clientX, event.clientY, event.pointerType);
+          }
         }}
-        onPointerLeave={() => {
-          setPreview(null);
+        onPointerMove={event => {
+          starPointerRef.current?.move(event.clientX, event.clientY, event.pointerType);
+          if (event.pointerType !== 'mouse' && deckGestureRef.current && !deckGestureRef.current.swiped) {
+            const dx = event.clientX - deckGestureRef.current.x;
+            const dy = event.clientY - deckGestureRef.current.y;
+            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+              deckGestureRef.current.swiped = true;
+              const idx = deckOrder.indexOf(activeDeckCard);
+              const nextIdx = dx < 0 ? (idx + 1) % deckOrder.length : (idx + deckOrder.length - 1) % deckOrder.length;
+              setPreview(deckOrder[nextIdx]);
+            }
+          }
+        }}
+        onPointerUp={() => {
+          if (lastPointerTypeRef.current !== 'mouse') {
+            window.setTimeout(() => {deckGestureRef.current = null;}, 60);
+            starPointerRef.current?.leave();
+          }
+        }}
+        onPointerCancel={() => {
+          deckGestureRef.current = null;
+          starPointerRef.current?.leave();
+        }}
+        onPointerLeave={event => {
+          if (event.pointerType === 'mouse') setPreview(null);
           starPointerRef.current?.leave();
         }}
       >
@@ -410,7 +451,17 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
               data-front={isFront || undefined}
               disabled={locked}
               aria-pressed={mode === id}
-              onClick={() => onNavigate(id)}
+              onClick={() => {
+                if (deckGestureRef.current?.swiped) {
+                  deckGestureRef.current = null;
+                  return;
+                }
+                if (lastPointerTypeRef.current !== 'mouse' && wasFrontOnPressRef.current !== id) {
+                  setPreview(id);
+                  return;
+                }
+                onNavigate(id);
+              }}
               onPointerMove={event => {
                 if (event.pointerType !== 'mouse') return;
                 const card = event.currentTarget, box = card.getBoundingClientRect();
@@ -422,13 +473,13 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
                 card.style.setProperty('--card-rx', `${(-ny * 1.25).toFixed(2)}deg`);
                 card.style.setProperty('--card-ry', `${(nx * 1.45).toFixed(2)}deg`);
               }}
-              onPointerEnter={() => setPreview(id)}
+              onPointerEnter={event => {if (event.pointerType === 'mouse') setPreview(id);}}
               onPointerLeave={event => {
                 event.currentTarget.style.setProperty('--card-rx', '0deg');
                 event.currentTarget.style.setProperty('--card-ry', '0deg');
               }}
-              onFocus={() => setPreview(id)}
-              onBlur={() => setPreview(current => current === id ? null : current)}
+              onFocus={event => {if (event.currentTarget.matches(':focus-visible')) setPreview(id);}}
+              onBlur={() => {if (lastPointerTypeRef.current === 'mouse') setPreview(current => current === id ? null : current);}}
             >
               <span className="web-deck-card-head">
                 <span className="web-destination-number">{number}</span>
@@ -577,7 +628,18 @@ export function CelestialHorizon() {
         </button>
       </div>
     </div>
-    <svg className="horizon-svg" viewBox="0 0 1000 76" fill="none">
+    <svg className="horizon-svg" viewBox="0 0 1000 76" fill="none" style={{touchAction: 'pan-y'}}
+      onPointerMove={event => {
+        if (event.pointerType === 'mouse' || event.buttons === 0) return;
+        const box = event.currentTarget.getBoundingClientRect();
+        const relY = ((event.clientY - box.top) / Math.max(1, box.height)) * 76;
+        let best = -1, bestDist = 11;
+        for (let i = 0; i < HORIZON_STRINGS.length; i++) {
+          const pt = starPoint(i, 0), d = Math.abs(pt.y - relY);
+          if (d < bestDist) {bestDist = d; best = i;}
+        }
+        if (best >= 0 && best !== activeIdx) triggerString(best, 'activate');
+      }}>
       <g className="horizon-frame" aria-hidden="true">
         <line x1={HORIZON_X0} y1="26" x2={HORIZON_X0} y2="68"/>
         <line x1={HORIZON_X1} y1="26" x2={HORIZON_X1} y2="68"/>

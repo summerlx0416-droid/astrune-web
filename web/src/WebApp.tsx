@@ -15,7 +15,7 @@ import {CelestialHorizon, Glyph, Guide, Modal, Welcome} from './WorkbenchChrome'
 import {deferFeature} from './deferred-feature';
 import {BotanicalSpecimen} from './BotanicalSpecimen';
 import type {EditorSection} from './EditorWindow';
-import {WorkbenchNavigation} from './WorkbenchControls';
+import {DockIcon, MobileTabDock, MobileUtilitySheet} from './WorkbenchControls';
 import {CategoryIcon} from './CategoryIcons';
 import {categoryCopy} from './CategoryStage';
 import {DeferredImage} from './DeferredImage';
@@ -45,6 +45,7 @@ const pages: {id: Page; number: string; title: string; detail: string}[] = [
   {id:'home',number:'0',title:'主页',detail:'星弦主页'},...musicPages,
   {id: 'converter', number: '5', title: 'MP4 转 MP3', detail: '提取视频中的声音'},
 ];
+const PAGE_ORDER: Record<Page, number> = {home: 0, notes: 1, game: 2, piano: 3, guzheng: 4, converter: 5};
 const gamePresetIds = ['genshin-windsong-lyre', 'genshin-floral-zither'];
 function message(error: unknown) {return error instanceof Error ? error.message : String(error);}
 /** One browser-history entry per page, so the browser back button and the in-page one agree. */
@@ -69,9 +70,11 @@ const intakeHashTargets = new Map<string, MusicPage>([
   ['#upload-guzheng', 'guzheng'], ['#upload-game', 'game'],
 ]);
 
-function EmptyMusicPage({page, ready, unavailable, locked, back, onBack, onCreate, onRestore}: {
-  page: MusicPage; ready: boolean; unavailable: boolean; locked: boolean; back: Page; onBack: () => void; onCreate: () => void; onRestore: () => void;
+function EmptyMusicPage({page, ready, unavailable, locked, back, projectCount = 0, onBack, onCreate, onRestore, onOpenProjects}: {
+  page: MusicPage; ready: boolean; unavailable: boolean; locked: boolean; back: Page; projectCount?: number; onBack: () => void; onCreate: () => void; onRestore: () => void; onOpenProjects?: () => void;
 }) {
+  const locale = useLocale();
+  const say = (zh: string, en: string, es: string) => locale === 'zh' ? zh : locale === 'en' ? en : es;
   const descriptions = {notes:'选择音频或 MIDI，转录、校对并下载 MIDI。',game: '选择音频或 MIDI，一键生成游戏按键谱，再试听、下载或编辑。', piano: '选择音频或 MIDI，一键生成钢琴双谱表，再试听、下载或编辑。', guzheng: '选择音频或 MIDI，一键生成古筝简谱，再试听、下载或编辑。'};
   const current = musicPages.find(item => item.id === page)!;
   const plates = useMemo(() => [{id: 'empty', mode: starMode(page), notes: demoMelody}], [page]);
@@ -84,8 +87,9 @@ function EmptyMusicPage({page, ready, unavailable, locked, back, onBack, onCreat
     <div className="web-empty-copy">
       <PageTrail number={current.number} back={back} locked={locked} onBack={onBack}/><h1 id={`web-empty-${page}-title`}>{t(current.title)}</h1><p className="web-empty-description">{t(descriptions[page])}</p>
       <div className="web-actions"><button className="primary" disabled={!ready || locked} onClick={onCreate}>{unavailable ? t("本机工作区不可用") : ready ? t("选择原曲") : t("正在读取本机工程…")}<Glyph name="arrow"/></button>
+        {projectCount > 0 && onOpenProjects && <button type="button" className="web-mobile-open-projects" disabled={!ready || locked} onClick={onOpenProjects}><DockIcon kind="folder"/>{say(`打开工程 (${projectCount})`, `Open work (${projectCount})`, `Abrir obra (${projectCount})`)}</button>}
         <button className="web-text-button" disabled={!ready || locked} onClick={onRestore}>{t("恢复已有工程")}</button></div>
-      <p className="hint">{t("已有工程也可以从左侧“我的工程”打开。")}</p>
+      <p className="hint web-desktop-project-hint">{t("已有工程也可以从左侧“我的工程”打开。")}</p>
     </div>
     <figure className="web-empty-art" aria-hidden="true">
       <svg viewBox="0 0 320 320" fill="none"><ellipse cx="160" cy="168" rx="146" ry="62" transform="rotate(-18 160 168)"/><circle cx="160" cy="160" r="118"/><circle cx="34" cy="214" r="2.4"/><circle cx="287" cy="118" r="2.4"/><path d="M56 70h9m-4.5-4.5v9M262 262h7m-3.5-3.5v7"/></svg>
@@ -257,6 +261,8 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
   const [droppedSource, setDroppedSource] = useState<LibraryAsset | null>(null);
   const intakePage=useRef<MusicPage>('notes');
   const [guideOpen,setGuideOpen]=useState(false),[projectQuery,setProjectQuery]=useState(''),[projectsExpanded,setProjectsExpanded]=useState(false);
+  const [mobileSheetMode,setMobileSheetMode]=useState<'menu'|'projects'|null>(null);
+  const downloadFiles = useSyncExternalStore(downloads.subscribe, downloads.getSnapshot);
   const [downloadReveal,setDownloadReveal]=useState(0),[dismissedError,setDismissedError]=useState(''),[opening,setOpening]=useState(false);
   const [initialized, setInitialized] = useState(false);
   const [initializationError, setInitializationError] = useState('');
@@ -275,6 +281,8 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
   const pack = useRef<HTMLInputElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const prevPageRef = useRef<Page>(page);
   const gliderInitRef = useRef(false);
   const project = state.project, library = state.desktopStatus;
   const composition = project ? working(project) : null;
@@ -299,6 +307,7 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
   // Imported MIDI or a finished transcription lives in a read-only snapshot until a correction copy exists.
   const shownNotes=composition?.noteDocument??project?.revisions.filter(r=>r.kind==='snapshot'&&r.composition.noteDocument?.stage==='raw'&&(r.midiImport||r.transcriptionImport)).at(-1)?.composition.noteDocument;
   const say=(zh:string,en:string,es:string)=>locale==='zh'?zh:locale==='en'?en:es;
+  const projectDownloadCount = useMemo(() => downloadFiles.filter(file => !project?.id || file.projectId === project.id).length, [downloadFiles, project?.id]);
   const headingPlates=useMemo(()=>[{id:'heading',mode:starMode(musicPage),notes:shownNotes?.notes.length?shownNotes.notes:demoMelody}],[musicPage,shownNotes?.notes]);
   useEffect(()=>publishStarCue('notes',clock.playing,clock.position),[clock.playing,clock.position]);
 
@@ -446,20 +455,41 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
         return;
       }
       target.focus({preventScroll:true});
-      const header=document.querySelector<HTMLElement>('.web-header');
-      const sticky=!!header&&['sticky','fixed'].includes(getComputedStyle(header).position);
-      // Align the page container, not the h1, so its eyebrow never hides under the sticky header.
-      // With a static header (phones) the section strip stays in view above the page.
-      const anchor=document.querySelector<HTMLElement>(sticky?'#web-main':'.web-sidebar')??target;
-      const offset=sticky?Math.max(0,header!.getBoundingClientRect().bottom):0;
-      const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
-      window.scrollTo({top:page==='home'?0:Math.max(0,window.scrollY+anchor.getBoundingClientRect().top-offset),behavior});
-      const nav=document.querySelector<HTMLElement>('.web-sidebar nav'),selected=nav?.querySelector<HTMLElement>('[aria-current="page"]');
-      if(nav&&selected&&nav.scrollWidth>nav.clientWidth){
-        const left=nav.scrollLeft+selected.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-selected.getBoundingClientRect().width)/2;
-        nav.scrollTo({left:Math.max(0,left),behavior});
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isMobile = window.innerWidth <= 760;
+      if (isMobile) {
+        if (window.scrollY > 44) window.scrollTo({top: 0, behavior: 'instant'});
+      } else {
+        const header=document.querySelector<HTMLElement>('.web-header');
+        const sticky=!!header&&['sticky','fixed'].includes(getComputedStyle(header).position);
+        const anchor=document.querySelector<HTMLElement>(sticky?'#web-main':'.web-sidebar')??target;
+        const offset=sticky?Math.max(0,header!.getBoundingClientRect().bottom):0;
+        const behavior=reduced?'instant':'smooth';
+        window.scrollTo({top:page==='home'?0:Math.max(0,window.scrollY+anchor.getBoundingClientRect().top-offset),behavior});
       }
-      if(behavior==='smooth')target.animate([{opacity:.55},{opacity:1}],{duration:220,easing:'ease-out'});
+      const prev = prevPageRef.current;
+      prevPageRef.current = page;
+      if (!reduced && prev !== page && mainRef.current) {
+        const dir = PAGE_ORDER[page] >= PAGE_ORDER[prev] ? 1 : -1;
+        const shift = isMobile ? 18 : 12;
+        const selector = page === 'home'
+          ? '.web-welcome'
+          : page === 'converter'
+            ? '.web-mp4, .web-deferred-loading'
+            : !project
+              ? '.web-empty-music'
+              : '.web-project-title, .web-work-context, .category-score';
+        const stages = mainRef.current.querySelectorAll<HTMLElement>(selector);
+        stages.forEach((el, idx) => {
+          el.animate(
+            [
+              {opacity: 0.32, transform: `translate3d(${dir * shift}px, 0, 0)`},
+              {opacity: 1, transform: 'translate3d(0, 0, 0)'},
+            ],
+            {duration: 260 + idx * 25, easing: 'cubic-bezier(0.20, 0.92, 0.28, 1)'},
+          );
+        });
+      }
     });
     return()=>cancelAnimationFrame(frame);
   },[navigationRequest,page,musicPage,project?.id]);
@@ -553,7 +583,8 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
         <button className="web-help-button web-text-button" onClick={()=>setGuideOpen(true)}><Glyph name="book"/>{t("使用指引")}</button>
         <button className="web-download-shortcut" onClick={showDownloads}><Glyph name="download"/>{t("下载")}</button>
         <label className="web-language" aria-busy={changingLanguage}><Glyph name="globe"/><span className="sr-only">{t('界面语言')}</span><select aria-label={t('界面语言')} disabled={changingLanguage} value={locale} onChange={event => void changeLanguage(event.target.value as Locale)}>{LANGUAGES.map(item => <option key={item.value} value={item.value} lang={item.value}>{item.label}</option>)}</select></label>
-        <button className="primary" disabled={!initialized || locked} onClick={() => requestNew()}><Glyph name="plus"/>{t("选择原曲")}</button><button className="web-restore-button" disabled={!initialized || locked} onClick={() => pack.current?.click()}>{t("恢复工程包")}</button></div>
+        <button className="primary" disabled={!initialized || locked} onClick={() => requestNew()}><Glyph name="plus"/>{t("选择原曲")}</button><button className="web-restore-button" disabled={!initialized || locked} onClick={() => pack.current?.click()}>{t("恢复工程包")}</button>
+        <button type="button" className="web-mobile-more-button" data-active={page === 'converter' || mobileSheetMode !== null ? 'true' : undefined} aria-label={say('工程与更多工具', 'Projects & Tools', 'Proyectos y herramientas')} aria-expanded={mobileSheetMode !== null} onClick={() => setMobileSheetMode('menu')}><DockIcon kind="more"/>{(projectDownloadCount > 0 || page === 'converter') && <span className="web-mobile-more-dot" aria-hidden="true"/>}</button></div>
       <input hidden ref={pack} type="file" accept=".zip,application/zip" onChange={event => {const file = event.target.files?.[0]; event.target.value = ''; if (file) void restoreProject(file);}}/>
     </header>
     {initializationError&&<div className="web-error web-startup-error" role="alert"><div><strong>{t("暂时无法打开本机工作区")}</strong><p>{t("请确认浏览器允许此网站存储数据，再重新打开页面；不要清除网站数据，以免移除尚未备份的本机工程。")}</p><p>{m(initializationError)}</p></div><button onClick={()=>location.reload()}>{t("重新打开")}</button></div>}
@@ -567,15 +598,16 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
         {!!state.projects.length&&!filteredProjects.length&&<p className="hint" role="status">{t("没有匹配的工程。")}<button className="web-text-button" onClick={()=>setProjectQuery('')}>{t("清除搜索")}</button></p>}
         <div className="web-project-items">{filteredProjects.map(item => <button className={project?.id === item.id ? 'selected' : ''} aria-current={project?.id===item.id?'true':undefined} key={item.id} disabled={locked} onClick={() => void openProject(item.id)}>{item.name}</button>)}</div></div>
       </div>
-    </aside><main id="web-main" className="web-main" tabIndex={-1}>
+    </aside><main ref={mainRef} id="web-main" className="web-main" tabIndex={-1}>
       {page==='converter'&&<Mp4ToMp3/>}
       <div hidden={page==='converter'}>
         {page==='home'&&<DropIntakeZone disabled={!initialized||locked} onDropAudioOrMidi={(file,kind)=>void handleGlobalFileDrop(file,kind,'notes')} onDropBackup={file=>void restoreProject(file)} onUnsupportedFile={()=>setLocalError(t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。"))}><Welcome section="原曲与校订" ready={initialized} unavailable={!!initializationError} locked={locked} onCreate={()=>requestNew('notes')} onRestore={()=>pack.current?.click()} onGuide={()=>setGuideOpen(true)} onNavigate={navigate}/></DropIntakeZone>}
-        <div hidden={page==='home'}>{!project ? <DropIntakeZone disabled={!initialized||locked} onDropAudioOrMidi={(file,kind)=>void handleGlobalFileDrop(file,kind,musicPage)} onDropBackup={file=>void restoreProject(file)} onUnsupportedFile={()=>setLocalError(t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。"))}><EmptyMusicPage page={musicPage} ready={initialized} unavailable={!!initializationError} locked={locked} back={cameFrom} onBack={goBack} onCreate={()=>requestNew()} onRestore={()=>pack.current?.click()}/></DropIntakeZone> : <>
+        <div hidden={page==='home'}>{!project ? <DropIntakeZone disabled={!initialized||locked} onDropAudioOrMidi={(file,kind)=>void handleGlobalFileDrop(file,kind,musicPage)} onDropBackup={file=>void restoreProject(file)} onUnsupportedFile={()=>setLocalError(t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。"))}><EmptyMusicPage page={musicPage} ready={initialized} unavailable={!!initializationError} locked={locked} back={cameFrom} projectCount={state.projects.length} onBack={goBack} onCreate={()=>requestNew()} onRestore={()=>pack.current?.click()} onOpenProjects={()=>setMobileSheetMode('projects')}/></DropIntakeZone> : <>
         <section className="web-project-heading" data-category={musicPage}><div className="web-project-title"><PageTrail number={currentPage.number} back={cameFrom} locked={locked} onBack={goBack}/><h1>{t(currentPage.title)}</h1><p>{categoryCopy[musicPage][locale].lede}</p></div>
           <StarScore className="web-heading-stars" plates={headingPlates} interactive label={t('旋律星图：作品的每颗星是一个音符，随乐谱类型重新排列。')}>
             <span className="star-score-caption">{shownNotes?.notes.length?t('旋律星图 · 点星试音'):t('示例旋律 · 转录后换成你的音符')}</span></StarScore>
           <div className="web-work-context"><span className="web-work-label">{say('当前作品','Current work','Obra actual')}</span><strong title={activeBranch?.name}>{project.name}</strong>
+            <button type="button" className="web-mobile-project-chip" disabled={locked} onClick={() => setMobileSheetMode('projects')}><DockIcon kind="folder"/><span>{say('切换', 'Switch', 'Cambiar')}</span></button>
             <span>{shownNotes ? t("{v0} 个音符 · {v1} 秒", {v0: shownNotes.notes.length, v1: shownNotes.durationSec.toFixed(2)}) : say('尚未转录','Not transcribed yet','Sin transcribir')}</span>
             <span className="web-source-chip" data-stage={shownNotes?.stage ?? 'none'}>{shownNotes?.stage==='corrected'?say('校对副本','Correction copy','Copia corregida'):shownNotes?.stage==='arranged'?say('编配版本','Arrangement','Arreglo'):shownNotes?say('原始结果','Raw result','Resultado original'):say('待转录','To transcribe','Por transcribir')}</span>
             {sourceNames&&<span className="web-work-source" title={sourceNames}>{say('来源','Source','Origen')} · {sourceNames}</span>}
@@ -612,7 +644,34 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
         </nav>
       </div><ul><li><a href={`${readingPrefix}/mp3-to-midi.html`}><strong>{t("MP3转MIDI")}</strong><span>{t("输入范围、校订步骤与固定版本导出")}</span><Glyph name="arrow"/></a></li><li><a href="/guides/fix-automatic-transcription.html" hrefLang="zh-CN"><strong>{t("自动扒谱校订")}</strong><span>{t("按音高、八度与节奏逐项检查")}</span><Glyph name="arrow"/></a></li><li><a href={`${readingPrefix}/examples/guitar-transcription.html`}><strong>{t("真人吉他转录实测")}</strong><span>{t("四段录音、参考标注与原始预测")}</span><Glyph name="arrow"/></a></li></ul>
     </section><footer className="web-footer"><span className="web-brand-name"><span>{t("星弦")}</span><span className="web-brand-separator" aria-hidden="true">·</span><span className="web-brand-latin web-latin-display" lang="en">Astrune</span></span><span className="hint">{t('音频与计算留在本机。工程保存在此浏览器，清除网站数据会移除；下载工程包可备份。')}</span><button className="web-text-button" onClick={()=>setGuideOpen(true)}>{t("使用指引")}<Glyph name="arrow"/></button></footer>
-    <WorkbenchNavigation page={page} onNavigate={navigate} disabled={locked}/>
+    <MobileTabDock page={page} onNavigate={navigate} disabled={locked}/>
+    <MobileUtilitySheet
+      open={mobileSheetMode !== null}
+      focusProjects={mobileSheetMode === 'projects'}
+      page={page}
+      locale={locale}
+      changingLanguage={changingLanguage}
+      initialized={initialized}
+      initializationError={initializationError}
+      locked={locked}
+      projectId={project?.id}
+      projectName={project?.name}
+      projects={state.projects}
+      filteredProjects={filteredProjects}
+      projectQuery={projectQuery}
+      downloadCount={projectDownloadCount}
+      readingPrefix={readingPrefix}
+      onProjectQuery={setProjectQuery}
+      onRefreshProjects={() => void controller.refreshProjects()}
+      onOpenProject={id => void openProject(id)}
+      onNewProject={() => requestNew()}
+      onRestoreProject={() => pack.current?.click()}
+      onNavigate={navigate}
+      onOpenGuide={() => setGuideOpen(true)}
+      onShowDownloads={showDownloads}
+      onChangeLanguage={val => void changeLanguage(val)}
+      onClose={() => setMobileSheetMode(null)}
+    />
     {newOpen && <NewProject controller={controller} target={intakePage.current} initialSource={droppedSource} onClose={() => {setNewOpen(false);setDroppedSource(null);}} onCreated={() => {setNewOpen(false);setDroppedSource(null);setEditorOpen(false);navigate(intakePage.current,true);}}/>}
     {guideOpen&&<Guide onClose={()=>setGuideOpen(false)}/>}
   </div>;

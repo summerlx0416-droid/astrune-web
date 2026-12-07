@@ -10,6 +10,7 @@ import './orbit.css';
 import './i18n.css';
 import './workspace-depth.css';
 import './interaction-details.css';
+import './mobile-shell.css';
 
 const root = createRoot(document.getElementById('root')!);
 async function start() {

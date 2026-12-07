@@ -16,7 +16,7 @@ export const demoMelody: StarNote[] = ([
 ] as const).map(([startSec, pitch, durationSec], index) => ({startSec, pitch, durationSec, velocity: .72 + (index % 3) * .08}));
 
 const playbackCues: readonly StarCueSource[] = ['score', 'notes'];
-export type StarPointerApi = {move: (clientX: number, clientY: number) => void; leave: () => void};
+export type StarPointerApi = {move: (clientX: number, clientY: number, pointerType?: string) => void; leave: () => void};
 /** Lazy WebGL star chart. Plates are fixed per mount; their mode and notes may change and morph. */
 export function StarScore({plates, focus = null, interactive = false, pointerApiRef, cues = playbackCues, className = '', label, children}: {
   plates: StarPlate[]; focus?: string | null; interactive?: boolean; pointerApiRef?: MutableRefObject<StarPointerApi | null>; cues?: readonly StarCueSource[]; className?: string; label?: string; children?: ReactNode;
@@ -49,7 +49,7 @@ export function StarScore({plates, focus = null, interactive = false, pointerApi
       scene.current.setFocus(latest.current.focus);
       if (pointerApiRef) {
         pointerApiRef.current = {
-          move: (clientX, clientY) => scene.current?.pointClient?.(clientX, clientY),
+          move: (clientX, clientY, pointerType) => scene.current?.pointClient?.(clientX, clientY, pointerType),
           leave: () => scene.current?.leavePointer?.(),
         };
       }

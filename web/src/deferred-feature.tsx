@@ -20,7 +20,7 @@ export function deferFeature<Props extends object>(load: () => Promise<{default:
     useLocale();
     const [Feature, setFeature] = useState(() => lazy(load));
     return <FeatureBoundary onRetry={() => setFeature(() => lazy(load))}>
-      <Suspense fallback={<p role="status" className="hint">{t("正在加载工具…")}</p>}><Feature {...props}/></Suspense>
+      <Suspense fallback={<div role="status" className="web-deferred-loading"><span className="web-deferred-orb" aria-hidden="true"/><span className="hint">{t("正在加载工具…")}</span></div>}><Feature {...props}/></Suspense>
     </FeatureBoundary>;
   };
 }

@@ -4,7 +4,7 @@ export interface StarPlateSpec {id: string; mode: StarMode; notes: readonly Star
 export interface StarScoreController {
   setPlate(id: string, update: {mode?: StarMode; notes?: readonly StarNote[]}): void;
   setFocus(id: string | null): void;
-  pointClient?(clientX: number, clientY: number): void;
+  pointClient?(clientX: number, clientY: number, pointerType?: string): void;
   leavePointer?(): void;
   wake(): void;
   dispose(): void;

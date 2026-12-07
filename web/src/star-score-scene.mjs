@@ -10,7 +10,7 @@ const DEGREE = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
 const GUZHENG = Array.from({length: 21}, (_, i) => 38 + 12 * Math.floor(i / 5) + [0, 2, 4, 7, 9][i % 5]); // D2 to D6, pentatonic
 const TONES = {piano: [0, 1, .28, .13, .06, .025], guzheng: [0, 1, .64, .32, .2, .12, .06, .045, .02], game: [0, 1, .05, .3, .025, .1, .01, .035]};
 const TILT = {melody: [0, 0], game: [0, 0], piano: [0, 0], guzheng: [-.42, .1], wave: [0, 0]};
-const MORPH_SECONDS = 1.55, SWEEP_SECONDS = 12;
+const MORPH_SECONDS = 0.84, SWEEP_SECONDS = 12, ARRIVAL_SWEEP_SECONDS = 1.75;
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 const hash = n => {const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s);};
@@ -121,7 +121,7 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
       mode: spec.mode, previous: spec.mode, morph: still ? 1 : 0, source: null, notes: [], edges: [], keys: [],
       from: new Float32Array(limit * 3), to: new Float32Array(limit * 3), current: new Float32Array(limit * 3), delay: new Float32Array(limit),
       litValue: new Float32Array(limit), nearValue: new Float32Array(limit), sounding: new Uint8Array(limit),
-      rect: {x: 0, y: 0, w: 0, h: 0}, aspect: 0, span: {start: 0, end: 1}, pointer: null, tilt: {x: 0, y: 0}, hover: -1, fade: 1, preview: 0,
+      rect: {x: 0, y: 0, w: 0, h: 0}, aspect: 0, span: {start: 0, end: 1}, pointer: null, tilt: {x: 0, y: 0}, hover: -1, fade: 1, preview: 0, arrival: 0,
       sweepX: 0, sweepOn: 0, sweepPlaying: false,
       pending: spec.notes,
     };
@@ -297,7 +297,7 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
   }
   function nearest(plate) {
     if (!plate.pointer) return -1;
-    let best = -1, distance = 15;
+    let best = -1, distance = plate.pointer.touch ? 30 : 16;
     for (let i = 0; i < plate.notes.length; i++) {
       const point = screen(plate, i), d = Math.hypot(point.x - plate.pointer.x, point.y - plate.pointer.y);
       if (d < distance) {distance = d; best = i;}
@@ -355,6 +355,16 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
         position = plate.span.start + elapsed;
         if (elapsed <= spanDur + .12) sweep = clamp(elapsed / spanDur);
       }
+    } else if (plate.arrival && !still) {
+      const elapsed = clock - plate.arrival;
+      if (elapsed >= 0 && elapsed <= ARRIVAL_SWEEP_SECONDS) {
+        playing = true;
+        sweep = ease(clamp(elapsed / ARRIVAL_SWEEP_SECONDS));
+        const spanDur = Math.max(.5, plate.span.end - plate.span.start);
+        position = plate.span.start + sweep * spanDur;
+      } else if (elapsed > ARRIVAL_SWEEP_SECONDS) {
+        plate.arrival = 0;
+      }
     } else if (plate.idle && !still) {
       const t = clock % SWEEP_SECONDS / 7;
       if (t < 1) sweep = t;
@@ -379,7 +389,7 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
     for (let i = 0; i < n; i++) {
       const note = plate.notes[i];
       let sounding = 0;
-      if (!externalPlaying && plate.preview && plate.mode === 'game') {
+      if (!externalPlaying && (plate.preview || plate.arrival) && plate.mode === 'game') {
         const noteX = plate.current[i * 3];
         sounding = sweep >= 0 && plate.sweepX >= noteX - .04 && plate.sweepX <= noteX + .24 ? 1 : 0;
       } else {
@@ -424,7 +434,7 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
   function busy() {
     return plates.some(plate => {
       const targetFade = plate.hideUnfocused && focus !== plate.id ? 0 : (plate.dim && focus !== plate.id ? .55 : 1);
-      return plate.morph < 1 || plate.preview || plate.pointer || plate.litValue.some(value => value > 0) ||
+      return plate.morph < 1 || plate.preview || plate.arrival || plate.pointer || plate.litValue.some(value => value > 0) ||
         Math.abs(plate.fade - targetFade) > .01;
     }) || !!cue?.()?.playing;
   }
@@ -445,7 +455,7 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
   }
   function tick(time) {
     raf = 0; if (disposed || failed || !visible || !active) return;
-    const calm = !busy(), interval = 1000 / (compact ? 24 : calm ? 30 : 60);
+    const calm = !busy(), interval = 1000 / (calm ? (compact ? 24 : 30) : 60);
     if (last && time - last < interval - 1) {raf = window.requestAnimationFrame(tick); return;}
     const dt = last ? Math.min((time - last) / 1000, .08) : 0; last = time; clock += dt;
     for (const plate of plates) {if (plate.anchor) layout(plate); update(plate, dt);}
@@ -473,7 +483,7 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
     const {plate, x, y} = plateAt(event);
     for (const item of plates) if (item !== plate) {item.pointer = null; item.hover = -1;}
     if (!plate) {tip.hidden = true; if (!passiveHover) host.style.cursor = ''; return;}
-    plate.pointer = {x: x - plate.rect.x, y: y - plate.rect.y};
+    plate.pointer = {x: x - plate.rect.x, y: y - plate.rect.y, touch: event.pointerType === 'touch'};
     const index = nearest(plate), changed = index !== plate.hover;
     plate.hover = index;
     if (!passiveHover) host.style.cursor = index >= 0 ? 'pointer' : '';
@@ -522,7 +532,7 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
       else {
         const entrance = fresh && !plate.notes.length;
         if (fresh) setNotes(plate, notes);
-        if (regroup) {plate.previous = plate.mode; plate.mode = mode; plate.keys = [];}
+        if (regroup) {plate.previous = plate.mode; plate.mode = mode; plate.keys = []; if (!still) plate.arrival = (clock || .001) + 0.18;}
         retarget(plate, entrance);
       }
       tip.hidden = true; wake();
@@ -532,8 +542,8 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
       for (const plate of plates) plate.preview = plate.id === id && !still ? clock || .001 : 0;
       wake();
     },
-    pointClient(clientX, clientY) {
-      point({clientX, clientY}, true);
+    pointClient(clientX, clientY, pointerType = 'mouse') {
+      point({clientX, clientY, pointerType}, true);
     },
     leavePointer() {
       leave();
