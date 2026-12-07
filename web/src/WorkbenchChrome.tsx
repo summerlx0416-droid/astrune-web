@@ -310,6 +310,14 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
 
   return <section className="web-welcome" aria-labelledby="welcome-title">
     <div className="welcome-lead"
+      onPointerDown={event => {
+        if ((event.target as HTMLElement).closest('button, a')) return;
+        const card = event.currentTarget, box = card.getBoundingClientRect();
+        const x = event.clientX - box.left, y = event.clientY - box.top;
+        card.style.setProperty('--hero-x', `${x.toFixed(1)}px`);
+        card.style.setProperty('--hero-y', `${y.toFixed(1)}px`);
+        nebulaApiRef.current?.move(x, y);
+      }}
       onPointerMove={event => {
         if (event.pointerType !== 'mouse') return;
         const card = event.currentTarget, box = card.getBoundingClientRect();
@@ -327,7 +335,7 @@ export function Welcome({section, ready, unavailable = false, locked, onCreate, 
       <AsciiNebulaStage pointerApiRef={nebulaApiRef}/>
       <div className="welcome-lead-copy">
         <small className="welcome-label" lang="en"><i aria-hidden="true"/><span>Astrune</span><span className="welcome-label-sep">/</span><em>Acoustic Studio</em></small>
-        <h1 id="welcome-title">{t('把原曲转成乐谱')}</h1>
+        <h1 id="welcome-title">{t('拾音成星，落弦为谱')}</h1>
         <p>{t('导入音频或 MIDI，在本机校订音符，制作钢琴谱、古筝谱或游戏谱。')}</p>
         <div className="web-actions"><button className="primary" disabled={!ready || locked} onClick={onCreate}>{unavailable ? t('本机工作区不可用') : ready ? t('选择原曲') : t('正在打开本机工作区…')}<Glyph name="arrow"/></button>
           <button className="web-text-button" disabled={!ready || locked} onClick={onRestore}>{t('恢复工程')}</button></div>

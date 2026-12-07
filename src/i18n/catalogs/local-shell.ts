@@ -58,6 +58,7 @@ const messages: MessageCatalog = {
   '旋律手稿': ['Melody study', 'Estudio melódico'],
   '同一段旋律 · 五线谱与简谱示意': ['One melody · staff and numbered notation', 'Una melodía · pentagrama y notación numérica'],
   '把原曲转成乐谱': ['Turn audio into sheet music', 'Convierte audio en partituras'],
+  '拾音成星，落弦为谱': ['Gather notes as stars, set strings into scores', 'Recoge sonidos en estrellas, tiende cuerdas en partituras'],
   '导入音频或 MIDI，在本机校订音符，制作钢琴谱、古筝谱或游戏谱。': [
     'Import audio or MIDI, edit notes on your device and create piano, guzheng or game scores.',
     'Importa audio o MIDI, edita las notas en tu dispositivo y crea partituras de piano, guzheng o juegos.',
