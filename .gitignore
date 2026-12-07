@@ -4,3 +4,4 @@ web/site/
 .env
 .env.*
 *.log
+*.zip

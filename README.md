@@ -1,47 +1,181 @@
-# 星弦 · Astrune 网页版
+<div align="center">
 
-这份源码用于继续维护星弦的浏览器工作台。用户导入的音频、转录、校订和导出主要在浏览器内完成。项目保存在当前浏览器，清除站点数据前应先导出项目包。
+<a href="https://asavingtoken.com/">
+  <img src="docs/readme/hero-banner.jpg" alt="星弦 · Astrune — 音频转曲谱与双轨校对工作台" width="100%" />
+</a>
 
-## 本地开发
+<h1>星弦 · Astrune</h1>
 
-使用 Node.js 24 LTS 和随附的 npm。从本目录运行：
+<p><strong>拾音成星，落弦为谱 —— 纯浏览器本机运行的音频转曲谱、双轨校对与多乐器制谱工作台</strong></p>
+
+<p>
+  <a href="https://asavingtoken.com/"><strong>在线打开工作台</strong></a> ·
+  <a href="https://asavingtoken.com/guides.html">操作指南与实例</a> ·
+  <a href="https://asavingtoken.com/en/guides.html">English Guides</a> ·
+  <a href="#核心工作流与界面预览">界面预览</a> ·
+  <a href="#纯端侧技术架构">技术架构</a> ·
+  <a href="#本地开发与构建">本地构建</a>
+</p>
+
+</div>
+
+---
+
+## 项目简介
+
+**星弦（Astrune）** 面向音乐爱好者、器乐初学者与游戏琴玩家，解决「听到喜欢的旋律找不到现成谱、人工扒谱门槛高、自动转谱错音与八度跳变多、不同乐器需要重复制谱」的实际痛点。
+
+整个工作台在浏览器本机完成运算：**无需安装客户端，音频与视频文件不上传服务器**。从导入 `MP3 / WAV / MIDI` 或从 `MP4` 视频中提取伴奏开始，框选波形片段即可在端侧自动提取音高与时值；随后通过可视化音符卷帘对照原曲录音修正错音，并将同一份校订音符直接排布为 **游戏 21 键 / 15 键跟练谱**、**钢琴高低音双谱表** 与 **古筝 21 弦五声简谱**，支持电脑与手机在线跟播练琴及多格式导出。
+
+---
+
+## 核心工作流与界面预览
+
+### 一、桌面端制谱与校订闭环
+
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/readme/01-waveform-transcribe.jpg">
+        <img src="docs/readme/01-waveform-transcribe.jpg" alt="铜尺波形选段与端侧自动扒谱" width="100%" />
+      </a>
+      <p><strong>01 · 铜尺波形选段与端侧自动扒谱</strong><br />导入本机音频后可视化试听并拖动黄铜手柄框选片段（单次最长 180 秒），一键在浏览器内提取音高与节奏，自动保留原始扒谱快照以便回退对照。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/readme/02-noteroll-proofread.jpg">
+        <img src="docs/readme/02-noteroll-proofread.jpg" alt="音符卷帘双轨对比校对" width="100%" />
+      </a>
+      <p><strong>02 · 音符卷帘双轨对比校对</strong><br />针对自动转谱常见的八度跳变与细碎错音，打开音符卷帘即可边听原曲录音、边对照模拟音色逐颗调整音高、起止时间与声部，保存独立校订副本。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/readme/03-game-lyre-console.jpg">
+        <img src="docs/readme/03-game-lyre-console.jpg" alt="游戏 21 键与 15 键跟练谱" width="100%" />
+      </a>
+      <p><strong>03 · 游戏 21 键 / 15 键可视化跟练谱</strong><br />适配《原神》（风物之诗琴 / 镜花之琴 21 键）与《光·遇》（15 键），自动计算最佳移调与就近折八度，提供三排虚拟琴盘发声亮键提示与键盘实时试弹。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/readme/04-piano-grand-staff.jpg">
+        <img src="docs/readme/04-piano-grand-staff.jpg" alt="钢琴高低音双谱表与多格式导出" width="100%" />
+      </a>
+      <p><strong>04 · 钢琴高低音双谱表与多格式导出</strong><br />本地实时排版标准高低音五线谱，支持点按任意小节定位试听、`0.5×–1.25×` 倍速与节拍器跟练，可导出 <code>MIDI</code>、<code>MusicXML</code>、<code>SVG</code> 谱包及高清打印 <code>PDF</code>。</p>
+    </td>
+  </tr>
+</table>
+
+### 二、移动端随身看谱、练琴与视频提音
+
+<table width="100%">
+  <tr>
+    <td width="33.3%" valign="top" align="center">
+      <a href="docs/readme/05-mobile-lyre.jpg">
+        <img src="docs/readme/05-mobile-lyre.jpg" alt="手机端 21 键虚拟琴盘跟练" width="100%" />
+      </a>
+      <p align="left"><strong>随身跟播练琴</strong><br />手机浏览器免装即用，底部五格导航一键切换校对与三类演奏谱面。</p>
+    </td>
+    <td width="33.3%" valign="top" align="center">
+      <a href="docs/readme/06-mobile-guzheng.jpg">
+        <img src="docs/readme/06-mobile-guzheng.jpg" alt="手机端古筝五声简谱谱面" width="100%" />
+      </a>
+      <p align="left"><strong>古筝 21 弦五声简谱</strong><br />自动核对调式音阶并生成带宣纸水印的古筝简谱与拨弦模拟试听。</p>
+    </td>
+    <td width="33.3%" valign="top" align="center">
+      <a href="docs/readme/07-mobile-tools.jpg">
+        <img src="docs/readme/07-mobile-tools.jpg" alt="手机端 MP4 转 MP3 与本地工程管理" width="100%" />
+      </a>
+      <p align="left"><strong>MP4 转 MP3 与多语工作区</strong><br />内置本地视频提音工具、多工程管理备份及中 / 英 / 西三语界面切换。</p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 功能与输入输出规格
+
+| 维度 | 支持范围与说明 |
+| :--- | :--- |
+| **输入媒体** | 本机 `MP3`、`WAV` 等常见音频（单文件上限 `64 MiB` / `300 秒`，单次选段转录最长 `180 秒`）、标准 `MIDI (.mid)`，以及通过内置 **MP4 转 MP3** 工具从本地视频提取音频 |
+| **音符校订** | 保留原始转录只读基线；支持创建可编辑校订副本，在音符卷帘中逐音修改音高（`MIDI 0–127`）、起止时值、力度、声部与批量升降八度，支持撤销 / 重做与原曲对照 |
+| **目标谱面** | **游戏谱**（原神风物之诗琴 21 键、镜花之琴 21 键、光·遇 15 键）、**钢琴谱**（高低音双谱表，可调分界音）、**古筝谱**（21 弦五声音阶简谱与拨弦草稿） |
+| **导出与备份** | 标准 `MIDI (.mid)`、`MusicXML (.musicxml)`（可导入 MuseScore / Dorico / Sibelius）、完整 `SVG` 矢量谱包（`.zip`）、浏览器排版打印 / 另存 `PDF`、全量工程备份包（`.zip`） |
+| **隐私与存储** | `serverProcessing: false`、`serverStorage: false`；音频解码、AI 转谱、排谱与存储均在本地浏览器 `IndexedDB` 完成，无需注册登录 |
+| **界面语言** | 简体中文、English、Español |
+
+---
+
+## 纯端侧技术架构
+
+星弦采用**零后端算力依赖**的纯前端架构，生产环境仅需提供静态文件与正确的 `WASM / JS` MIME 头即可完整运行：
+
+- **应用视图与交互层**：基于 `React 19`、`TypeScript 5.9` 与 `Vite 7` 构建，桌面端采用侧栏工作台布局，移动端配备自适应顶栏、五格底栏与抽屉工具箱。
+- **端侧多音高音频转录**：通过 `ONNX Runtime Web` 在浏览器本地运行 `Basic Pitch` 多音高识别模型，无需上传音频即可提取音符起止时间与音高序列。
+- **双轨音频与合成演奏引擎**：基于 `Web Audio API` 实现高精度波形片段解码试听、原曲与合成器模拟音色（游戏竖琴 / 钢琴 / 古筝拨弦）同步回放、`0.5×–1.25×` 变速跟练及节拍器调度。
+- **多谱面自动适配与专业排版**：集成 `Verovio`（WebAssembly 五线谱雕刻引擎）生成高精度矢量双谱表；配合自研乐器音域映射模块，将同一份校订音符实时重排为 21 键/15 键游戏配键谱与 21 弦古筝五声简谱。
+- **本地视频提音与离线工程库**：内置 `LAME.js` 完成浏览器端 `MP4 → MP3` 音轨提取编码；使用 `IndexedDB` 持久化多工程快照，并通过 `fflate` 实现谱包与工程备份包的本地 `.zip` 封装。
+
+---
+
+## 仓库目录结构
+
+```text
+astrune-web/
+├── src/                        # 跨端共享核心模块：音频处理、音符模型、移调配键、简谱/五线谱转换、存储与多语言
+├── desktop/                    # 共享类型契约定义
+├── web/
+│   ├── src/                    # 浏览器工作台界面、音符卷帘编辑器、虚拟琴盘与端侧推理/排版运行时（local/）
+│   ├── content/                # 静态操作指南、教学 MIDI 实例与真人吉他转录评估样例
+│   ├── scripts/build-content.mjs # 静态指南页、多语言站点地图（sitemap）与公开样例构建脚本
+│   └── server/static-entry.mjs # 可选的轻量 Node 静态文件服务与 /api/health 本地模式自检入口
+├── docs/readme/                # 仓库文档展示截图与横幅素材
+└── ASSETS.md                   # 字体、端侧运行时组件、视觉素材与公开音频样例的来源及许可证清单
+```
+
+---
+
+## 本地开发与构建
+
+### 环境要求
+
+- **Node.js** `24 LTS` 及随附 `npm`（依赖统一安装在仓库根目录，无需进入 `web/` 单独安装）
+
+### 启动开发服务器
 
 ```sh
 npm ci --ignore-scripts
 npm run dev
 ```
 
-访问 [http://127.0.0.1:5180](http://127.0.0.1:5180)。依赖安装在根目录；不需要在 `web` 里另装依赖。将 `web` 和根目录的 `src`、`desktop` 一起保留，后者的两个文件提供共享类型。
+启动后在浏览器访问 `http://127.0.0.1:5180`。
 
-## 构建与预览
+### 类型检查、测试与生产构建
 
 ```sh
+# TypeScript 严格类型检查
 npm run typecheck
+
+# 运行自动化单元与集成测试套件
+npx vitest run
+
+# 生成生产环境静态站点（输出至 web/dist/）并启动本地预览（http://127.0.0.1:5181）
 npm run build
 npm run preview
 ```
 
-构建输出到 `web/dist/`；可在 [http://127.0.0.1:5181](http://127.0.0.1:5181) 预览。转录模型、MP3 编码器、乐谱渲染器及其授权文件已随源码提供，不需要向旧站下载。首次使用相关功能会由页面从当前站点加载运行文件。
+### 静态部署自检（可选）
 
-## 代码入口
+`web/dist/` 可直接托管于任意支持 HTTPS 与 `application/wasm` 的静态主机或 CDN。若使用内置 Node 静态入口验证：
 
-- `web/src/`：工作台、界面和浏览器本机运算。
-- `src/`：音频、音符、乐谱、存储和多语言等共享代码。
-- `web/content/`、`web/scripts/build-content.mjs`：指南、案例、sitemap 和静态页面构建。
-- `web/server/static-entry.mjs`：可选 Node 静态服务，生产环境不需要桌面应用或音频处理服务器。
-
-## 部署验收
-
-将 `web/dist/` 放在新主机的域名根路径。主机须支持 HTTPS、正确的 JavaScript 与 WASM 内容类型、页面资源缓存更新。静态服务原样验证可运行：
-
-```powershell
-node web/server/static-entry.mjs --root (Resolve-Path 'web/dist').Path --port 18080 --public-origin http://127.0.0.1:18080 --trusted-proxy false
+```sh
+node web/server/static-entry.mjs --root ./web/dist --port 18080 --public-origin http://127.0.0.1:18080 --trusted-proxy false
 ```
 
-Linux/macOS 可把上面的路径参数改为 `"$PWD/web/dist"`。访问 `http://127.0.0.1:18080/api/health`，应返回 `mode: static-local`、`serverProcessing: false` 和 `serverStorage: false`。在实际浏览器用随包教学样例分别验收导入、校订、MIDI 导出及项目包保存。正式上线前，建议设为访问受限的预览站。
+访问 `http://127.0.0.1:18080/api/health` 返回 `{"ok":true,"mode":"static-local","serverProcessing":false,"serverStorage":false}` 即表示纯本机静态工作台就绪。
 
-如换域名，先搜索 `asavingtoken.com` 并更新域名、规范网址、分享信息、sitemap 及联系入口；如续接原域名，域名、主机和站长平台权限由各自后台单独邀请。交接包没有账号和验证文件。只有获得授权并确实要生成新的 IndexNow 验证文件时，才用接手者的新值设置 `ASTRUNE_INDEXNOW_KEY`；默认不生成。
+---
 
-发布时仅同步构建输出，不公开源码目录。保留上一份可运行的部署产物以便回退，并让已打开旧页面仍能取得它所需的指纹资源。
+## 素材来源与权利说明
 
-第三方组件、字体和公开示例的来源见 [素材与授权](ASSETS.md)。随附第三方许可不代表项目本身开源或转让权利。
+项目中使用的自托管开源字体（`SIL Open Font License 1.1`）、浏览器端转录与排版运行时（`Basic Pitch`、`ONNX Runtime Web`、`Verovio`、`LAME.js`、`Three.js`）以及公开评估音频样例（如 `CC BY 4.0` 许可的 GuitarSet 片段）的完整出处与许可证归档见 **[ASSETS.md](ASSETS.md)**。
+
+随仓附带的第三方开源组件与字体各自遵循其原始许可证；星弦（Astrune）自身品牌视觉、谱纸水印设计与业务代码保留所有权利。
