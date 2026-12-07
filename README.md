@@ -179,3 +179,6 @@ node web/server/static-entry.mjs --root ./web/dist --port 18080 --public-origin 
 项目中使用的自托管开源字体（`SIL Open Font License 1.1`）、浏览器端转录与排版运行时（`Basic Pitch`、`ONNX Runtime Web`、`Verovio`、`LAME.js`、`Three.js`）以及公开评估音频样例（如 `CC BY 4.0` 许可的 GuitarSet 片段）的完整出处与许可证归档见 **[ASSETS.md](ASSETS.md)**。
 
 随仓附带的第三方开源组件与字体各自遵循其原始许可证；星弦（Astrune）自身品牌视觉、谱纸水印设计与业务代码保留所有权利。
+
+- **项目维护**：[@summerlx0416-droid](https://github.com/summerlx0416-droid) · [@ancixah (SUMMERlx)](https://github.com/ancixah)
+
