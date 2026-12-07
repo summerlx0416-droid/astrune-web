@@ -18,13 +18,13 @@ export const demoMelody: StarNote[] = ([
 const playbackCues: readonly StarCueSource[] = ['score', 'notes'];
 export type StarPointerApi = {move: (clientX: number, clientY: number, pointerType?: string) => void; leave: () => void};
 /** Lazy WebGL star chart. Plates are fixed per mount; their mode and notes may change and morph. */
-export function StarScore({plates, focus = null, interactive = false, pointerApiRef, cues = playbackCues, className = '', label, children}: {
-  plates: StarPlate[]; focus?: string | null; interactive?: boolean; pointerApiRef?: MutableRefObject<StarPointerApi | null>; cues?: readonly StarCueSource[]; className?: string; label?: string; children?: ReactNode;
+export function StarScore({plates, focus = null, active = true, interactive = false, pointerApiRef, cues = playbackCues, className = '', label, children}: {
+  plates: StarPlate[]; focus?: string | null; active?: boolean; interactive?: boolean; pointerApiRef?: MutableRefObject<StarPointerApi | null>; cues?: readonly StarCueSource[]; className?: string; label?: string; children?: ReactNode;
 }) {
   const container = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null), scene = useRef<StarScoreController | null>(null);
   const [near, setNear] = useState(false), [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'fallback'>('idle');
   const [still, setStill] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const latest = useRef({plates, focus, cues}); latest.current = {plates, focus, cues};
+  const latest = useRef({plates, focus, cues, active}); latest.current = {plates, focus, cues, active};
   useEffect(() => {
     const preference = matchMedia('(prefers-reduced-motion: reduce)'), changed = () => setStill(preference.matches);
     preference.addEventListener('change', changed);
@@ -46,6 +46,7 @@ export function StarScore({plates, focus = null, interactive = false, pointerApi
         interactive, still, compact: matchMedia('(max-width: 760px)').matches, pitchName, cue: () => readStarCue(latest.current.cues),
         onState: value => {if (!cancelled) setStatus(value);},
       });
+      scene.current.setActive?.(latest.current.active);
       scene.current.setFocus(latest.current.focus);
       if (pointerApiRef) {
         pointerApiRef.current = {
@@ -59,6 +60,7 @@ export function StarScore({plates, focus = null, interactive = false, pointerApi
   }, [near, still, interactive]);
   useEffect(() => {for (const plate of plates) scene.current?.setPlate(plate.id, {mode: plate.mode, notes: plate.notes});}, [plates]);
   useEffect(() => {scene.current?.setFocus(focus);}, [focus]);
+  useEffect(() => {scene.current?.setActive?.(active);}, [active]);
   return <div ref={container} className={`star-score ${className}`} data-scene-state={status} data-still={still}>
     <div ref={host} className="star-score-viewport" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}/>
     {children}

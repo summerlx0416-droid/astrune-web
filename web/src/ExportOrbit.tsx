@@ -21,6 +21,7 @@ export function ExportOrbit({active = true, compact = false}: {active?: boolean;
     const element = host.current, drawing = svg.current;
     if (!element || !drawing) return;
     const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const mobileViewport = matchMedia('(max-width: 760px)');
     const connection = (navigator as Navigator & {connection?: EventTarget & {saveData?: boolean}}).connection;
     let visible = false, frame = 0, previous = 0;
     const planes = drawing.querySelectorAll<SVGGElement>('[data-orbit-plane]');
@@ -36,7 +37,7 @@ export function ExportOrbit({active = true, compact = false}: {active?: boolean;
         moon.style.visibility = (moon.dataset.layer === 'front') === front ? 'visible' : 'hidden';
       });
     };
-    const allowed = () => active && !compact && !paused && visible && !document.hidden && !preference.matches && !connection?.saveData;
+    const allowed = () => active && !compact && !mobileViewport.matches && !paused && visible && !document.hidden && !preference.matches && !connection?.saveData;
     const tick = (now: number) => {
       frame = 0;
       if (!allowed()) return;

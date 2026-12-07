@@ -1,7 +1,7 @@
 import {useEffect, useRef} from 'react';
 import {LANGUAGES, t, type Locale} from '../../src/i18n/core';
 import {useLocale} from '../../src/i18n/react';
-import {GlassLens} from './liquid-glass/glass-lens';
+import {LiquidGlassLens} from './LiquidGlassControls';
 import {Glyph} from './WorkbenchChrome';
 import './workbench-controls.css';
 
@@ -92,8 +92,8 @@ export function MobileTabDock({
 
   return (
     <div className="web-mobile-dock">
-      <nav data-glass-host role="tablist" className="web-mobile-dock-nav" aria-label={navLabel}>
-        <GlassLens value={page === 'converter' ? '' : page} disabled={disabled}/>
+      <nav role="tablist" className="web-mobile-dock-nav" aria-label={navLabel}>
+        <LiquidGlassLens value={page === 'converter' ? '' : page} disabled={disabled}/>
         {DOCK_ITEMS.map(item => {
           const isCurrent = page === item.id;
           const shortLabel = locale === 'zh' ? item.zh : locale === 'en' ? item.en : item.es;
@@ -115,7 +115,6 @@ export function MobileTabDock({
                 onNavigate(item.id);
               }}
             >
-              {isCurrent && <span data-glass-highlight className="web-dock-pill-highlight" aria-hidden="true"/>}
               <span className="web-dock-tab-content">
                 <DockIcon kind={item.id}/>
                 <span>{shortLabel}</span>
@@ -383,8 +382,8 @@ export function MobileUtilitySheet({
           <div className="mobile-sheet-section-head">
             <h3 id="mobile-sheet-lang-heading">{t('界面语言')}</h3>
           </div>
-          <div data-glass-host className="mobile-sheet-languages" role="radiogroup" aria-label={t('界面语言')} aria-busy={changingLanguage}>
-            <GlassLens value={locale} disabled={changingLanguage}/>
+          <div className="mobile-sheet-languages" role="radiogroup" aria-label={t('界面语言')} aria-busy={changingLanguage}>
+            <LiquidGlassLens value={locale} disabled={changingLanguage}/>
             {LANGUAGES.map(item => {
               const selected = locale === item.value;
               return (
@@ -397,7 +396,6 @@ export function MobileUtilitySheet({
                   disabled={changingLanguage}
                   onClick={() => onChangeLanguage(item.value)}
                 >
-                  {selected && <span data-glass-highlight className="mobile-lang-highlight" aria-hidden="true"/>}
                   <span className="mobile-lang-label">{item.label}</span>
                 </button>
               );

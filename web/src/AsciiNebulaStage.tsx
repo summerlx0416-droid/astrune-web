@@ -539,6 +539,9 @@ export function AsciiNebulaStage({
       ctx.globalAlpha = 1;
     };
 
+    let scrolling = false;
+    let scrollTimer = 0;
+
     const stopLoop = () => {
       if (rafId) {
         cancelAnimationFrame(rafId);
@@ -558,6 +561,10 @@ export function AsciiNebulaStage({
         pointerSmoothRef.current.strength > 0.03 ||
         pulsesRef.current.length > 0 ||
         wakeRef.current.length > 0;
+      if (scrolling && !isInteracting) {
+        lastRafMsRef.current = 0;
+        return;
+      }
       const compact = width <= 760;
       // Featherlight at rest: 20fps calm ambient drift on mobile (30fps desktop), boosting to 60fps during touch/pointer springs.
       const minIntervalMs = isInteracting ? 15 : compact ? 48 : 32;
@@ -584,16 +591,15 @@ export function AsciiNebulaStage({
         stopLoop();
         return;
       }
-      if (syncSize()) {
-        renderFrame(clockSecRef.current, 0.016);
-      }
       if (!reducedMotion && visibleRef.current && !document.hidden) {
         if (!rafId) {
           lastRafMsRef.current = 0;
+          lastDrawMsRef.current = 0;
           rafId = requestAnimationFrame(tick);
         }
       } else {
         stopLoop();
+        if (syncSize()) renderFrame(clockSecRef.current, 0.016);
       }
     };
 
@@ -623,12 +629,25 @@ export function AsciiNebulaStage({
       : null;
     io?.observe(canvas);
 
+    const onScroll = () => {
+      scrolling = true;
+      if (scrollTimer) window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        scrolling = false;
+        scrollTimer = 0;
+        syncPlayback();
+      }, 140);
+    };
+    window.addEventListener('scroll', onScroll, {passive: true});
+
     const onVisibility = () => syncPlayback();
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       disposed = true;
       stopLoop();
+      if (scrollTimer) window.clearTimeout(scrollTimer);
+      window.removeEventListener('scroll', onScroll);
       ro?.disconnect();
       io?.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);

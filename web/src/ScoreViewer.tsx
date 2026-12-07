@@ -831,6 +831,7 @@ export function ScoreViewer({pages, title, category, document: scoreDoc, transpo
       };
 
       const onPointerMove = (event: PointerEvent) => {
+        if (event.pointerType === 'touch') return;
         if (!transportRef.current) {
           hoverBoxEl.setAttribute('hidden', '');
           rootSvg.removeAttribute('data-hover-hit');

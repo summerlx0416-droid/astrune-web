@@ -2,8 +2,7 @@ import {t} from '../../src/i18n/core';
 import {useLocale} from '../../src/i18n/react';
 import {useCallback, useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import {AsciiNebulaStage, type NebulaPointerApi} from './AsciiNebulaStage';
-import {GlassLayer} from './liquid-glass/glass-layer';
-import {GlassLens} from './liquid-glass/glass-lens';
+import {LiquidGlassButton, LiquidGlassLens} from './LiquidGlassControls';
 import {StarScore, demoMelody, type StarPlate, type StarPointerApi} from './StarScore';
 import './welcome.css';
 
@@ -343,14 +342,12 @@ export function Welcome({section, ready, active = true, unavailable = false, loc
         <h1 id="welcome-title">{t('拾音成星，落弦为谱')}</h1>
         <p>{t('导入音频或 MIDI，在本机校订音符，制作钢琴谱、古筝谱或游戏谱。')}</p>
         <div className="web-actions">
-          <button data-glass-host className="primary welcome-cta-glass" disabled={!ready || locked} onClick={onCreate}>
-            <GlassLayer material="tinted" backdrop=".welcome-lead" disabled={!ready || locked}/>
-            <span className="welcome-glass-btn-content">{unavailable ? t('本机工作区不可用') : ready ? t('选择原曲') : t('正在打开本机工作区…')}<Glyph name="arrow"/></span>
-          </button>
-          <button data-glass-host className="web-text-button welcome-restore-glass" disabled={!ready || locked} onClick={onRestore}>
-            <GlassLayer material="clear" backdrop=".welcome-lead" tint={0.14} blur={2} disabled={!ready || locked}/>
-            <span className="welcome-glass-btn-content">{t('恢复工程')}</span>
-          </button>
+          <LiquidGlassButton variant="tinted" className="primary welcome-cta-glass" disabled={!ready || locked} onClick={onCreate}>
+            {unavailable ? t('本机工作区不可用') : ready ? t('选择原曲') : t('正在打开本机工作区…')}<Glyph name="arrow"/>
+          </LiquidGlassButton>
+          <LiquidGlassButton variant="clear" className="web-text-button welcome-restore-glass" disabled={!ready || locked} onClick={onRestore}>
+            {t('恢复工程')}
+          </LiquidGlassButton>
         </div>
       </div>
       <ol className="welcome-cadence" aria-label={say('核心制谱流程', 'Core score workflow', 'Flujo principal')}>
@@ -366,8 +363,8 @@ export function Welcome({section, ready, active = true, unavailable = false, loc
           <span className="web-eyebrow" lang="en">Score Editions · <em>I — III</em></span>
           <h2>{t('生成乐谱')}</h2>
           <p>{say('同一份校订音符，实时重排为三种演奏谱面。切换叠卡或掠过星图，即可查看音高与弦位响应。', 'One verified note source regroups into three playable score editions. Switch cards or sweep across the stars to preview live pitch response.', 'Una misma fuente de notas se reorganiza en tres ediciones. Cambia de tarjeta o recorre las estrellas para previsualizar.')}</p>
-          <div data-glass-host className="web-edition-pills" role="radiogroup" aria-label={t('乐谱方向')}>
-            <GlassLens value={activeDeckCard} disabled={locked}/>
+          <div className="web-edition-pills" role="radiogroup" aria-label={t('乐谱方向')}>
+            <LiquidGlassLens value={activeDeckCard} disabled={locked}/>
             {([
               ['game', '01', '游戏谱'],
               ['piano', '02', '钢琴谱'],
@@ -397,7 +394,6 @@ export function Welcome({section, ready, active = true, unavailable = false, loc
                     onNavigate(id);
                   }}
                 >
-                  {isSelected && <span data-glass-highlight className="web-edition-pill-highlight" aria-hidden="true"/>}
                   <span className="web-edition-pill-content">
                     <span>{num}</span>
                     <strong>{t(label)}</strong>
@@ -412,8 +408,7 @@ export function Welcome({section, ready, active = true, unavailable = false, loc
               <DestinationAstrolabe activeMode={activeDeckCard}/>
             </div>
             <a className="web-editorial-link" href="/guides/audio-to-sheet-music.html" hrefLang={locale === 'zh' ? undefined : 'zh-CN'}>
-              <span>{t('从音频到乐谱的步骤')}</span>
-              <span aria-hidden="true">↗</span>
+              {t('从音频到乐谱的步骤')}{'\u00A0'}<span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
@@ -431,11 +426,17 @@ export function Welcome({section, ready, active = true, unavailable = false, loc
           }
         }}
         onPointerMove={event => {
-          starPointerRef.current?.move(event.clientX, event.clientY, event.pointerType);
-          if (event.pointerType !== 'mouse' && deckGestureRef.current && !deckGestureRef.current.swiped) {
+          if (event.pointerType === 'mouse') {
+            starPointerRef.current?.move(event.clientX, event.clientY, event.pointerType);
+            return;
+          }
+          if (deckGestureRef.current) {
             const dx = event.clientX - deckGestureRef.current.x;
             const dy = event.clientY - deckGestureRef.current.y;
-            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+            if (Math.abs(dy) <= Math.abs(dx) * 1.2 + 8) {
+              starPointerRef.current?.move(event.clientX, event.clientY, event.pointerType);
+            }
+            if (!deckGestureRef.current.swiped && Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.35) {
               deckGestureRef.current.swiped = true;
               const idx = deckOrder.indexOf(activeDeckCard);
               const nextIdx = dx < 0 ? (idx + 1) % deckOrder.length : (idx + deckOrder.length - 1) % deckOrder.length;
@@ -518,7 +519,7 @@ export function Welcome({section, ready, active = true, unavailable = false, loc
             </button>
           );
         })}
-        <StarScore className="web-destination-stars" plates={deckPlates} focus={activeDeckCard} pointerApiRef={starPointerRef}/>
+        <StarScore className="web-destination-stars" active={active} plates={deckPlates} focus={activeDeckCard} pointerApiRef={starPointerRef}/>
       </div>
     </section>
     <div className="welcome-bento">

@@ -69,7 +69,7 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
   const context = canvas.getContext('webgl2', {alpha: true, antialias: true});
   if (!context) throw new Error('WebGL2 unavailable');
   const renderer = new THREE.WebGLRenderer({canvas, context, alpha: true, antialias: true, powerPreference: 'low-power'});
-  const ratio = Math.min(window.devicePixelRatio || 1, 1.6);
+  const ratio = Math.min(window.devicePixelRatio || 1, compact ? 1.25 : 1.6);
   renderer.setPixelRatio(ratio); renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0xffffff, 0); renderer.autoClear = false;
   canvas.setAttribute('aria-hidden', 'true'); host.append(canvas);
@@ -78,8 +78,8 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
   const starSprite = Math.min(28, maxPoint / ratio), rippleSprite = Math.min(64, maxPoint / ratio);
   const ink = new THREE.Color(INK), accent = new THREE.Color(ACCENT), probe = new THREE.Vector3();
   const plates = specs.map(createPlate);
-  let disposed = false, failed = false, raf = 0, last = 0, clock = 0, frame = 0, visible = true, active = !window.document.hidden;
-  let width = 1, height = 1, focus = null, audio, master, waves, voices = 0, dragging = false;
+  let disposed = false, failed = false, raf = 0, last = 0, clock = 0, frame = 0, visible = true, active = !window.document.hidden, hostActive = true;
+  let width = 0, height = 0, focus = null, focusLayoutUntil = 0, audio, master, waves, voices = 0, dragging = false, scrolling = false, scrollTimer = 0;
 
   function guideMaterial(dashed, opacity) {
     const material = dashed ? new THREE.LineDashedMaterial({color: INK, transparent: true, opacity: 0, dashSize: .045, gapSize: .055})
@@ -122,7 +122,7 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
       from: new Float32Array(limit * 3), to: new Float32Array(limit * 3), current: new Float32Array(limit * 3), delay: new Float32Array(limit),
       litValue: new Float32Array(limit), nearValue: new Float32Array(limit), sounding: new Uint8Array(limit),
       rect: {x: 0, y: 0, w: 0, h: 0}, aspect: 0, span: {start: 0, end: 1}, pointer: null, tilt: {x: 0, y: 0}, hover: -1, fade: 1, preview: 0, arrival: 0,
-      sweepX: 0, sweepOn: 0, sweepPlaying: false,
+      sweepX: 0, sweepOn: 0, sweepPlaying: false, settled: false,
       pending: spec.notes,
     };
   }
@@ -252,6 +252,7 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
     plate.from.set(plate.current); formation(plate, plate.mode, plate.to);
     for (let i = 0; i < n; i++) plate.delay[i] = clamp((plate.to[i * 3] / Math.max(.5, plate.aspect) + 1) / 2) * .42 + hash(i + 9) * .06;
     plate.morph = still ? 1 : 0;
+    plate.settled = false;
   }
   function layout(plate) {
     const box = host.getBoundingClientRect(), anchor = plate.anchor?.getBoundingClientRect();
@@ -263,6 +264,7 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
     plate.aspect = aspect; plate.camera.aspect = aspect; plate.camera.updateProjectionMatrix();
     plate.rippleMaterial.uniforms.sprite.value = clamp(rect.h * .5, 30, rippleSprite);
     buildGuides(plate);
+    plate.settled = false;
     if (plate.pending) {const notes = plate.pending; plate.pending = null; setNotes(plate, notes); retarget(plate, true);}
     else {formation(plate, plate.mode, plate.to); if (plate.morph >= 1) plate.current.set(plate.to);}
   }
@@ -312,15 +314,25 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
   function update(plate, dt) {
     const n = plate.notes.length;
     if (!n || plate.rect.w < 4) return;
+    const targetFade = plate.hideUnfocused && focus !== plate.id ? 0 : (plate.dim && focus !== plate.id ? .55 : 1);
+    if (targetFade === 0 && plate.fade < .005 && plate.morph >= 1) {
+      plate.fade = 0;
+      plate.starMaterial.uniforms.fade.value = 0;
+      plate.rippleMaterial.uniforms.fade.value = 0;
+      return;
+    }
     plate.morph = still ? 1 : Math.min(1, plate.morph + dt / MORPH_SECONDS);
     if (plate.morph >= 1) plate.previous = plate.mode;
     const shape = ease(plate.morph);
-    for (let i = 0; i < n; i++) {
-      const k = ease(clamp((plate.morph * 1.5 - plate.delay[i]) / 1)), lift = Math.sin(k * Math.PI);
-      for (let axis = 0; axis < 3; axis++) plate.current[i * 3 + axis] = plate.from[i * 3 + axis] + (plate.to[i * 3 + axis] - plate.from[i * 3 + axis]) * k;
-      plate.current[i * 3 + 1] += lift * .07; plate.current[i * 3 + 2] += lift * .3;
+    const morphDirty = plate.morph < 1 || !plate.settled;
+    if (morphDirty) {
+      for (let i = 0; i < n; i++) {
+        const k = ease(clamp((plate.morph * 1.5 - plate.delay[i]) / 1)), lift = Math.sin(k * Math.PI);
+        for (let axis = 0; axis < 3; axis++) plate.current[i * 3 + axis] = plate.from[i * 3 + axis] + (plate.to[i * 3 + axis] - plate.from[i * 3 + axis]) * k;
+        plate.current[i * 3 + 1] += lift * .07; plate.current[i * 3 + 2] += lift * .3;
+      }
+      plate.position.array.set(plate.current.subarray(0, n * 3)); plate.position.needsUpdate = true;
     }
-    plate.position.array.set(plate.current.subarray(0, n * 3)); plate.position.needsUpdate = true;
     plate.starMaterial.uniforms.head.value = plate.mode === 'piano' ? shape : plate.previous === 'piano' ? 1 - shape : 0;
     // Tilt: the guzheng deck leans back; the pointer and a slow drift add parallax between depth layers.
     const [bx, by] = TILT[plate.mode], [px, py] = TILT[plate.previous];
@@ -409,34 +421,40 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
     }
     plate.near.array.set(plate.nearValue.subarray(0, n)); plate.lit.array.set(plate.litValue.subarray(0, n));
     plate.near.needsUpdate = plate.lit.needsUpdate = true;
-    // Constellation lines stop short of each star and are redrawn after every regrouping.
-    const gap = 5.5 / unit, edges = plate.edges, count = edges.length / 2;
-    const reveal = plate.morph < .2 ? 1 : clamp((plate.morph - .45) / .5), shown = reveal * count;
+    // Constellation lines stop short of each star and are redrawn only while morphing.
+    const edges = plate.edges, count = edges.length / 2;
     plate.lineMaterial.opacity = (plate.morph < .2 ? 1 - plate.morph / .2 : plate.morph < .45 ? 0 : 1) * (plate.mode === 'game' ? .2 : .34) * plate.fade;
-    let segments = 0;
-    for (let e = 0; e < count && e < shown; e++) {
-      const a = edges[e * 2] * 3, b = edges[e * 2 + 1] * 3, cut = Math.min(1, shown - e);
-      const dx = plate.current[b] - plate.current[a], dy = plate.current[b + 1] - plate.current[a + 1], dz = plate.current[b + 2] - plate.current[a + 2];
-      const length = Math.hypot(dx, dy, dz);
-      if (length < gap * 2.2) continue;
-      const s = gap / length, t = Math.max(s, (1 - s) * cut), array = plate.linePosition.array, o = segments * 6;
-      array[o] = plate.current[a] + dx * s; array[o + 1] = plate.current[a + 1] + dy * s; array[o + 2] = plate.current[a + 2] + dz * s;
-      array[o + 3] = plate.current[a] + dx * t; array[o + 4] = plate.current[a + 1] + dy * t; array[o + 5] = plate.current[a + 2] + dz * t;
-      segments++;
+    if (morphDirty) {
+      const gap = 5.5 / unit;
+      const reveal = plate.morph < .2 ? 1 : clamp((plate.morph - .45) / .5), shown = reveal * count;
+      let segments = 0;
+      for (let e = 0; e < count && e < shown; e++) {
+        const a = edges[e * 2] * 3, b = edges[e * 2 + 1] * 3, cut = Math.min(1, shown - e);
+        const dx = plate.current[b] - plate.current[a], dy = plate.current[b + 1] - plate.current[a + 1], dz = plate.current[b + 2] - plate.current[a + 2];
+        const length = Math.hypot(dx, dy, dz);
+        if (length < gap * 2.2) continue;
+        const s = gap / length, t = Math.max(s, (1 - s) * cut), array = plate.linePosition.array, o = segments * 6;
+        array[o] = plate.current[a] + dx * s; array[o + 1] = plate.current[a + 1] + dy * s; array[o + 2] = plate.current[a + 2] + dz * s;
+        array[o + 3] = plate.current[a] + dx * t; array[o + 4] = plate.current[a + 1] + dy * t; array[o + 5] = plate.current[a + 2] + dz * t;
+        segments++;
+      }
+      plate.lineGeometry.setDrawRange(0, segments * 2); plate.linePosition.needsUpdate = true;
+      if (plate.morph >= 1) plate.settled = true;
     }
-    plate.lineGeometry.setDrawRange(0, segments * 2); plate.linePosition.needsUpdate = true;
-    const targetFade = plate.hideUnfocused && focus !== plate.id ? 0 : (plate.dim && focus !== plate.id ? .55 : 1);
     plate.fade += (targetFade - plate.fade) * Math.min(1, dt * 10);
     plate.starMaterial.uniforms.fade.value = plate.fade;
     plate.rippleMaterial.uniforms.fade.value = plate.fade;
     plate.rippleMaterial.uniforms.time.value = clock;
   }
-  function busy() {
-    return plates.some(plate => {
+  function activityLevel() {
+    if (!!cue?.()?.playing) return 2;
+    let level = 0;
+    for (const plate of plates) {
       const targetFade = plate.hideUnfocused && focus !== plate.id ? 0 : (plate.dim && focus !== plate.id ? .55 : 1);
-      return plate.morph < 1 || plate.preview || plate.arrival || plate.pointer || plate.litValue.some(value => value > 0) ||
-        Math.abs(plate.fade - targetFade) > .01;
-    }) || !!cue?.()?.playing;
+      if (plate.morph < 1 || plate.arrival || plate.pointer || Math.abs(plate.fade - targetFade) > .01) return 2;
+      if (plate.preview || plate.litValue.some(value => value > 0)) level = 1;
+    }
+    return level;
   }
   function render() {
     if (disposed || failed) return;
@@ -454,22 +472,30 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
     canvas.dataset.lit = plates.map(plate => plate.litValue.filter(value => value > .5).length).join(',');
   }
   function tick(time) {
-    raf = 0; if (disposed || failed || !visible || !active) return;
-    const calm = !busy(), interval = 1000 / (calm ? (compact ? 24 : 30) : 60);
+    raf = 0; if (disposed || failed || !visible || !active || !hostActive) return;
+    const level = activityLevel();
+    if (scrolling && !cue?.()?.playing && !dragging) {last = 0; return;}
+    const fps = level === 2 ? 60 : level === 1 ? (compact ? 30 : 45) : (compact ? 20 : 30);
+    const interval = 1000 / fps;
     if (last && time - last < interval - 1) {raf = window.requestAnimationFrame(tick); return;}
     const dt = last ? Math.min((time - last) / 1000, .08) : 0; last = time; clock += dt;
-    for (const plate of plates) {if (plate.anchor) layout(plate); update(plate, dt);}
+    const trackAnchors = clock <= focusLayoutUntil;
+    for (const plate of plates) {if (plate.anchor && (trackAnchors || !plate.aspect || plate.pending)) layout(plate); update(plate, dt);}
     render();
     // Still charts and calm home plates (no idle reading line) wait for the next event.
-    if (calm && (still || plates.every(plate => !plate.idle))) {last = 0; return;}
+    if (level === 0 && (still || plates.every(plate => !plate.idle))) {last = 0; return;}
     raf = window.requestAnimationFrame(tick);
   }
   function stop() {if (raf) window.cancelAnimationFrame(raf); raf = 0; last = 0;}
-  function wake() {if (!raf && visible && active && !disposed && !failed) raf = window.requestAnimationFrame(tick);}
+  function wake() {if (!raf && visible && active && hostActive && !disposed && !failed) raf = window.requestAnimationFrame(tick);}
   function resize() {
     if (disposed) return;
-    width = Math.max(1, host.clientWidth); height = Math.max(1, host.clientHeight);
-    renderer.setSize(width, height, false);
+    const cw = host.clientWidth, ch = host.clientHeight;
+    if (cw < 4 || ch < 4) return;
+    if (cw !== width || ch !== height) {
+      width = cw; height = ch;
+      renderer.setSize(width, height, false);
+    }
     for (const plate of plates) layout(plate);
     for (const plate of plates) update(plate, 0);
     render(); wake();
@@ -511,6 +537,11 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
   function visibility() {active = !window.document.hidden; if (active) wake(); else stop();}
   function lost(event) {event.preventDefault(); failed = true; stop(); tip.hidden = true; onState?.('fallback');}
 
+  function onScroll() {
+    scrolling = true;
+    if (scrollTimer) window.clearTimeout(scrollTimer);
+    scrollTimer = window.setTimeout(() => {scrolling = false; scrollTimer = 0; wake();}, 140);
+  }
   const resizeObserver = new window.ResizeObserver(resize); resizeObserver.observe(host);
   for (const plate of plates) if (plate.anchor) resizeObserver.observe(plate.anchor);
   const intersection = new window.IntersectionObserver(entries => {visible = entries[0].isIntersecting; if (visible) wake(); else stop();});
@@ -519,10 +550,15 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
     host.addEventListener('pointermove', point); host.addEventListener('pointerdown', down);
     host.addEventListener('pointerup', up); host.addEventListener('pointercancel', leave); host.addEventListener('pointerleave', leave);
   }
+  window.addEventListener('scroll', onScroll, {passive: true});
   canvas.addEventListener('webglcontextlost', lost); window.document.addEventListener('visibilitychange', visibility);
   resize(); onState?.('ready');
 
   return {
+    setActive(flag) {
+      hostActive = !!flag;
+      if (hostActive) wake(); else stop();
+    },
     setPlate(id, {mode, notes}) {
       const plate = plates.find(item => item.id === id);
       if (!plate) return;
@@ -539,6 +575,7 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
     },
     setFocus(id) {
       focus = id;
+      focusLayoutUntil = clock + 0.45;
       for (const plate of plates) plate.preview = plate.id === id && !still ? clock || .001 : 0;
       wake();
     },
@@ -550,7 +587,8 @@ export function mountStarScore(host, {plates: specs, interactive = false, still 
     },
     wake,
     dispose() {
-      disposed = true; stop(); resizeObserver.disconnect(); intersection.disconnect();
+      disposed = true; stop(); if (scrollTimer) window.clearTimeout(scrollTimer); resizeObserver.disconnect(); intersection.disconnect();
+      window.removeEventListener('scroll', onScroll);
       host.removeEventListener('pointermove', point); host.removeEventListener('pointerdown', down);
       host.removeEventListener('pointerup', up); host.removeEventListener('pointercancel', leave); host.removeEventListener('pointerleave', leave);
       canvas.removeEventListener('webglcontextlost', lost); window.document.removeEventListener('visibilitychange', visibility);
