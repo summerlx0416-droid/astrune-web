@@ -16,7 +16,7 @@ export interface WaveformTrimmerProps {
   durationSec: number;
   startSec: number;
   endSec: number;
-  maxSpanSec?: number; // 默认 180
+  maxSpanSec?: number; // 默认 600
   disabled?: boolean;
   onChange: (startSec: number, endSec: number) => void;
 }
@@ -34,7 +34,7 @@ export interface WaveformPeakData {
 }
 
 export const WAVEFORM_BAR_COUNT = 160;
-export const DEFAULT_MAX_TRIM_SPAN_SEC = 180;
+export const DEFAULT_MAX_TRIM_SPAN_SEC = 600;
 export const MIN_TRIM_SPAN_SEC = 0.5;
 
 const blobPeakCache = new WeakMap<Blob, Promise<WaveformPeakData>>();

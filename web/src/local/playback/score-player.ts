@@ -65,10 +65,44 @@ interface Voice {
   end: number;
 }
 
-const MAX_NOTES = 5000, MAX_SECONDS = 300, MAX_POLYPHONY = 32, MAX_CLICKS = 4000;
+const MAX_NOTES = 12000, MAX_SECONDS = 600, MAX_POLYPHONY = 32, MAX_CLICKS = 8000;
 const LOOKAHEAD_SEC = .12, TICK_MS = 25, MAX_QUEUED_VOICES = 64, MAX_NEW_VOICES = 32, MAX_PREVIEW_VOICES = 12;
 const MIN_RATE = .4, MAX_RATE = 2;
 const MIN_GAIN = .00001;
+
+export function scoreToneHarmonics(kind: ScoreToneKind): number[] {
+  return kind === 'piano'
+    ? [0, 1, .28, .13, .06, .025]
+    : kind === 'guzheng'
+      ? [0, 1, .58, .28, .17, .10, .05, .035, .015]
+      : [0, 1, .06, .28, .03, .09, .012, .03];
+}
+
+/** Register-aware voicing so low bass notes warm the harmony without booming
+ * over vocal/melody notes (MIDI 58..84), and smooth polyphony scaling prevents
+ * a single dense chord from making an entire 3-minute song inaudible. */
+export function scoreMasterGain(polyphony: number): number {
+  return 0.48 / Math.sqrt(Math.max(1, Math.min(polyphony, 6)));
+}
+
+export function scoreVoiceParameters(pitch: number, velocity: number, ageSec: number, kind: ScoreToneKind): {
+  decaySec: number;
+  amplitude: number;
+  cutoffHz: number;
+} {
+  const baseDecay = kind === 'piano' ? 1.35 : kind === 'guzheng' ? .76 : 2.2;
+  const decaySec = pitch < 52 ? baseDecay * 0.76 : baseDecay;
+  const regGain = pitch < 55
+    ? 0.44 + 0.56 * Math.max(0, Math.min(1, (pitch - 30) / 25))
+    : pitch <= 84
+      ? 1.08
+      : 0.88;
+  const amplitude = Math.max(MIN_GAIN, velocity * 0.92 * regGain * Math.exp(-ageSec / decaySec));
+  const baseCut = kind === 'guzheng' ? 9200 : kind === 'piano' ? 6600 : 4600;
+  const pitchRatio = Math.max(0.42, Math.min(1.25, 0.45 + 0.55 * ((pitch - 36) / 36)));
+  const cutoffHz = Math.min(14000, Math.max(1100, baseCut * pitchRatio));
+  return {decaySec, amplitude, cutoffHz};
+}
 
 function requireValue(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -139,8 +173,8 @@ function buildMetronomeClicks(
 function fixInput(input: ScorePlaybackInput): FixedInput {
   requireValue(input && typeof input === 'object', '缺少可播放乐谱');
   requireValue(['piano', 'guzheng', 'game'].includes(input.kind), '不支持的模拟乐器');
-  requireValue(Number.isFinite(input.durationSec) && input.durationSec > 0 && input.durationSec <= MAX_SECONDS, '模拟演奏时长必须大于0且不超过300秒');
-  requireValue(Array.isArray(input.events) && input.events.length > 0 && input.events.length <= MAX_NOTES, '模拟演奏需要1至5000个音符');
+  requireValue(Number.isFinite(input.durationSec) && input.durationSec > 0 && input.durationSec <= MAX_SECONDS, '模拟演奏时长必须大于0且不超过600秒');
+  requireValue(Array.isArray(input.events) && input.events.length > 0 && input.events.length <= MAX_NOTES, '模拟演奏需要1至12000个音符');
   const events = input.events.map(event => {
     requireValue(event && typeof event === 'object', '音符事件无效');
     const {pitch, startSec, durationSec} = event, velocity = event.velocity ?? .8;
@@ -175,6 +209,7 @@ export class ScorePlayer {
   private observer?: (state: ScorePlaybackState) => void;
   private context?: AudioContext;
   private master?: GainNode;
+  private limiter?: DynamicsCompressorNode;
   private readonly waves = new Map<ScoreToneKind, PeriodicWave>();
   private readonly voices = new Set<Voice>();
   private readonly metronomeVoices = new Set<Voice>();
@@ -311,7 +346,7 @@ export class ScorePlayer {
     const voice: Voice = {oscillator, gain, filter, start, end};
     this.previewVoices.add(voice);
     try {
-      const decay = toneKind === 'piano' ? 1.35 : toneKind === 'guzheng' ? .72 : 2.4;
+      const {decaySec: decay, cutoffHz} = scoreVoiceParameters(pitch, .85, 0, toneKind);
       const amplitude = .22;
       const attack = Math.min(.005, durationSec * .18), release = Math.min(.04, durationSec * .28);
       gain.gain.setValueAtTime(0, start);
@@ -319,7 +354,7 @@ export class ScorePlayer {
       gain.gain.exponentialRampToValueAtTime(Math.max(MIN_GAIN, amplitude * Math.exp(-Math.max(0, durationSec - release) / decay)), end - release);
       gain.gain.linearRampToValueAtTime(0, end);
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(toneKind === 'guzheng' ? 10500 : toneKind === 'piano' ? 7200 : 4700, start);
+      filter.frequency.setValueAtTime(cutoffHz, start);
       filter.Q.value = .4;
       oscillator.setPeriodicWave(this.wave(toneKind, context));
       oscillator.frequency.value = 440 * Math.pow(2, (pitch - 69) / 12);
@@ -374,10 +409,23 @@ export class ScorePlayer {
       context = new Constructor({latencyHint: 'interactive'});
       this.context = context;
       this.master = context.createGain();
-      this.master.gain.value = .72 / Math.max(1, polyphony ?? 1);
-      this.master.connect(context.destination);
+      this.master.gain.value = scoreMasterGain(polyphony ?? 1);
+      const ctxWithLimiter = context as AudioContext & {createDynamicsCompressor?: () => DynamicsCompressorNode};
+      if (typeof ctxWithLimiter.createDynamicsCompressor === 'function') {
+        const limiter = ctxWithLimiter.createDynamicsCompressor();
+        limiter.threshold.value = -10;
+        limiter.knee.value = 12;
+        limiter.ratio.value = 4;
+        limiter.attack.value = 0.003;
+        limiter.release.value = 0.14;
+        this.limiter = limiter;
+        this.master.connect(limiter);
+        limiter.connect(context.destination);
+      } else {
+        this.master.connect(context.destination);
+      }
     } else if (polyphony !== undefined && this.master) {
-      this.master.gain.value = .72 / Math.max(1, polyphony);
+      this.master.gain.value = scoreMasterGain(polyphony);
     }
     return context;
   }
@@ -492,8 +540,7 @@ export class ScorePlayer {
   private wave(kind: ScoreToneKind, context: AudioContext): PeriodicWave {
     const existing = this.waves.get(kind);
     if (existing) return existing;
-    const harmonics = kind === 'piano' ? [0, 1, .28, .13, .06, .025] : kind === 'guzheng'
-      ? [0, 1, .64, .32, .2, .12, .06, .045, .02] : [0, 1, .05, .3, .025, .1, .01, .035];
+    const harmonics = scoreToneHarmonics(kind);
     const wave = context.createPeriodicWave(new Float32Array(harmonics.length), Float32Array.from(harmonics));
     this.waves.set(kind, wave);
     return wave;
@@ -510,15 +557,14 @@ export class ScorePlayer {
     this.voices.add(voice);
     this.maxScheduledVoices = Math.max(this.maxScheduledVoices, this.voices.size);
     try {
-      const decay = kind === 'piano' ? 1.35 : kind === 'guzheng' ? .72 : 2.4;
-      const amplitude = Math.max(MIN_GAIN, event.velocity * .92 * Math.exp(-age / decay));
+      const {decaySec: decay, amplitude, cutoffHz} = scoreVoiceParameters(event.pitch, event.velocity, age, kind);
       const attack = Math.min(.006, remaining * .2), release = Math.min(.035, remaining * .25);
       gain.gain.setValueAtTime(0, start);
       gain.gain.linearRampToValueAtTime(amplitude, start + attack);
       gain.gain.exponentialRampToValueAtTime(Math.max(MIN_GAIN, amplitude * Math.exp(-Math.max(0, remaining - release) / decay)), end - release);
       gain.gain.linearRampToValueAtTime(0, end);
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(kind === 'guzheng' ? 10500 : kind === 'piano' ? 7200 : 4700, start);
+      filter.frequency.setValueAtTime(cutoffHz, start);
       filter.Q.value = .4;
       oscillator.setPeriodicWave(this.wave(kind, context));
       oscillator.frequency.value = 440 * Math.pow(2, (event.pitch - 69) / 12);
@@ -598,6 +644,7 @@ export class ScorePlayer {
     const context = this.context;
     this.context = undefined;
     this.master?.disconnect(); this.master = undefined;
+    this.limiter?.disconnect(); this.limiter = undefined;
     this.waves.clear();
     if (!context || context.state === 'closed') return Promise.resolve();
     const closing = context.close().catch(() => { /* Closing an interrupted context is best effort. */ });

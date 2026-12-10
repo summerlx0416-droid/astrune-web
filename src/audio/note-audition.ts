@@ -3,8 +3,8 @@ import type {PedalEvent} from '../score/types';
 
 export const NOTE_AUDITION_SAMPLE_RATE = 48000 as const;
 export const NOTE_AUDITION_TIMBRE = 'shengxu-fixed-harmonic-reference/1' as const;
-const MAX_SECONDS = 180;
-const MAX_NOTE_FRAMES = 24_000_000;
+const MAX_SECONDS = 600;
+const MAX_NOTE_FRAMES = 72_000_000;
 const QUANTUM = 16384;
 const ATTACK_FRAMES = 240;
 const RELEASE_FRAMES = 1440;
@@ -49,10 +49,10 @@ export async function renderNoteAudition(input: unknown, options: NoteAuditionOp
   checkCancelled();
   const document = parseNoteDocument(input);
   if (!Number.isFinite(startSec) || !Number.isFinite(endSec) || startSec < 0 || endSec < startSec || endSec > document.durationSec || endSec - startSec > MAX_SECONDS) {
-    throw new NoteAuditionError('INVALID_AUDITION_RANGE', 'Expected 0 <= startSec <= endSec <= document duration, at most 180 seconds');
+    throw new NoteAuditionError('INVALID_AUDITION_RANGE', 'Expected 0 <= startSec <= endSec <= document duration, at most 600 seconds');
   }
   const startFrame = frameAt(startSec), endFrame = frameAt(endSec), documentEnd = frameAt(document.durationSec), frames = endFrame - startFrame;
-  if (frames > MAX_SECONDS * NOTE_AUDITION_SAMPLE_RATE) throw new NoteAuditionError('INVALID_AUDITION_RANGE', 'Aligned range exceeds 180 seconds');
+  if (frames > MAX_SECONDS * NOTE_AUDITION_SAMPLE_RATE) throw new NoteAuditionError('INVALID_AUDITION_RANGE', 'Aligned range exceeds 600 seconds');
   const yields = {preflight: 0, render: 0, output: 0};
   const yieldTurn = async (phase: keyof typeof yields): Promise<void> => {
     checkCancelled(); await new Promise<void>(resolve => setTimeout(resolve, 0)); yields[phase]++; checkCancelled();

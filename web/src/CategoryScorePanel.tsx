@@ -22,12 +22,12 @@ import './category-score.css';
 import './category-stage.css';
 
 interface StoredScore {binding: string; score: CategoryScore}
-type DownloadKind = 'midi' | 'package' | 'musicxml';
+type DownloadKind = 'midi' | 'package' | 'musicxml' | 'mp3';
 const RATE_STEPS = [0.5, 0.75, 1, 1.25] as const;
 
 const errorText = (e: unknown) => e instanceof Error ? e.message : String(e);
 // Rounded down so the default end never exceeds the decoded audio length.
-const segmentEnd = (seconds: number) => String(Math.floor(Math.min(180, seconds) * 100) / 100);
+const segmentEnd = (seconds: number) => String(Math.floor(Math.min(600, seconds) * 100) / 100);
 
 function noteSource(project: Project): {document: NoteDocument; revisionId: string} | undefined {
   const current = working(project).noteDocument;
@@ -74,6 +74,8 @@ export function CategoryScorePanel({
     bpm: 120, meter: '4/4', useSourceTiming: true, splitPitch: 60, tonicMidi: 62,
     gamePresetId: 'genshin-windsong-lyre', octaveFit: true, keyFit: true,
   });
+  const [melodyFocusOverrides, setMelodyFocusOverrides] = useState<Partial<Record<ScoreCategory, boolean>>>({});
+  const [vocalFocus, setVocalFocus] = useState(true);
   const [results, setResults] = useState<Partial<Record<ScoreCategory, StoredScore>>>({});
   const [view, setView] = useState<'input' | 'result' | 'listen' | 'download'>('input');
   const [downloaded, setDownloaded] = useState<DownloadKind | null>(null);
@@ -130,12 +132,15 @@ export function CategoryScorePanel({
   const current = useRef({projectId: project.id, target});
   current.current = {projectId: project.id, target};
 
-  // O(1) versioned binding key avoids repeated JSON.stringify of up to 5000 notes during render.
+  // O(1) versioned binding key avoids repeated JSON.stringify of up to 12000 notes during render.
   const source = noteSource(project);
+  const defaultMelodyFocus = target === 'game' || target === 'guzheng' || (target === 'piano' && (!source || source.document.source.kind === 'transcription'));
+  const melodyFocus = melodyFocusOverrides[target] ?? defaultMelodyFocus;
+  const effectiveSettings = useMemo<CategorySettings>(() => ({...settings, melodyFocus}), [settings, melodyFocus]);
   const sourceKey = source
     ? `${project.id}:${project.version}:${source.revisionId}:${source.document.id}:${source.document.notes.length}`
     : 'empty';
-  const binding = useMemo(() => `${sourceKey}\n${JSON.stringify(settings)}`, [sourceKey, settings]);
+  const binding = useMemo(() => `${sourceKey}\n${JSON.stringify(effectiveSettings)}`, [sourceKey, effectiveSettings]);
   const stored = results[target];
   const score = stored?.score;
   const isStale = !!stored && stored.binding !== binding;
@@ -261,7 +266,7 @@ export function CategoryScorePanel({
     stopSourceAudio(true);
     void player.stop();
     const abort = new AbortController(); operation.current = abort;
-    const owner = project.id, category = target, fixedSettings = structuredClone(settings);
+    const owner = project.id, category = target, fixedSettings = structuredClone(effectiveSettings);
     const check = () => {
       if (abort.signal.aborted) throw new DOMException('Cancelled', 'AbortError');
       if (current.current.projectId !== owner || current.current.target !== category || controller.state.project?.id !== owner)
@@ -275,7 +280,7 @@ export function CategoryScorePanel({
         setPhase('transcribing');
         const asset = activeProj.assets[audioId];
         if (asset?.kind !== 'audio' || !start.trim() || !end.trim()) throw Error('请先选择音频并填写有效片段。');
-        const result = await controller.startNoteTranscription(audioId, Number(start), Number(end));
+        const result = await controller.startNoteTranscription(audioId, Number(start), Number(end), vocalFocus ? 'vocal-focus' : 'full');
         check();
         if (result?.job.status !== 'completed' || !result.acceptedRawRevisionId)
           throw Error(result?.error || '转录尚未完成，未生成乐谱。');
@@ -484,6 +489,19 @@ export function CategoryScorePanel({
     busyRef.current = true; setBusy(true); setPhase('download'); setStartedAt(Date.now()); setError(''); setDownloaded(null);
     const abort = new AbortController(); operation.current = abort;
     try {
+      if (kind === 'mp3') {
+        const {renderCategoryScoreMp3} = await import('./local/exports/score-mp3');
+        const mp3Bytes = await renderCategoryScoreMp3(score, abort.signal);
+        if (abort.signal.aborted) return;
+        const file = await downloads.add(
+          project.id,
+          `${project.name}-${target}.mp3`,
+          new Blob([mp3Bytes as Uint8Array<ArrayBuffer>], {type: 'audio/mpeg'}),
+          `${title} MP3`,
+        );
+        if (!abort.signal.aborted) {downloads.download(file); setDownloaded('mp3');}
+        return;
+      }
       const {categoryFile} = await import('./local/exports/category-file');
       const bytes = await categoryFile(score, kind, abort.signal);
       if (abort.signal.aborted) return;
@@ -534,13 +552,16 @@ export function CategoryScorePanel({
         ? say(`${({62: 'D', 60: 'C', 65: 'F', 67: 'G'} as Record<number, string>)[settings.tonicMidi]} 调`, `Key of ${({62: 'D', 60: 'C', 65: 'F', 67: 'G'} as Record<number, string>)[settings.tonicMidi]}`, `Tono ${({62: 'D', 60: 'C', 65: 'F', 67: 'G'} as Record<number, string>)[settings.tonicMidi]}`)
         : target === 'game' && settings.keyFit ? say('自动移调', 'Auto key fit', 'Ajuste de tono') : '',
     target === 'game' && settings.octaveFit ? say('就近折八度', 'Octave fit', 'Ajuste de octava') : '',
+    target !== 'notes' && melodyFocus ? say('主旋律精简', 'Melody focus', 'Enfoque melódico') : '',
   ].filter(Boolean).join(' · ');
 
   const files = target === 'notes' ? [
     {kind: 'midi' as const, label: say('下载 MIDI', 'Download MIDI', 'Descargar MIDI'), tag: '.mid', detail: say('可导入 DAW、打谱软件或游戏工具。', 'Opens in DAWs, notation apps and game tools.', 'Se abre en DAW, editores de partitura y herramientas de juego.'), primary: true, run: () => void download('midi')},
+    {kind: 'mp3' as const, label: say('下载试听 MP3', 'Download MP3 audio', 'Descargar audio MP3'), tag: '.mp3', detail: say('将当前音符离线合成为 192 kbps 立体声 MP3，可在任何播放器直接听。', 'Renders these notes offline into a 192 kbps stereo MP3 playable anywhere.', 'Renderiza estas notas en un MP3 estéreo de 192 kbps reproducible en cualquier lector.'), run: () => void download('mp3')},
     {kind: 'backup' as const, label: say('备份原工程', 'Back up project', 'Guardar proyecto'), tag: '.zip', detail: say('包含原文件、原始转录与校对，可在其他浏览器恢复。', 'Source, raw transcription and corrections, restorable in another browser.', 'Origen, transcripción y correcciones; se restaura en otro navegador.'), run: onBackup},
   ] : [
     {kind: 'package' as const, label: say('下载完整谱包', 'Download score package', 'Descargar paquete de partitura'), tag: '.zip', detail: say('SVG 谱面、配弦/键位对照与生成说明；MIDI 通过校验后附带。', 'SVG pages, mappings and notes; MIDI included when it passes checks.', 'Páginas SVG, correspondencias y notas; incluye MIDI si pasa la validación.'), primary: true, run: () => void download('package')},
+    {kind: 'mp3' as const, label: say('下载试听 MP3', 'Download MP3 audio', 'Descargar audio MP3'), tag: '.mp3', detail: say('按当前乐器模拟音色离线渲染为 192 kbps 立体声 MP3。', 'Renders this score instrument offline into a 192 kbps stereo MP3.', 'Renderiza esta simulación en un MP3 estéreo de 192 kbps.'), run: () => void download('mp3')},
     {kind: 'midi' as const, label: say('下载 MIDI', 'Download MIDI', 'Descargar MIDI'), tag: '.mid', detail: say('这份谱子的音符，可导入其他软件。', 'The notes of this score for other software.', 'Las notas de esta partitura para otro software.'), run: () => void download('midi')},
     ...(target === 'piano' && score?.musicXml ? [{
       kind: 'musicxml' as const,
@@ -570,6 +591,7 @@ export function CategoryScorePanel({
       {target === 'guzheng' && <label>{say('简谱主音与21弦调式', 'Numbered-score tonic and tuning', 'Tónica y afinación de 21 cuerdas')}<select value={settings.tonicMidi} disabled={lock} onChange={e => update('tonicMidi', Number(e.target.value))}><option value={62}>D</option><option value={60}>C</option><option value={65}>F</option><option value={67}>G</option></select></label>}
       {target === 'game' && <label>{say('整体移调，让升降音落到键位', 'Transpose the whole piece onto the keys', 'Transponer la pieza a las teclas')}<input type="checkbox" checked={settings.keyFit} disabled={lock} onChange={e => update('keyFit', e.target.checked)}/></label>}
       {target === 'game' && <label>{say('音域不合时就近折八度', 'Fit notes to the nearest octave', 'Adaptar a la octava más cercana')}<input type="checkbox" checked={settings.octaveFit} disabled={lock} onChange={e => update('octaveFit', e.target.checked)}/></label>}
+      {target !== 'notes' && <label>{say('突出主旋律，抑制低音贝斯与密集伴奏', 'Focus lead melody and suppress dense bass/accompaniment', 'Priorizar la melodía principal y reducir el acompañamiento denso')}<input type="checkbox" checked={melodyFocus} disabled={lock} onChange={e => setMelodyFocusOverrides(prev => ({...prev, [target]: e.target.checked}))}/></label>}
       <p>{say('没有速度信息时，暂按120 BPM与4/4排版；可修改。默认值不是自动识别，原曲音符不会被改写。', 'Without timing metadata, layout defaults to 120 BPM and 4/4. These are editable assumptions; source notes stay intact.', 'Sin metadatos se usan 120 BPM y 4/4 para la maquetación. Son supuestos editables; se conserva el origen.')}</p>
     </div></details>
     <div className="category-stage" ref={stageHost}>
@@ -584,14 +606,14 @@ export function CategoryScorePanel({
         {(stage === 'ready' || stage === 'audio') && <div className="category-intro">
           {target === 'notes' && source?.document.notes.length ? <NoteStrip notes={source.document.notes} durationSec={source.document.durationSec} dim label={say('当前音符预览', 'Current notes preview', 'Vista previa de notas')}/> : <StageGhost kind={stage === 'audio' ? 'audio' : target}/>}
           <h3>{stage === 'audio' ? say('选择要转录的片段', 'Choose the segment to transcribe', 'Elige el fragmento que vas a transcribir') : say(`${source?.document.notes.length ?? 0} 个音符已就绪`, `${source?.document.notes.length ?? 0} notes ready`, `${source?.document.notes.length ?? 0} notas listas`)}</h3>
-          <p>{stage === 'audio' ? say('先在本机转录所选片段，再自动生成。单次最多 180 秒，原始转录会单独保留。', 'The segment is transcribed on this device, then generated. Up to 180 seconds; the raw transcription is kept.', 'El fragmento se transcribe en este dispositivo y luego se genera. Hasta 180 segundos; se conserva la transcripción original.') : copy.produce}</p>
+          <p>{stage === 'audio' ? say('先在本机转录所选片段，再自动生成。单次最多 600 秒（10 分钟），原始转录会单独保留。', 'The segment is transcribed on this device, then generated. Up to 600 seconds (10 minutes); the raw transcription is kept.', 'El fragmento se transcribe en este dispositivo y luego se genera. Hasta 600 segundos; se conserva la transcripción original.') : copy.produce}</p>
           {stage === 'audio' && selectedAudioAsset?.kind === 'audio' && selectedAudioAsset.durationSec > 0 && (
             <WaveformTrimmer
               blob={selectedAudioBlob}
               durationSec={selectedAudioAsset.durationSec}
               startSec={parsedStart}
               endSec={parsedEnd}
-              maxSpanSec={180}
+              maxSpanSec={600}
               disabled={lock}
               onChange={(nextStart, nextEnd) => {
                 setStart(String(Math.round(nextStart * 100) / 100));
@@ -599,7 +621,7 @@ export function CategoryScorePanel({
               }}
             />
           )}
-          {stage === 'audio' && <div className="category-segment"><label>{say('原音频', 'Source audio', 'Audio de origen')}<select disabled={lock} value={audioId} onChange={e => {setAudioId(e.target.value); setStart('0'); setEnd(segmentEnd(project.assets[e.target.value].durationSec));}}>{audio.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label><label>{say('开始 / 秒', 'Start / seconds', 'Inicio / segundos')}<input type="number" min={0} step="any" value={start} disabled={lock} onChange={e => setStart(e.target.value)}/></label><label>{say('结束 / 秒（单次最多180秒）', 'End / seconds (max 180)', 'Final / segundos (máximo 180)')}<input type="number" min={0} step="any" value={end} disabled={lock} onChange={e => setEnd(e.target.value)}/></label></div>}
+          {stage === 'audio' && <div className="category-segment"><label>{say('原音频', 'Source audio', 'Audio de origen')}<select disabled={lock} value={audioId} onChange={e => {setAudioId(e.target.value); setStart('0'); setEnd(segmentEnd(project.assets[e.target.value].durationSec));}}>{audio.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label><label>{say('开始 / 秒', 'Start / seconds', 'Inicio / segundos')}<input type="number" min={0} step="any" value={start} disabled={lock} onChange={e => setStart(e.target.value)}/></label><label>{say('结束 / 秒（单次最多600秒）', 'End / seconds (max 600)', 'Final / segundos (máximo 600)')}<input type="number" min={0} step="any" value={end} disabled={lock} onChange={e => setEnd(e.target.value)}/></label><label style={{gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '8px'}}><input type="checkbox" checked={vocalFocus} disabled={lock} onChange={e => setVocalFocus(e.target.checked)}/><span>{say('突出人声主旋律（立体声中置聚焦 + 滤除超低频鼓贝斯，适合流行混音整曲）', 'Focus center vocal/lead melody (Mid/Side focus + sub-bass filter for full-mix songs)', 'Priorizar voz/melodía central y filtrar subgraves para canciones mezcladas')}</span></label></div>}
           <div className="category-actions"><button className="category-primary" disabled={lock || !source && !audio.length} onClick={() => void generate()}><CategoryIcon kind="generate"/>{mainLabel}</button>
             {source && <button disabled={lock} onClick={() => {stopSourceAudio(false); void player.stop(); onEdit();}}><CategoryIcon kind="edit"/>{say('校对音符', 'Correct notes', 'Corregir notas')}</button>}</div>
         </div>}
@@ -656,8 +678,8 @@ export function CategoryScorePanel({
               {playback.error && <p role="alert">{playback.error}</p>}
             </div>
           )}
-          {view === 'download' && <div className="category-downloads" aria-busy={busy && phase === 'download'}>{files.map(file => <button key={file.kind} className={file.primary ? 'category-file is-primary' : 'category-file'} data-requested={downloaded === file.kind} aria-label={file.label} aria-describedby={`file-${target}-${file.kind}`} disabled={lock || file.kind === 'midi' && !score!.document.notes.length} onClick={file.run}>
-            <CategoryIcon kind={file.kind === 'midi' ? 'midi' : file.kind === 'print' ? 'print' : file.kind === 'backup' ? 'archive' : 'download'}/><span><strong>{file.label}<em>{file.tag}</em></strong><small id={`file-${target}-${file.kind}`}>{file.detail}</small></span></button>)}
+          {view === 'download' && <div className="category-downloads" aria-busy={busy && phase === 'download'}>{files.map(file => <button key={file.kind} className={file.primary ? 'category-file is-primary' : 'category-file'} data-requested={downloaded === file.kind} aria-label={file.label} aria-describedby={`file-${target}-${file.kind}`} disabled={lock || (file.kind === 'midi' || file.kind === 'mp3') && !score!.document.notes.length} onClick={file.run}>
+            <CategoryIcon kind={file.kind === 'midi' ? 'midi' : file.kind === 'mp3' ? 'listen' : file.kind === 'print' ? 'print' : file.kind === 'backup' ? 'archive' : 'download'}/><span><strong>{file.label}<em>{file.tag}</em></strong><small id={`file-${target}-${file.kind}`}>{file.detail}</small></span></button>)}
             <p>{say('文件在本机生成；生成结果只保留在本次页面，请下载保存。', 'Files are created on this device. Results stay on this page only, so download what you need.', 'Los archivos se crean en este dispositivo. Los resultados solo siguen en esta página; descarga lo que necesites.')}</p></div>}
           {downloaded && <p className="category-download-confirmation" role="status"><span aria-hidden="true">✓</span>{say('已发起下载，可在浏览器下载列表查看。', 'Download requested. Check your browser downloads.', 'Descarga iniciada. Revisa las descargas del navegador.')}</p>}
           {target === 'notes' && <NoteStrip notes={score!.document.notes} durationSec={score!.document.durationSec} position={activePlaying || activePositionSec > 0 ? activePositionSec : undefined} label={say('生成的 MIDI 音符', 'Generated MIDI notes', 'Notas MIDI generadas')}/>}

@@ -15,6 +15,7 @@ const messages: MessageCatalog = {
   '正在读取来源，请稍候': ['Reading the source. Please wait.', 'Leyendo el archivo de origen. Espera un momento.'],
   'MIDI 文件须在1 MiB以内。': ['The MIDI file must be no larger than 1 MiB.', 'El archivo MIDI no debe superar 1 MiB.'],
   '音频文件须在64 MiB以内。': ['The audio file must be no larger than 64 MiB.', 'El archivo de audio no debe superar 64 MiB.'],
+  '音频文件须在128 MiB以内。': ['The audio file must be no larger than 128 MiB.', 'El archivo de audio no debe superar 128 MiB.'],
   '重复请求的来源发生变化': ['The source for this repeated request has changed.', 'Ha cambiado el origen de esta solicitud repetida.'],
   '正在创建本机工程，请稍候': ['Creating the local project. Please wait.', 'Creando el proyecto local. Espera un momento.'],
   '请选择本机原文件': ['Choose the original file on your device.', 'Elige el archivo original de tu dispositivo.'],
@@ -26,6 +27,7 @@ const messages: MessageCatalog = {
   '本机已有转录任务，请先取消或等待完成': ['A local transcription is running. Cancel it or wait for it to finish.', 'Hay una transcripción local en curso. Cancélala o espera a que termine.'],
   '请选择已在本机读取的音频': ['Choose audio that has been loaded on your device.', 'Elige un audio que ya se haya cargado en tu dispositivo.'],
   '转录片段须在原音频内，最多180秒': ['The excerpt must stay within the source audio and be no longer than 180 seconds.', 'El fragmento debe estar dentro del audio original y no durar más de 180 segundos.'],
+  '转录片段须在原音频内，最多600秒': ['The excerpt must stay within the source audio and be no longer than 600 seconds.', 'El fragmento debe estar dentro del audio original y no durar más de 600 segundos.'],
   '请稍微缩短转录选区': ['Shorten the transcription selection slightly.', 'Acorta un poco el fragmento seleccionado para transcribir.'],
   '工程已变化，请重新选择片段': ['The project has changed. Select the excerpt again.', 'El proyecto ha cambiado. Selecciona el fragmento de nuevo.'],
   '工程、分支或版本已变化，未采用转录结果': ['The project, branch or revision has changed. The transcription result was not applied.', 'El proyecto, la rama o la versión han cambiado. No se ha aplicado el resultado de la transcripción.'],
@@ -45,6 +47,7 @@ const messages: MessageCatalog = {
   '参考 WAV 来源': ['Reference WAV provenance', 'Origen del WAV de referencia'],
   '本机读取音频信息超时，请换用较短片段。': ['Reading local audio information timed out. Try a shorter excerpt.', 'La lectura de la información del audio local agotó el tiempo. Prueba un fragmento más corto.'],
   '音频时长无效或超过300秒。': ['The audio duration is invalid or exceeds 300 seconds.', 'La duración del audio no es válida o supera los 300 segundos.'],
+  '音频时长无效或超过600秒。': ['The audio duration is invalid or exceeds 600 seconds.', 'La duración del audio no es válida o supera los 600 segundos.'],
   '当前浏览器无法读取这份音频，请换用MP3或PCM WAV。': ['This browser cannot read the audio. Try an MP3 or PCM WAV file.', 'Este navegador no puede leer el audio. Prueba un archivo MP3 o WAV PCM.'],
   '生成文件为空或超过本机导出上限。': ['The generated file is empty or exceeds the local export limit.', 'El archivo generado está vacío o supera el límite de exportación local.'],
 };

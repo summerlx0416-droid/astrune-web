@@ -5,7 +5,7 @@ import type {NoteDocument} from '../../../../src/score/types';
 import type {CategoryKeyRow, CategoryPageInput} from './category-pages';
 
 const port = self as unknown as DedicatedWorkerGlobalScope;
-const MAX_INPUT = 2 * 1024 * 1024, MAX_OUTPUT = 8 * 1024 * 1024;
+const MAX_INPUT = 4 * 1024 * 1024, MAX_OUTPUT = 16 * 1024 * 1024;
 let started = false;
 function requireValue(value: unknown, message: string): asserts value {if (!value) throw Error(message);}
 const NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
@@ -26,7 +26,7 @@ function parseInput(value: unknown): CategoryPageInput {
   requireValue(Number.isInteger(input.tonicMidi) && input.tonicMidi >= 0 && input.tonicMidi <= 127, '谱面主音无效。');
   requireValue(new TextEncoder().encode(JSON.stringify(input)).length <= MAX_INPUT, '分类谱面输入超过2 MiB。');
   const raw = input.document;
-  requireValue(raw && Array.isArray(raw.notes) && (input.kind === 'game' || raw.notes.length > 0) && raw.notes.length <= 5000 && Array.isArray(raw.voices) && raw.voices.length >= 1 && raw.voices.length <= 8 && Number.isFinite(raw.durationSec) && raw.durationSec > 0 && raw.durationSec <= 300, '分类谱面支持5分钟内、最多5000个音符和8个声部；古筝谱需要已有音符。');
+  requireValue(raw && Array.isArray(raw.notes) && (input.kind === 'game' || raw.notes.length > 0) && raw.notes.length <= 5000 && Array.isArray(raw.voices) && raw.voices.length >= 1 && raw.voices.length <= 8 && Number.isFinite(raw.durationSec) && raw.durationSec > 0 && raw.durationSec <= 600, '分类谱面支持10分钟内、最多5000个音符和8个声部；古筝谱需要已有音符。');
   let document: NoteDocument;
   try {document = parseNoteDocument(raw);} catch {throw Error('分类谱面的已生成音符文档无效。');}
   requireValue(document.tempoMap.length > 0 && document.timeSignatures.length > 0, '请先确认已生成谱面的速度与拍号，未使用默认值。');
@@ -274,7 +274,7 @@ port.onmessage = (event: MessageEvent<unknown>) => {
       requireValue(!score.excludedVoiceIds.length && input.document.notes.every(note => retained.has(note.id)), '古筝谱面未包含全部固定音符，未返回部分页面。');
       pages = score.pages.map(page => page.svg);
     } else pages = gamePages(input);
-    requireValue(pages.length >= 1 && pages.length <= 32 && pages.reduce((bytes, page) => bytes + new TextEncoder().encode(page).length, 0) <= MAX_OUTPUT, '分类谱面超过32页或8 MiB，未返回部分页面。');
+    requireValue(pages.length >= 1 && pages.length <= 64 && pages.reduce((bytes, page) => bytes + new TextEncoder().encode(page).length, 0) <= MAX_OUTPUT, '分类谱面超过64页或16 MiB，未返回部分页面。');
     port.postMessage({type: 'done', pages});
   } catch (error) {port.postMessage({type: 'error', message: error instanceof Error ? error.message.slice(0, 1000) : '本机分类谱面生成失败。'});}
   finally {port.close();}

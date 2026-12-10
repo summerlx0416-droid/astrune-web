@@ -6,6 +6,10 @@ const messages: MessageCatalog = {
     'Audio: up to 64 MiB and 300 seconds. MIDI: up to 1 MiB. Each transcription segment is limited to 180 seconds.',
     'Audio: hasta 64 MiB y 300 segundos. MIDI: hasta 1 MiB. Cada fragmento de transcripción se limita a 180 segundos.',
   ],
+  '音频：最多 128 MiB、600 秒；MIDI：最多 1 MiB。单次转录最多 600 秒。': [
+    'Audio: up to 128 MiB and 600 seconds. MIDI: up to 1 MiB. Each transcription segment supports up to 600 seconds.',
+    'Audio: hasta 128 MiB y 600 segundos. MIDI: hasta 1 MiB. Cada fragmento de transcripción admite hasta 600 segundos.',
+  ],
   '导入后选择对应分类，一键生成、试听与下载。': [
     'After importing, choose a category to generate, listen and download.',
     'Después de importar, elige una categoría para generar, escuchar y descargar.',
@@ -54,6 +58,10 @@ const messages: MessageCatalog = {
   '音频在本浏览器读取后，选择片段并在本机转录；MIDI 可直接进入音符校订。音频最长 300 秒，单次转录最多 180 秒。': [
     'Read audio in this browser, choose a segment and transcribe it locally. MIDI can go straight to note editing. Audio can be up to 300 seconds; a transcription range is limited to 180 seconds.',
     'Lee el audio en este navegador, elige un fragmento y transcríbelo en tu dispositivo. Los archivos MIDI pueden pasar directamente a la edición de notas. El audio puede durar hasta 300 segundos; cada intervalo de transcripción se limita a 180 segundos.',
+  ],
+  '音频在本浏览器读取后，选择片段并在本机转录；MIDI 可直接进入音符校订。音频最长 600 秒，单次转录最多 600 秒。': [
+    'Read audio in this browser, choose a segment and transcribe it locally. MIDI can go straight to note editing. Audio and transcription ranges support up to 600 seconds.',
+    'Lee el audio en este navegador, elige un fragmento y transcríbelo en tu dispositivo. Los archivos MIDI pueden pasar directamente a la edición de notas. El audio y la transcripción admiten hasta 600 segundos.',
   ],
   '旋律手稿': ['Melody study', 'Estudio melódico'],
   '同一段旋律 · 五线谱与简谱示意': ['One melody · staff and numbered notation', 'Una melodía · pentagrama y notación numérica'],

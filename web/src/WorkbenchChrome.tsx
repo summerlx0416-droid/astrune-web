@@ -727,7 +727,7 @@ export function CelestialHorizon() {
 export function Guide({onClose}: {onClose: () => void}) {
   return <Modal title={t('使用指引')} titleId="guide-title" onClose={onClose}>
     <ol className="web-guide-steps">
-      <li><strong>{t('读取与转录')}</strong><p>{t('音频在本浏览器读取后，选择片段并在本机转录；MIDI 可直接进入音符校订。音频最长 300 秒，单次转录最多 180 秒。')}</p></li>
+      <li><strong>{t('读取与转录')}</strong><p>{t('音频在本浏览器读取后，选择片段并在本机转录；MIDI 可直接进入音符校订。音频最长 600 秒，单次转录最多 600 秒。')}</p></li>
       <li><strong>{t('对照原曲校订')}</strong><p>{t('从只读原始快照创建校订分支，切换原录音和音符参考音色，调整具体音符。速度和拍号由你确认。')}</p></li>
       <li><strong>{t('保存校订来源')}</strong><p>{t('给校订版本命名并保存，再分别进入游戏谱、钢琴谱或古筝谱。各版本独立，原始结果保留。')}</p></li>
       <li><strong>{t('修改、下载与恢复')}</strong><p>{t('先查看改动和冲突，再提交候选。文件在“下载”中领取；完整工程包可在其他浏览器恢复。')}</p></li>

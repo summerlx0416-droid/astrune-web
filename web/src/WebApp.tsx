@@ -136,12 +136,12 @@ function NewProject({controller, target, initialSource = null, onClose, onCreate
     } catch (e) {setError(message(e));} finally {submitting.current = false; setBusy(false);}
   }
   return <Modal title={t("导入原曲")} titleId="new-project-title" busy={busy} onClose={onClose} decoration={leafCorner}>
-    <DropIntakeZone disabled={busy} onDropAudioOrMidi={(file, kind) => void acceptDropped(file, kind)} onUnsupportedFile={() => setError(t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。"))}>
+    <DropIntakeZone disabled={busy} onDropAudioOrMidi={(file, kind) => void acceptDropped(file, kind)} onUnsupportedFile={() => setError(t("音频：最多 128 MiB、600 秒；MIDI：最多 1 MiB。单次转录最多 600 秒。"))}>
     <form onSubmit={event => {event.preventDefault(); void create();}} onKeyDown={event => {
       if (event.key === 'Enter' && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
     }}>
     <p>{t("文件在此浏览器读取、计算与生成，不上传服务器。请选择有权使用的音频；MIDI 可直接进入音符校订。")}</p>
-    <p className="hint" id="intake-file-limits">{t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。")}</p>
+    <p className="hint" id="intake-file-limits">{t("音频：最多 128 MiB、600 秒；MIDI：最多 1 MiB。单次转录最多 600 秒。")}</p>
     <div className="web-intake-options web-actions"><button type="button" className="primary" data-modal-autofocus aria-describedby="intake-file-limits" disabled={busy} onClick={() => void choose('audio')}>{t("选择本机音频")}<Glyph name="plus"/></button>
       <button type="button" aria-describedby="intake-file-limits" disabled={busy} onClick={() => void choose('midi')}>{t("选择本机 MIDI")}</button></div>
     {source && <div className="web-selected-source"><strong>{source.name}</strong><span>{source.kind === 'audio' ? t("{v0} 秒", {v0: source.duration_sec.toFixed(2)}) : t("MIDI 音符素材")} {t("· 已在本机读取")}</span>
@@ -591,8 +591,8 @@ export function WebApp({controller, downloads}: {controller: WorkbenchController
     </aside><main ref={mainRef} id="web-main" className="web-main" tabIndex={-1}>
       {page==='converter'&&<Mp4ToMp3/>}
       <div hidden={page==='converter'}>
-        <div hidden={page!=='home'}><DropIntakeZone disabled={!initialized||locked} onDropAudioOrMidi={(file,kind)=>void handleGlobalFileDrop(file,kind,'notes')} onDropBackup={file=>void restoreProject(file)} onUnsupportedFile={()=>setLocalError(t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。"))}><Welcome section="原曲与校订" active={page==='home'} ready={initialized} unavailable={!!initializationError} locked={locked} onCreate={()=>requestNew('notes')} onRestore={()=>pack.current?.click()} onGuide={()=>setGuideOpen(true)} onNavigate={navigate}/></DropIntakeZone></div>
-        <div hidden={page==='home'}>{!project ? <DropIntakeZone disabled={!initialized||locked} onDropAudioOrMidi={(file,kind)=>void handleGlobalFileDrop(file,kind,musicPage)} onDropBackup={file=>void restoreProject(file)} onUnsupportedFile={()=>setLocalError(t("音频：最多 64 MiB、300 秒；MIDI：最多 1 MiB。单次转录最多 180 秒。"))}><EmptyMusicPage page={musicPage} ready={initialized} unavailable={!!initializationError} locked={locked} back={cameFrom} projectCount={state.projects.length} onBack={goBack} onCreate={()=>requestNew()} onRestore={()=>pack.current?.click()} onOpenProjects={()=>setMobileSheetMode('projects')}/></DropIntakeZone> : <>
+        <div hidden={page!=='home'}><DropIntakeZone disabled={!initialized||locked} onDropAudioOrMidi={(file,kind)=>void handleGlobalFileDrop(file,kind,'notes')} onDropBackup={file=>void restoreProject(file)} onUnsupportedFile={()=>setLocalError(t("音频：最多 128 MiB、600 秒；MIDI：最多 1 MiB。单次转录最多 600 秒。"))}><Welcome section="原曲与校订" active={page==='home'} ready={initialized} unavailable={!!initializationError} locked={locked} onCreate={()=>requestNew('notes')} onRestore={()=>pack.current?.click()} onGuide={()=>setGuideOpen(true)} onNavigate={navigate}/></DropIntakeZone></div>
+        <div hidden={page==='home'}>{!project ? <DropIntakeZone disabled={!initialized||locked} onDropAudioOrMidi={(file,kind)=>void handleGlobalFileDrop(file,kind,musicPage)} onDropBackup={file=>void restoreProject(file)} onUnsupportedFile={()=>setLocalError(t("音频：最多 128 MiB、600 秒；MIDI：最多 1 MiB。单次转录最多 600 秒。"))}><EmptyMusicPage page={musicPage} ready={initialized} unavailable={!!initializationError} locked={locked} back={cameFrom} projectCount={state.projects.length} onBack={goBack} onCreate={()=>requestNew()} onRestore={()=>pack.current?.click()} onOpenProjects={()=>setMobileSheetMode('projects')}/></DropIntakeZone> : <>
         <section className="web-project-heading" data-category={musicPage}><div className="web-project-title"><PageTrail number={currentPage.number} back={cameFrom} locked={locked} onBack={goBack}/><h1>{t(currentPage.title)}</h1><p>{categoryCopy[musicPage][locale].lede}</p></div>
           <StarScore className="web-heading-stars" active={page!=='home'&&page!=='converter'} plates={headingPlates} interactive label={t('旋律星图：作品的每颗星是一个音符，随乐谱类型重新排列。')}>
             <span className="star-score-caption">{shownNotes?.notes.length?t('旋律星图 · 点星试音'):t('示例旋律 · 转录后换成你的音符')}</span></StarScore>

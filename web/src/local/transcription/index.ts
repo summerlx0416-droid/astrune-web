@@ -23,9 +23,9 @@ export interface LocalTranscriptionOptions {
   /** Only for a newly owned, complete ArrayBuffer. It is detached on dispatch. */
   transferOwnership?: boolean;
 }
-export const LOCAL_TRANSCRIPTION_MAX_SECONDS = 180;
+export const LOCAL_TRANSCRIPTION_MAX_SECONDS = 600;
 export const LOCAL_TRANSCRIPTION_WEIGHTS_SHA256 = '2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec';
-const WORKER_URL = '/assets/runtime-local/transcription/basic-pitch-0.4.0-ort-1.31.1-v2/worker.mjs';
+const WORKER_URL = '/assets/runtime-local/transcription/basic-pitch-0.4.0-ort-1.31.1-v3/worker.mjs';
 const STAGES = new Set(['resampling', 'loading-runtime', 'loading-model', 'transcribing', 'postprocessing']);
 let busy = false;
 
@@ -41,7 +41,7 @@ function validateResult(value: unknown, durationSec: number): LocalTranscription
   if (!value || typeof value !== 'object') throw new Error('LOCAL_RESULT_INVALID');
   const result = value as LocalTranscriptionResult;
   if (Object.keys(result).sort().join(',') !== 'backendId,backendVersion,diagnostics,inputPcmSha256,notes,weightsSha256' ||
-      result.backendId !== 'basic-pitch-browser' || result.backendVersion !== '0.4.0/ort-web-1.31.1-v2' || result.weightsSha256 !== LOCAL_TRANSCRIPTION_WEIGHTS_SHA256 ||
+      result.backendId !== 'basic-pitch-browser' || !['0.4.0/ort-web-1.31.1-v2', '0.4.0/ort-web-1.31.1-v3'].includes(result.backendVersion) || result.weightsSha256 !== LOCAL_TRANSCRIPTION_WEIGHTS_SHA256 ||
       typeof result.inputPcmSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(result.inputPcmSha256) ||
       !Array.isArray(result.notes) || result.notes.length > 50000 || !Array.isArray(result.diagnostics) || result.diagnostics.length > 10 ||
       result.diagnostics.some(item => typeof item !== 'string' || !/^[A-Z0-9_]{1,80}$/.test(item))) throw new Error('LOCAL_RESULT_INVALID');
@@ -88,7 +88,7 @@ export async function transcribeLocal(input: LocalTranscriptionInput, options: L
         if (error) reject(error); else resolve(result!);
       };
       const abort = () => finish(new DOMException('Aborted', 'AbortError'));
-      const timer = setTimeout(() => finish(new Error('LOCAL_TRANSCRIPTION_TIMEOUT')), 600000);
+      const timer = setTimeout(() => finish(new Error('LOCAL_TRANSCRIPTION_TIMEOUT')), 1200000);
       options.signal?.addEventListener('abort', abort, {once: true});
       try {
         worker = new Worker(WORKER_URL, {type: 'module', name: 'astrune-local-transcription'});

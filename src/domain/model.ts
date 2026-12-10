@@ -177,10 +177,10 @@ export const audibleTracks = (composition: Composition): Track[] => {
   return composition.tracks.filter((t) => !t.mute && (!hasSolo || t.solo));
 };
 export const LIMITS = {
-  fileBytes: 64 * 1024 * 1024,
-  audioSec: 300,
-  decodedBytes: 192 * 1024 * 1024,
-  packageBytes: 256 * 1024 * 1024,
+  fileBytes: 180 * 1024 * 1024,
+  audioSec: 600,
+  decodedBytes: 384 * 1024 * 1024,
+  packageBytes: 384 * 1024 * 1024,
   files: 128,
   projectSec: 600,
 };

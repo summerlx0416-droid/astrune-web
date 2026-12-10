@@ -12,7 +12,7 @@ export interface CategoryPageInput {
   /** The preset's keys, drawn as a legend of numbered buttons over keyboard letters. */
   keyLegend?: {label: string; pitch: number}[];
 }
-const MAX_INPUT = 2 * 1024 * 1024, MAX_OUTPUT = 8 * 1024 * 1024;
+const MAX_INPUT = 4 * 1024 * 1024, MAX_OUTPUT = 16 * 1024 * 1024;
 let active = false;
 const cancelled = () => new DOMException('Cancelled', 'AbortError');
 
@@ -23,7 +23,7 @@ function fixedInput(input: CategoryPageInput): CategoryPageInput {
   const doc = input.document;
   if (!doc || !Array.isArray(doc.notes) || input.kind === 'guzheng' && !doc.notes.length || doc.notes.length > 5000 ||
     !Array.isArray(doc.voices) || doc.voices.length < 1 || doc.voices.length > 8 ||
-    !Number.isFinite(doc.durationSec) || doc.durationSec <= 0 || doc.durationSec > 300) throw Error('分类谱面支持5分钟内、最多5000个音符和8个声部；古筝谱需要已有音符。');
+    !Number.isFinite(doc.durationSec) || doc.durationSec <= 0 || doc.durationSec > 600) throw Error('分类谱面支持10分钟内、最多5000个音符和8个声部；古筝谱需要已有音符。');
   if (input.kind === 'game' && (!Array.isArray(input.keyRows) || !input.keyRows.length || input.keyRows.length > 5000)) throw Error('按键谱需要1至5000个完整映射事件。');
   let encoded: string;
   try {encoded = JSON.stringify(input);} catch {throw Error('分类谱面输入无法读取。');}
@@ -56,7 +56,7 @@ export async function renderCategoryPages(input: CategoryPageInput, signal?: Abo
       const cleanup = () => {worker?.terminate(); clearTimeout(timer); signal?.removeEventListener('abort', cancel);};
       const fail = (error: Error) => {if (settled) return; settled = true; cleanup(); reject(error);};
       const cancel = () => fail(cancelled());
-      const timer = setTimeout(() => fail(Error('分类谱面生成超过30秒，请缩短片段重试。')), 30000);
+      const timer = setTimeout(() => fail(Error('分类谱面生成超过90秒，请缩短片段重试。')), 90000);
       try {worker = new Worker(new URL('./category-pages-worker.ts', import.meta.url), {type: 'module', name: 'astrune-category-pages'});}
       catch {fail(Error('浏览器无法启动本机分类谱面处理器。')); return;}
       signal?.addEventListener('abort', cancel, {once: true});
@@ -69,7 +69,7 @@ export async function renderCategoryPages(input: CategoryPageInput, signal?: Abo
           const value = message as {type?: unknown; pages?: unknown; message?: unknown};
           if (value.type === 'error' && Object.keys(value).sort().join(',') === 'message,type' && typeof value.message === 'string') throw Error(value.message.slice(0, 1000));
           if (value.type !== 'done' || Object.keys(value).sort().join(',') !== 'pages,type' ||
-            !Array.isArray(value.pages) || value.pages.length < 1 || value.pages.length > 32) throw Error('分类谱面返回了无效页面。');
+            !Array.isArray(value.pages) || value.pages.length < 1 || value.pages.length > 64) throw Error('分类谱面返回了无效页面。');
           let bytes = 0, sanitizedBytes = 0;
           const pages = value.pages.map((page: unknown, index) => {
             if (typeof page !== 'string' || (bytes += new TextEncoder().encode(page).length) > MAX_OUTPUT) throw Error('分类谱面超过8 MiB，未返回部分页面。');

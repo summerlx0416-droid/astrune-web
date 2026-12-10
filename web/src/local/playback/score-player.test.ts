@@ -1,5 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {ringUntilRepeat, ScorePlayer, type ScorePlaybackInput} from './score-player';
+import {ringUntilRepeat, scoreMasterGain, scoreVoiceParameters, ScorePlayer, type ScorePlaybackInput} from './score-player';
 
 interface MockOscillatorRecord {
   type: OscillatorType;
@@ -172,15 +172,36 @@ describe('ScorePlayer and ringUntilRepeat', () => {
 
   it('validates score input parameters and publishes clean error state on failure', async () => {
     const player = new ScorePlayer();
-    await expect(player.play({kind: 'piano', durationSec: 2, events: []})).rejects.toThrow('1至5000个音符');
+    await expect(player.play({kind: 'piano', durationSec: 2, events: []})).rejects.toThrow('1至12000个音符');
     expect(player.snapshot.playing).toBe(false);
-    expect(player.snapshot.error).toContain('1至5000个音符');
+    expect(player.snapshot.error).toContain('1至12000个音符');
 
     await expect(player.play({kind: 'piano', durationSec: 1, events: [{pitch: 60, startSec: .8, durationSec: .5}]})).rejects.toThrow('超出固定乐谱时长');
     await expect(player.play({kind: 'piano', durationSec: 2, events: [{pitch: 128, startSec: 0, durationSec: .5}]})).rejects.toThrow('0至127');
 
     const denseChord = Array.from({length: 33}, (_, i) => ({pitch: 40 + i, startSec: 0, durationSec: .5}));
     await expect(player.play({kind: 'piano', durationSec: 2, events: denseChord})).rejects.toThrow('超过32音');
+    await player.dispose();
+  });
+
+  it('supports >180s full-song scores up to 600s and balances bass vs melody register gain', async () => {
+    expect(scoreMasterGain(12)).toBeGreaterThan(0.18);
+    const lowBass = scoreVoiceParameters(36, 0.8, 0, 'piano');
+    const vocalLead = scoreVoiceParameters(67, 0.8, 0, 'piano');
+    expect(vocalLead.amplitude).toBeGreaterThan(lowBass.amplitude * 1.5);
+    expect(vocalLead.cutoffHz).toBeGreaterThan(lowBass.cutoffHz);
+
+    const player = new ScorePlayer();
+    await player.play({
+      kind: 'piano',
+      durationSec: 185.5,
+      events: [
+        {pitch: 43, startSec: 0, durationSec: 0.8, velocity: 0.75},
+        {pitch: 67, startSec: 180.2, durationSec: 0.6, velocity: 0.85},
+      ],
+    });
+    expect(player.snapshot.playing).toBe(true);
+    expect(player.snapshot.durationSec).toBe(185.5);
     await player.dispose();
   });
 

@@ -39,7 +39,7 @@
       <a href="docs/readme/01-waveform-transcribe.jpg">
         <img src="docs/readme/01-waveform-transcribe.jpg" alt="铜尺波形选段与端侧自动扒谱" width="100%" />
       </a>
-      <p><strong>01 · 铜尺波形选段与端侧自动扒谱</strong><br />导入本机音频后可视化试听并拖动黄铜手柄框选片段（单次最长 180 秒），一键在浏览器内提取音高与节奏，自动保留原始扒谱快照以便回退对照。</p>
+      <p><strong>01 · 铜尺波形选段与端侧自动扒谱</strong><br />导入本机音频后可视化试听并拖动黄铜手柄框选片段（单次最长 600 秒，支持立体声中置人声聚焦），一键在浏览器内提取音高与节奏，自动保留原始扒谱快照以便回退对照。</p>
     </td>
     <td width="50%" valign="top">
       <a href="docs/readme/02-noteroll-proofread.jpg">
@@ -59,7 +59,7 @@
       <a href="docs/readme/04-piano-grand-staff.jpg">
         <img src="docs/readme/04-piano-grand-staff.jpg" alt="钢琴高低音双谱表与多格式导出" width="100%" />
       </a>
-      <p><strong>04 · 钢琴高低音双谱表与多格式导出</strong><br />本地实时排版标准高低音五线谱，支持点按任意小节定位试听、`0.5×–1.25×` 倍速与节拍器跟练，可导出 <code>MIDI</code>、<code>MusicXML</code>、<code>SVG</code> 谱包及高清打印 <code>PDF</code>。</p>
+      <p><strong>04 · 钢琴高低音双谱表与多格式导出</strong><br />本地实时排版标准高低音五线谱，支持点按任意小节定位试听、`0.5×–1.25×` 倍速与节拍器跟练，可导出 <code>192 kbps MP3</code>、<code>MIDI</code>、<code>MusicXML</code>、<code>SVG</code> 谱包及高清打印 <code>PDF</code>。</p>
     </td>
   </tr>
 </table>
@@ -95,10 +95,10 @@
 
 | 维度 | 支持范围与说明 |
 | :--- | :--- |
-| **输入媒体** | 本机 `MP3`、`WAV` 等常见音频（单文件上限 `64 MiB` / `300 秒`，单次选段转录最长 `180 秒`）、标准 `MIDI (.mid)`，以及通过内置 **MP4 转 MP3** 工具从本地视频提取音频 |
+| **输入媒体** | 本机 `MP3`、`WAV`、`FLAC` 等常见音频（单文件上限 `128 MiB` / `600 秒`，单次选段转录最长 `600 秒`）、标准 `MIDI (.mid)`，以及通过内置 **MP4 转 MP3** 工具从本地视频提取音频 |
 | **音符校订** | 保留原始转录只读基线；支持创建可编辑校订副本，在音符卷帘中逐音修改音高（`MIDI 0–127`）、起止时值、力度、声部与批量升降八度，支持撤销 / 重做与原曲对照 |
 | **目标谱面** | **游戏谱**（原神风物之诗琴 21 键、镜花之琴 21 键、光·遇 15 键）、**钢琴谱**（高低音双谱表，可调分界音）、**古筝谱**（21 弦五声音阶简谱与拨弦草稿） |
-| **导出与备份** | 标准 `MIDI (.mid)`、`MusicXML (.musicxml)`（可导入 MuseScore / Dorico / Sibelius）、完整 `SVG` 矢量谱包（`.zip`）、浏览器排版打印 / 另存 `PDF`、全量工程备份包（`.zip`） |
+| **导出与备份** | `192 kbps` 立体声试听 `MP3 (.mp3)`、标准 `MIDI (.mid)`、`MusicXML (.musicxml)`（可导入 MuseScore / Dorico / Sibelius）、完整 `SVG` 矢量谱包（`.zip`）、浏览器排版打印 / 另存 `PDF`、全量工程备份包（`.zip`） |
 | **隐私与存储** | `serverProcessing: false`、`serverStorage: false`；音频解码、AI 转谱、排谱与存储均在本地浏览器 `IndexedDB` 完成，无需注册登录 |
 | **界面语言** | 简体中文、English、Español |
 

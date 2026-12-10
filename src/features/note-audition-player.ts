@@ -187,7 +187,7 @@ export class NoteAuditionPlayer {
     const document = binding.document;
     const startSec = kind === 'whole' || this.engine.position >= document.durationSec ? 0 : this.engine.position;
     const endSec = kind === 'whole' ? document.durationSec : Math.min(document.durationSec, startSec + 30);
-    assert(endSec > startSec && endSec - startSec <= 180, '完整试听最多3分钟；较长文档请分段试听', 'limit_exceeded');
+    assert(endSec > startSec && endSec - startSec <= 600, '完整试听最多10分钟；较长文档请分段试听', 'limit_exceeded');
     this.cancel();
     this.stopOtherPreview();
     const token = this.generation, abort = new AbortController(), mode = view.mode;

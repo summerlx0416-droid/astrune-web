@@ -10,10 +10,11 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 let seoContent: Awaited<ReturnType<typeof generateSeoContent>>;
 
 const runtimeGroups = [
+  {name:'transcription', version:'basic-pitch-0.4.0-ort-1.31.1-v3', required:['worker.mjs','postprocess.mjs','runtime-manifest.json']},
   {name:'transcription', version:'basic-pitch-0.4.0-ort-1.31.1-v2', required:['worker.mjs','postprocess.mjs','runtime-manifest.json']},
   {name:'transcription', version:'basic-pitch-0.4.0-ort-1.31.1', required:['worker.mjs','postprocess.mjs','nmp.onnx',
     'ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm','runtime-manifest.json','BasicPitch-LICENSE','BasicPitch-NOTICE','ORT-LICENSE','ORT-ThirdPartyNotices.txt']},
-  {name:'media', version:'lamejs-1.2.1-15d285e2587b3bdb', required:['encoder-worker.js','lame.min.js','LICENSE',
+  {name:'media', version:'lamejs-1.2.1-15d285e2587b3bdb', required:['encoder-worker.js','encoder-worker-v2.js','lame.min.js','LICENSE',
     'NOTICE.txt','COPYING','COPYING.LESSER','COPYING.GPLv3','lamejs-1.2.1-source.tgz']},
   {name:'exports', version:'verovio-6.3.0-425dd7b6', required:['verovio-module.mjs','verovio.mjs',
     'COPYING','COPYING.LESSER','FONT-AND-VENDOR-NOTICES.txt','verovio-source-425dd7b6.tar.gz',

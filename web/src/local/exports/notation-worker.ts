@@ -9,7 +9,7 @@ port.onmessage = async (event: MessageEvent<{document: NoteDocument; options: Mu
   started = true; let toolkit: {destroy(): void} | undefined;
   try {
     const written = serializeMusicXml(event.data.document, event.data.options);
-    if (new TextEncoder().encode(written.xml).length > 512 * 1024 || written.manifest.measureCount > 512) throw Error('谱面过长，请缩短片段或减少音符后重试。');
+    if (new TextEncoder().encode(written.xml).length > 4 * 1024 * 1024 || written.manifest.measureCount > 1024) throw Error('谱面过长，请缩短片段或减少音符后重试。');
     const [module, proxy] = await Promise.all([import(/* @vite-ignore */ runtime + 'verovio-module.mjs'), import(/* @vite-ignore */ runtime + 'verovio.mjs')]);
     const engine = await module.default();
     const vrv = new proxy.VerovioToolkit(engine); toolkit = vrv;
@@ -20,13 +20,13 @@ port.onmessage = async (event: MessageEvent<{document: NoteDocument; options: Mu
       smuflTextFont: 'none', fontTextLiberation: false, svgViewBox: true, footer: 'none'});
     if (!vrv.loadData(written.xml)) throw Error('本机谱面引擎无法读取当前谱面。');
     const count = vrv.getPageCount();
-    if (!Number.isSafeInteger(count) || count < 1 || count > 32) throw Error('本机谱面最多支持 32 页，请缩短片段后重试。');
+    if (!Number.isSafeInteger(count) || count < 1 || count > 64) throw Error('本机谱面最多支持 64 页，请缩短片段后重试。');
     const pages: string[] = []; let bytes = 0;
     for (let page = 1; page <= count; page++) {
       const svg: unknown = vrv.renderToSVG(page, false);
       if (typeof svg !== 'string') throw Error('本机谱面引擎返回无效页面。');
       bytes += new TextEncoder().encode(svg).length;
-      if (bytes > 8 * 1024 * 1024) throw Error('本机谱面结果过大，请缩短片段后重试。');
+      if (bytes > 16 * 1024 * 1024) throw Error('本机谱面结果过大，请缩短片段后重试。');
       pages.push(svg);
     }
     vrv.destroy(); toolkit = undefined;

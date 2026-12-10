@@ -2,11 +2,11 @@ import type { Project } from '../domain/model';
 import type { NoteDocument } from './types';
 
 export const TRANSCRIPTION_MIME = 'application/vnd.shengxu.transcription+zip';
-export const TRANSCRIPTION_LIMITS = { artifactBytes: 64 * 1024 * 1024, rangeSec: 300, durationSec: 180, timeEpsilon: 1e-9 } as const;
+export const TRANSCRIPTION_LIMITS = { artifactBytes: 64 * 1024 * 1024, rangeSec: 600, durationSec: 600, timeEpsilon: 1e-9 } as const;
 export interface TranscriptionRecord {
   format: 'shengxu-transcription/1' | 'shengxu-browser-transcription/1';
   backendId: 'basic-pitch-onnx' | 'basic-pitch-onnx-web';
-  backendVersion: '0.4.0' | '0.4.0-web1' | '0.4.0-web2';
+  backendVersion: '0.4.0' | '0.4.0-web1' | '0.4.0-web2' | '0.4.0-web3';
   weightsSha256: string;
   workerSha256: string;
   runtimeLockSha256: string;
@@ -50,7 +50,7 @@ export function parseTranscriptionRecord(input: unknown): TranscriptionRecord {
   const p = 'transcriptionImport', r = object(input, p);
   keys(r, ['format', 'backendId', 'backendVersion', 'weightsSha256', 'workerSha256', 'runtimeLockSha256', 'sourceAssetId', 'sourceSha256', 'rangeStartSec', 'rangeEndSec', 'pcm', 'artifactAssetId', 'artifactSha256', 'parameters'], p);
   const browser = r.format === 'shengxu-browser-transcription/1';
-  if (browser ? r.backendId !== 'basic-pitch-onnx-web' || !['0.4.0-web1', '0.4.0-web2'].includes(String(r.backendVersion)) :
+  if (browser ? r.backendId !== 'basic-pitch-onnx-web' || !['0.4.0-web1', '0.4.0-web2', '0.4.0-web3'].includes(String(r.backendVersion)) :
       r.format !== 'shengxu-transcription/1' || r.backendId !== 'basic-pitch-onnx' || r.backendVersion !== '0.4.0') bad(p, 'Unsupported transcription format/backend/version');
   if(browser && r.weightsSha256 !== '2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec') bad(p, 'Unapproved browser model');
   for (const k of ['weightsSha256', 'workerSha256', 'runtimeLockSha256', 'sourceSha256', 'artifactSha256']) hash(r[k], `${p}.${k}`);
@@ -58,7 +58,7 @@ export function parseTranscriptionRecord(input: unknown): TranscriptionRecord {
   if (r.sourceAssetId === r.artifactAssetId) bad(p, 'Source audio and artifact must be distinct assets');
   number(r.rangeStartSec, 0, TRANSCRIPTION_LIMITS.rangeSec, `${p}.rangeStartSec`);
   number(r.rangeEndSec, 0, TRANSCRIPTION_LIMITS.rangeSec, `${p}.rangeEndSec`);
-  if (Number(r.rangeEndSec) <= Number(r.rangeStartSec) || Number(r.rangeEndSec) - Number(r.rangeStartSec) > TRANSCRIPTION_LIMITS.durationSec + TRANSCRIPTION_LIMITS.timeEpsilon) bad(p, 'Source range must span >0 and at most 180 seconds');
+  if (Number(r.rangeEndSec) <= Number(r.rangeStartSec) || Number(r.rangeEndSec) - Number(r.rangeStartSec) > TRANSCRIPTION_LIMITS.durationSec + TRANSCRIPTION_LIMITS.timeEpsilon) bad(p, 'Source range must span >0 and at most 600 seconds');
   const pcm = object(r.pcm, `${p}.pcm`); keys(pcm, ['sha256', 'sampleRate', 'channels', 'frames'], `${p}.pcm`);
   hash(pcm.sha256, `${p}.pcm.sha256`);
   number(pcm.sampleRate, 8000, 192000, `${p}.pcm.sampleRate`, true);

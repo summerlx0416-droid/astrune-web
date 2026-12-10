@@ -40,7 +40,7 @@ import type { ScoreEngineStatus } from "../../../desktop/score-render-port";
 import { LocalDownloads } from "./downloads";
 import { chooseLocalFile, audioMetadata } from "./file-choice";
 import { BROWSER_RUNTIME_IDENTITY } from "./runtime-identity";
-import { prepareTranscriptionPcm } from "./transcription/prepare";
+import { prepareTranscriptionPcm, type TranscriptionFocusMode } from "./transcription/prepare";
 
 const LOCAL_LIBRARY = "visitor-browser-indexeddb";
 const terminal = new Set(["completed", "failed", "cancelled", "interrupted"]);
@@ -180,8 +180,8 @@ export class BrowserWorkbenchController extends WorkbenchController {
     assert(!this.intakeBusy, "正在读取来源，请稍候");
     assert(
       file.size > 0 &&
-        file.size <= (kind === "midi" ? 1024 * 1024 : 64 * 1024 * 1024),
-      kind === "midi" ? "MIDI 文件须在1 MiB以内。" : "音频文件须在64 MiB以内。",
+        file.size <= (kind === "midi" ? 1024 * 1024 : 128 * 1024 * 1024),
+      kind === "midi" ? "MIDI 文件须在1 MiB以内。" : "音频文件须在128 MiB以内。",
     );
     const id = uid(),
       hash = await sha256(file),
@@ -308,7 +308,7 @@ export class BrowserWorkbenchController extends WorkbenchController {
     const value: NoteBackendStatus = {
       state: supported ? "ready" : "unavailable",
       backend_id: "basic-pitch-onnx-web",
-      version: "0.4.0-web2",
+      version: "0.4.0-web3",
       ...(!supported ? { reason: "当前浏览器不支持本机转录" } : {}),
     };
     this.patch({ noteBackend: value });
@@ -318,6 +318,7 @@ export class BrowserWorkbenchController extends WorkbenchController {
     assetId: string,
     startSec: number,
     endSec: number,
+    focusMode: TranscriptionFocusMode = "vocal-focus",
   ): Promise<NoteTranscriptionSession | undefined> {
     assert(!this.inference, "本机已有转录任务，请先取消或等待完成");
     const project = this.state.project,
@@ -332,15 +333,15 @@ export class BrowserWorkbenchController extends WorkbenchController {
         startSec >= 0 &&
         endSec > startSec &&
         endSec <= buffer.duration &&
-        endSec - startSec <= 180,
-      "转录片段须在原音频内，最多180秒",
+        endSec - startSec <= 600,
+      "转录片段须在原音频内，最多600秒",
     );
     const from = sourceFrameAt(startSec, buffer.sampleRate, "start"),
       to = sourceFrameAt(endSec, buffer.sampleRate, "end");
     assert(
       to > from &&
         to <= buffer.length &&
-        (to - from) / buffer.sampleRate <= 180,
+        (to - from) / buffer.sampleRate <= 600,
       "请稍微缩短转录选区",
     );
     const abort = new AbortController();
@@ -376,10 +377,11 @@ export class BrowserWorkbenchController extends WorkbenchController {
         rangeStartSec: from / buffer.sampleRate,
         rangeEndSec: to / buffer.sampleRate,
         backendId: "basic-pitch-onnx-web",
-        backendVersion: "0.4.0-web2",
+        backendVersion: "0.4.0-web3",
         backendIdentity: BROWSER_RUNTIME_IDENTITY,
         rawRevisionId,
         rawDocumentId,
+        focusMode,
       });
       const token = uid();
       let session: NoteTranscriptionSession = {
@@ -399,6 +401,7 @@ export class BrowserWorkbenchController extends WorkbenchController {
       this.patch({ noteTranscription: session, error: "" });
       const frames = to - from, durationSec = frames / buffer.sampleRate;
       const samples = await prepareTranscriptionPcm(buffer, from, to, {
+        mode: focusMode,
         signal: abort.signal,
         onProgress: fraction => {
           assert(same(), "工程、分支或版本已变化，未采用转录结果");
@@ -463,7 +466,7 @@ export class BrowserWorkbenchController extends WorkbenchController {
         record: TranscriptionRecord = {
           format: "shengxu-browser-transcription/1",
           backendId: "basic-pitch-onnx-web",
-          backendVersion: "0.4.0-web2",
+          backendVersion: "0.4.0-web3",
           ...BROWSER_RUNTIME_IDENTITY,
           sourceAssetId: assetId,
           sourceSha256: asset.hash,
@@ -600,6 +603,7 @@ export class BrowserWorkbenchController extends WorkbenchController {
       session.binding.assetId,
       session.binding.rangeStartSec,
       session.binding.rangeEndSec,
+      session.binding.focusMode ?? "vocal-focus",
     );
   }
   private async importMidiFile(file: File): Promise<string> {
@@ -888,7 +892,9 @@ export class BrowserWorkbenchController extends WorkbenchController {
           id!,
         );
         const { pcm, ...metadata } = result;
-        await this.offer(
+        this.assertOutputOwner();
+        await this.downloads.add(
+          id!,
           name + "-reference.json",
           new Blob(
             [
@@ -912,7 +918,6 @@ export class BrowserWorkbenchController extends WorkbenchController {
             { type: "application/json" },
           ),
           "参考 WAV 来源",
-          id!,
         );
       });
     } finally {

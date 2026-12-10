@@ -10,7 +10,7 @@ let busy=false;
 export async function generateCategoryScore(document:NoteDocument,category:ScoreCategory,title:string,settings:CategorySettings,rawRevisionId:string,signal:AbortSignal):Promise<CategoryScore>{
   if(busy)throw Error('请先等待或取消当前生成。');
   if(signal.aborted)throw new DOMException('Cancelled','AbortError');
-  const serialized=JSON.stringify(document);if(serialized.length>2*1024*1024)throw Error('音符文档过大。');
+  const serialized=JSON.stringify(document);if(serialized.length>4*1024*1024)throw Error('音符文档过大。');
   busy=true;
   try{
     const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(serialized));
@@ -20,10 +20,10 @@ export async function generateCategoryScore(document:NoteDocument,category:Score
       const clean=()=>{worker.terminate();clearTimeout(timer);signal.removeEventListener('abort',cancel);};
       const fail=(e:Error)=>{if(settled)return;settled=true;clean();reject(e);};
       const cancel=()=>fail(new DOMException('Cancelled','AbortError'));
-      const timer=setTimeout(()=>fail(Error('生成超时，请缩短片段。')),30000);
+      const timer=setTimeout(()=>fail(Error('生成超时，请缩短片段。')),60000);
       signal.addEventListener('abort',cancel,{once:true});worker.onerror=()=>fail(Error('本机乐谱生成失败。'));worker.onmessageerror=()=>fail(Error('乐谱结果无法读取。'));
       worker.onmessage=(e:MessageEvent<{error?:string;result?:CategoryDraft}>)=>{if(settled)return;try{if(e.data.error)throw Error(e.data.error);const r=e.data.result;
-        if(!r||r.format!=='astrune-category-score/1'||r.category!==category||r.sourceDocumentId!==document.id||r.mappings.length!==document.notes.length||JSON.stringify(r).length>6*1024*1024)throw Error('派生乐谱结果无效。');
+        if(!r||r.format!=='astrune-category-score/1'||r.category!==category||r.sourceDocumentId!==document.id||r.mappings.length!==document.notes.length||JSON.stringify(r).length>12*1024*1024)throw Error('派生乐谱结果无效。');
         parseNoteDocument(r.document);settled=true;clean();resolve(r);
       }catch(error){fail(error instanceof Error?error:Error('乐谱结果无效。'));}};
       if(signal.aborted){cancel();return;}try{worker.postMessage({document,category,title,settings,rawRevisionId});}catch{fail(Error('乐谱输入无法传递。'));}

@@ -53,7 +53,7 @@ export async function finishScorePages(pages: readonly string[], category: Score
     output.appendChild(domain);
     const safe = sanitizeNotationSvg(new XMLSerializer().serializeToString(output), `folio${index + 1}_`);
     totalBytes += new TextEncoder().encode(safe).length;
-    if (totalBytes > 8 * 1024 * 1024) throw Error('谱面超过8 MiB，请缩短片段。');
+    if (totalBytes > 16 * 1024 * 1024) throw Error('谱面超过16 MiB，请缩短片段。');
     return safe;
   });
   if(!framed.length)return framed;

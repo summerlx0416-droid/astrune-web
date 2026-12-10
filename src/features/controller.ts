@@ -98,6 +98,7 @@ export interface NoteTranscriptionBinding {
   backendId: string; backendVersion: string;
   backendIdentity?: Readonly<{ weightsSha256: string; workerSha256: string; runtimeLockSha256: string }>;
   requestId?: string; rawRevisionId?: string; rawDocumentId?: string;
+  focusMode?: "full" | "vocal-focus";
 }
 export interface NoteTranscriptionSession {
   token: string;
@@ -285,7 +286,7 @@ export class WorkbenchController {
     busy: false,
     exporting: false,
     projects: [],
-    importLimits: { fileMiB: 64, audioSec: 300 },
+    importLimits: { fileMiB: 128, audioSec: 600 },
     library: { items: [], total: 0, generation: 0 },
     desktopStatus: null,
     canUndo: false,
@@ -359,12 +360,12 @@ export class WorkbenchController {
     if (
       !Number.isFinite(limits.fileMiB) ||
       limits.fileMiB < 1 ||
-      limits.fileMiB > 64 ||
+      limits.fileMiB > 128 ||
       !Number.isFinite(limits.audioSec) ||
       limits.audioSec < 1 ||
-      limits.audioSec > 300
+      limits.audioSec > 600
     ) {
-      this.report("导入上限需为 1–64 MiB、1–300 秒");
+      this.report("导入上限需为 1–128 MiB、1–600 秒");
       return;
     }
     this.patch({ importLimits: limits });
@@ -1278,7 +1279,7 @@ export class WorkbenchController {
       await this.refreshNoteTranscription();
     });
   }
-  async startNoteTranscription(assetId: string, startSec: number, endSec: number): Promise<NoteTranscriptionSession | undefined> {
+  async startNoteTranscription(assetId: string, startSec: number, endSec: number, _focusMode?: "full" | "vocal-focus"): Promise<NoteTranscriptionSession | undefined> {
     const selected = this.state.project, epoch = this.nativeViewEpoch;
     const original = selected ? Object.freeze({ projectId: selected.id, branchId: selected.activeBranchId, generation: selected.version }) : null;
     let submitted: NoteTranscriptionSession | undefined;
@@ -1287,11 +1288,11 @@ export class WorkbenchController {
       const asset = selected.assets[assetId];
       assert(asset?.kind === "audio", "请选择当前工程的原音频");
       assert(Number.isFinite(startSec) && Number.isFinite(endSec) && startSec >= 0 && endSec > startSec &&
-        endSec <= asset.durationSec && endSec - startSec <= 180, "转录片段须在原音频内，时长大于0且最多180秒");
+        endSec <= asset.durationSec && endSec - startSec <= 600, "转录片段须在原音频内，时长大于0且最多600秒");
       const actualStart = sourceFrameAt(startSec, asset.sampleRate, "start") / asset.sampleRate,
         actualEnd = sourceFrameAt(endSec, asset.sampleRate, "end") / asset.sampleRate;
-      assert(actualEnd <= asset.durationSec + 1e-9 && actualEnd > actualStart && actualEnd - actualStart <= 180,
-        "按采样格规范化后的片段须在原音频内且最多180秒，请稍微缩短选区");
+      assert(actualEnd <= asset.durationSec + 1e-9 && actualEnd > actualStart && actualEnd - actualStart <= 600,
+        "按采样格规范化后的片段须在原音频内且最多600秒，请稍微缩短选区");
       const active = this.state.noteTranscription;
       assert(!active || active.binding.projectId !== original.projectId || ["completed", "failed", "cancelled", "interrupted"].includes(active.job.status),
         "当前工程已有转录任务，请先取消或等待完成", "conflict");
@@ -1923,9 +1924,9 @@ export class WorkbenchController {
       current.documentId === view.documentId && current.documentContent === view.documentContent && current.epoch === view.epoch;
   }
   private noteReferenceRange(duration: number, start: number, end: number): void {
-    assert(Number.isFinite(start) && Number.isFinite(end) && start >= 0 && end > start && end <= duration && end - start <= 180 &&
-      Math.round(end * 48000) > Math.round(start * 48000) && Math.round(end * 48000) - Math.round(start * 48000) <= 8640000,
-      "参考 WAV 范围须在文档内、大于0且最多180秒，并至少包含一个48kHz采样帧");
+    assert(Number.isFinite(start) && Number.isFinite(end) && start >= 0 && end > start && end <= duration && end - start <= 600 &&
+      Math.round(end * 48000) > Math.round(start * 48000) && Math.round(end * 48000) - Math.round(start * 48000) <= 28800000,
+      "参考 WAV 范围须在文档内、大于0且最多600秒，并至少包含一个48kHz采样帧");
   }
   private noteReferenceBindingFromJob(job: NoteReferenceExportJob, project: Project): NoteReferenceExportBinding {
     const id = (value: unknown) => typeof value === "string" && /^[A-Za-z0-9-]{1,100}$/.test(value);

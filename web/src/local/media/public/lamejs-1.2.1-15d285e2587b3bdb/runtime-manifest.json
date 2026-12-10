@@ -17,21 +17,6 @@
       "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
     },
     {
-      "path": "web/src/local/media/public/lamejs-1.2.1-15d285e2587b3bdb/encoder-worker.js",
-      "bytes": 2101,
-      "sha256": "03ab10ec7cf5a8611f693b2b4fdf4dd770b3ea523a98de9a0e52f78a75924114"
-    },
-    {
-      "path": "web/src/local/media/public/lamejs-1.2.1-15d285e2587b3bdb/lame.min.js",
-      "bytes": 156043,
-      "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4"
-    },
-    {
-      "path": "web/src/local/media/public/lamejs-1.2.1-15d285e2587b3bdb/lamejs-1.2.1-source.tgz",
-      "bytes": 3071027,
-      "sha256": "d8d099ef788808c15bc9b4a407dd23ae935feb1152e6bb0efdcd24e3e91c2a2d"
-    },
-    {
       "path": "web/src/local/media/public/lamejs-1.2.1-15d285e2587b3bdb/LICENSE",
       "bytes": 424,
       "sha256": "cd144ca132e3842b01f5ed2d6f3a32141e24a1cc15e115aa5f19a2294ce0a379"
@@ -45,6 +30,26 @@
       "path": "web/src/local/media/public/lamejs-1.2.1-15d285e2587b3bdb/UPSTREAM-LICENSE",
       "bytes": 402,
       "sha256": "f82dd287e599529b6340ab35c47b69c365eae279b450d906758e58289bb5ae27"
+    },
+    {
+      "path": "web/src/local/media/public/lamejs-1.2.1-15d285e2587b3bdb/encoder-worker-v2.js",
+      "bytes": 2102,
+      "sha256": "68fb5432876f187bcdb68fdb1d95c67df711fa202298713465d7ee5207c1c681"
+    },
+    {
+      "path": "web/src/local/media/public/lamejs-1.2.1-15d285e2587b3bdb/encoder-worker.js",
+      "bytes": 2101,
+      "sha256": "03ab10ec7cf5a8611f693b2b4fdf4dd770b3ea523a98de9a0e52f78a75924114"
+    },
+    {
+      "path": "web/src/local/media/public/lamejs-1.2.1-15d285e2587b3bdb/lame.min.js",
+      "bytes": 156043,
+      "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4"
+    },
+    {
+      "path": "web/src/local/media/public/lamejs-1.2.1-15d285e2587b3bdb/lamejs-1.2.1-source.tgz",
+      "bytes": 3071027,
+      "sha256": "d8d099ef788808c15bc9b4a407dd23ae935feb1152e6bb0efdcd24e3e91c2a2d"
     }
   ]
 }

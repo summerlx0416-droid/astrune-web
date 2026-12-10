@@ -33,9 +33,9 @@ export async function audioMetadata(file: File): Promise<number> {
         clearTimeout(timer);
         Number.isFinite(audio.duration) &&
         audio.duration > 0 &&
-        audio.duration <= 300
+        audio.duration <= 600
           ? resolve(audio.duration)
-          : reject(new Error("音频时长无效或超过300秒。"));
+          : reject(new Error("音频时长无效或超过600秒。"));
       };
       audio.onerror = () => {
         clearTimeout(timer);

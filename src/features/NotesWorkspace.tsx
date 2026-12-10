@@ -80,6 +80,7 @@ export function NotesWorkspace({project,controller,position,showArrangements=tru
   const [audioId,setAudioId]=useState('');
   const [rangeStart,setRangeStart]=useState('0');
   const [rangeEnd,setRangeEnd]=useState('');
+  const [vocalFocus,setVocalFocus]=useState(true);
   const [message,setMessage]=useState('');
   const [localBusy,setBusy]=useState(false);
   const [cancelling,setCancelling]=useState(false);
@@ -111,8 +112,9 @@ export function NotesWorkspace({project,controller,position,showArrangements=tru
   const rawIdentity=noteRaw.map(r=>r.id).join(',');
   const selectedRaw=noteRaw.find(r=>r.id===noteRawId),selectedSource=selectedRaw?.composition.noteDocument?.source;
   const audioAssets=Object.values(project.assets).filter(a=>a.kind==='audio'),audio=audioAssets.find(a=>a.id===audioId);
+  const maxTranscribeSec=localBrowser?600:180;
   let actualRange:{startSec:number;endSec:number}|null=null;
-  if(audio&&rangeStart.trim()&&rangeEnd.trim())try{const start=Number(rangeStart),end=Number(rangeEnd);if(end>start&&start>=0&&end<=audio.durationSec){const startSec=sourceFrameAt(start,audio.sampleRate,'start')/audio.sampleRate,endSec=sourceFrameAt(end,audio.sampleRate,'end')/audio.sampleRate;if(endSec>startSec&&endSec<=audio.durationSec+1e-9&&endSec-startSec<=180)actualRange={startSec,endSec};}}catch{/* Invalid input stays editable; submission performs the same strict check. */}
+  if(audio&&rangeStart.trim()&&rangeEnd.trim())try{const start=Number(rangeStart),end=Number(rangeEnd);if(end>start&&start>=0&&end<=audio.durationSec){const startSec=sourceFrameAt(start,audio.sampleRate,'start')/audio.sampleRate,endSec=sourceFrameAt(end,audio.sampleRate,'end')/audio.sampleRate;if(endSec>startSec&&endSec<=audio.durationSec+1e-9&&endSec-startSec<=maxTranscribeSec)actualRange={startSec,endSec};}}catch{/* Invalid input stays editable; submission performs the same strict check. */}
   const backend=controller.state.noteBackend;
   const session=controller.state.noteTranscription?.binding.projectId===project.id?controller.state.noteTranscription:null;
   const history=controller.state.noteTranscriptionHistory?.projectId===project.id?controller.state.noteTranscriptionHistory:null;
@@ -132,9 +134,10 @@ export function NotesWorkspace({project,controller,position,showArrangements=tru
   const retention=reference?controller.getNoteReferenceRetentionState(reference.job.job_id):null;
   const activeReference=!!reference&&!['completed','failed','cancelled','interrupted'].includes(reference.job.status);
   const referenceStartSec=referenceStart.trim()?Number(referenceStart):NaN,referenceEndSec=referenceEnd.trim()?Number(referenceEnd):NaN;
+  const maxRefSec=localBrowser?600:180;
   const referenceIssue=!doc?'请先创建或校订音符文档':!Number.isFinite(referenceStartSec)||!Number.isFinite(referenceEndSec)?'请填写参考 WAV 的开始与结束秒数':
-    referenceStartSec<0||referenceEndSec<=referenceStartSec||referenceEndSec>doc.durationSec||referenceEndSec-referenceStartSec>180?'范围须在文档内、大于0且最多180秒':
-    Math.round(referenceEndSec*48000)<=Math.round(referenceStartSec*48000)||Math.round(referenceEndSec*48000)-Math.round(referenceStartSec*48000)>8640000?'范围须至少包含一个48kHz采样帧且最多180秒':'';
+    referenceStartSec<0||referenceEndSec<=referenceStartSec||referenceEndSec>doc.durationSec||referenceEndSec-referenceStartSec>maxRefSec?`范围须在文档内、大于0且最多${maxRefSec}秒`:
+    Math.round(referenceEndSec*48000)<=Math.round(referenceStartSec*48000)||Math.round(referenceEndSec*48000)-Math.round(referenceStartSec*48000)>maxRefSec*48000?`范围须至少包含一个48kHz采样帧且最多${maxRefSec}秒`:'';
   const referenceDisabled=busy||!localCapable||!!referenceIssue||controller.state.noteReferencePreparing||activeReference;
   const referenceJobNames:Record<string,string>={queued:'等待生成参考 WAV',running:'正在生成参考 WAV，文件尚未导出',cancel_requested:'正在请求取消',completed:'固定音符参考 WAV 文件已导出',failed:'参考 WAV 文件导出失败',cancelled:'参考 WAV 任务已取消',interrupted:'参考 WAV 任务已中断'};
   const scoreEngine=controller.state.scoreEngine;
@@ -147,14 +150,14 @@ export function NotesWorkspace({project,controller,position,showArrangements=tru
   const jobNames:Record<string,string>={queued:'等待转录',running:'正在转录',cancel_requested:'正在请求取消',completed:'任务已完成',failed:'转录失败',cancelled:'已取消',interrupted:'已中断'};
   useEffect(()=>{let live=true;void controller.refreshNoteBackend().catch(error=>{if(live)setMessage(error instanceof Error?error.message:String(error));});return()=>{live=false;};},[controller]);
   useEffect(()=>{if(!active)return;controller.enterNotesWorkspace();return()=>controller.leaveNotesWorkspace();},[controller,active]);
-  useEffect(()=>{const first=view!=='all'&&audioAssets.length===1?audioAssets[0]:undefined;setAudioId(first?.id??'');setRangeStart('0');setRangeEnd(first?String(Math.min(180,first.durationSec)):'');setNoteRawId(view!=='all'?noteRaw.at(-1)?.id??'':'');setMessage('');},[project.id]);
+  useEffect(()=>{const first=view!=='all'&&audioAssets.length===1?audioAssets[0]:undefined;setAudioId(first?.id??'');setRangeStart('0');setRangeEnd(first?String(Math.min(maxTranscribeSec,first.durationSec)):'');setNoteRawId(view!=='all'?noteRaw.at(-1)?.id??'':'');setMessage('');},[project.id]);
   useEffect(()=>{if(view==='all')return;setNoteRawId(previous=>noteRaw.some(r=>r.id===previous)?previous:noteRaw.at(-1)?.id??'');},[project.id,rawIdentity]);
   useEffect(()=>()=>{if(transcriptionSubmitRef.current?.projectId===project.id)transcriptionSubmitRef.current.cancelled=true;},[project.id]);
   useEffect(()=>{if(!localBrowser||!completionToken)return;const timer=setTimeout(()=>setDismissedCompletion(completionToken),1500);return()=>clearTimeout(timer);},[localBrowser,completionToken]);
   useEffect(()=>{if(controller.desktop)void controller.refreshNoteTranscriptionJobs();},[controller,project.id]);
   useEffect(()=>{void controller.refreshScoreEngine();if(controller.desktop)void controller.refreshNotationExportJobs();},[controller,project.id]);
   useEffect(()=>{setNotationState(previous=>previous.owner===notationOwner?previous:emptyNotationDraft(notationOwner));},[notationOwner]);
-  useEffect(()=>{setReferenceStart('0');setReferenceEnd(doc&&doc.durationSec>0?String(Math.min(doc.durationSec,180)):'');setReferenceBounded(false);},[project.id,project.activeBranchId,doc?.id]);
+  useEffect(()=>{setReferenceStart('0');setReferenceEnd(doc&&doc.durationSec>0?String(Math.min(doc.durationSec,maxRefSec)):'');setReferenceBounded(false);},[project.id,project.activeBranchId,doc?.id]);
   useEffect(()=>{if(controller.desktop)void controller.refreshNoteReferenceExportJobs();},[controller,project.id,project.activeBranchId,doc?.id,project.version]);
   useEffect(()=>{
     if(!controller.desktop||!reference||reference.error||!activeReference)return;
@@ -257,7 +260,7 @@ export function NotesWorkspace({project,controller,position,showArrangements=tru
     finally{if(transcriptionSubmitRef.current===submission){transcriptionSubmitRef.current=null;setTranscriptionPending(null);setBusy(false);}}
   }
   async function transcribe(){
-    await submitTranscription(async()=>{if(!rangeStart.trim()||!rangeEnd.trim())throw new Error('请填写片段开始与结束秒数');const submitted=await controller.startNoteTranscription(audioId,Number(rangeStart),Number(rangeEnd));if(!submitted&&controller.state.error)setMessage(controller.state.error);});
+    await submitTranscription(async()=>{if(!rangeStart.trim()||!rangeEnd.trim())throw new Error('请填写片段开始与结束秒数');const submitted=await controller.startNoteTranscription(audioId,Number(rangeStart),Number(rangeEnd),localBrowser&&vocalFocus?'vocal-focus':'full');if(!submitted&&controller.state.error)setMessage(controller.state.error);});
   }
   async function jobAction(action:'refresh'|'cancel'|'retry'){
     // Transcription can hold localBusy until inference finishes. Cancellation
@@ -360,10 +363,11 @@ export function NotesWorkspace({project,controller,position,showArrangements=tru
       <h3>{t("从原音频转录音符")}</h3>
       <p role="status">{localBrowser?(!backend?t("正在检查本机转录能力…"):backend.state==='ready'?t("本机转录就绪；首次使用时按需下载组件，速度取决于设备。"):t("本机转录不可用：{reason}",{reason:m(backend.reason||'尚未就绪')})):!backend?t("正在读取转录后端状态…"):backend.state==='ready'?t("转录后端可用 · {value0} {value1}",{value0:backend.backend_id,value1:backend.version}):t("转录后端不可用：{value0}",{value0:m(backend.reason||'尚未就绪')})}</p>
       {controller.desktop&&<button disabled={busy} onClick={()=>{void controller.refreshNoteBackend().catch(error=>setMessage(error instanceof Error?error.message:String(error)));}}>{t("刷新转录后端状态")}</button>}
-      <label className="field">{t("选择原音频")}<select aria-label={t("选择原音频")} value={audioId} onChange={e=>{const id=e.target.value,a=audioAssets.find(x=>x.id===id);setAudioId(id);setRangeStart('0');setRangeEnd(a?String(Math.min(180,a.durationSec)):'');}}><option value="">{t("请选择当前工程中的音频")}</option>{audioAssets.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+      <label className="field">{t("选择原音频")}<select aria-label={t("选择原音频")} value={audioId} onChange={e=>{const id=e.target.value,a=audioAssets.find(x=>x.id===id);setAudioId(id);setRangeStart('0');setRangeEnd(a?String(Math.min(maxTranscribeSec,a.durationSec)):'');}}><option value="">{t("请选择当前工程中的音频")}</option>{audioAssets.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
       <label className="field">{t("片段开始 / 秒")}<input aria-label={t("转录片段开始秒")} type="number" min="0" max={audio?.durationSec} step="0.001" value={rangeStart} onChange={e=>setRangeStart(e.target.value)}/></label>
       <label className="field">{t("片段结束 / 秒")}<input aria-label={t("转录片段结束秒")} type="number" min="0" max={audio?.durationSec} step="0.001" value={rangeEnd} onChange={e=>setRangeEnd(e.target.value)}/></label>
-      <p className="hint">{t("每次最多180秒，可选择非零起点。结果从片段的0秒记时，并保留原音频范围。限定单乐器或单人声尝试，不保证混合热歌的多乐器与全声部转录。")}</p>
+      {localBrowser&&<label className="field"><span><input type="checkbox" checked={vocalFocus} disabled={busy||activeJob} onChange={e=>setVocalFocus(e.target.checked)}/>{' '}{say('混音人声增强（抑制两侧伴奏与底鼓低频，流行歌曲推荐）','Vocal & melody focus (suppress side accompaniment & sub-bass)','Realce vocal (suprimir acompañamiento lateral y graves)')}</span></label>}
+      <p className="hint">{localBrowser?say('每次最多600秒（10分钟），默认覆盖整曲；开启“混音人声增强”可突出立体声中置主唱并抑制伴奏与底鼓干扰，独奏钢琴或指弹吉他可关闭此项以保留全频低音。','Up to 600 seconds (10 minutes), full track by default. Vocal focus highlights center lead vocals; uncheck for solo piano or guitar.','Hasta 600 segundos; el realce vocal destaca la voz principal.'):t("每次最多180秒，可选择非零起点。结果从片段的0秒记时，并保留原音频范围。限定单乐器或单人声尝试，不保证混合热歌的多乐器与全声部转录。")}</p>
       {actualRange&&<p className="hint">{t("实际采样范围：{value0}—{value1}秒；提交与保存使用这个范围。",{value0:actualRange.startSec.toFixed(6),value1:actualRange.endSec.toFixed(6)})}</p>}
       {!audioAssets.length&&<p className="hint">{t("请先把原音频导入当前工程；MIDI 与图片不会列为音频来源。")}</p>}
       <button className="primary" disabled={busy||!localCapable||backend?.state!=='ready'||!audio||!actualRange||activeJob} onClick={()=>void transcribe()}>{localBrowser?t("在本机转录所选片段"):t("固定所选片段并转录")}</button>
@@ -416,10 +420,10 @@ export function NotesWorkspace({project,controller,position,showArrangements=tru
           <option value="reference">{t("参考音色 · 随音符修改变化")}</option><option value="source" disabled={!audition?.sourceAvailable}>{t("原录音 · 保持原来的声音")}</option>
         </select></label>
         <p role="status">{t("文档位置 {value0} / {value1}  秒 · {value2}",{value0:documentTime.toFixed(3),value1:doc.durationSec.toFixed(3),value2:audition?.preparing?t("正在准备试听，可取消"):controller.engine.playing?t("正在试听"):t("已暂停")})}</p>
-        <div className="nr-actions"><button disabled={busy||!auditionBound||doc.durationSec<=0||audition.preparing} onClick={()=>void controller.playNotes('segment')}>{t("试听当前位置起30秒")}</button><button disabled={busy||!auditionBound||doc.durationSec<=0||doc.durationSec>180||audition.preparing} onClick={()=>void controller.playNotes('whole')}>{t("试听完整音符（最多3分钟）")}</button><button disabled={!auditionBound||!audition.preparing&&!controller.engine.playing} onClick={()=>controller.cancelNoteAudition()}>{t("取消生成／暂停试听")}</button><button disabled={!auditionBound} onClick={()=>controller.stop()}>{t("回到文档开头")}</button></div>
+        <div className="nr-actions"><button disabled={busy||!auditionBound||doc.durationSec<=0||audition.preparing} onClick={()=>void controller.playNotes('segment')}>{t("试听当前位置起30秒")}</button><button disabled={busy||!auditionBound||doc.durationSec<=0||doc.durationSec>600||audition.preparing} onClick={()=>void controller.playNotes('whole')}>{say('试听完整音符（最多10分钟）','Play whole document (max 10 min)','Escuchar documento completo (máx. 10 min)')}</button><button disabled={!auditionBound||!audition.preparing&&!controller.engine.playing} onClick={()=>controller.cancelNoteAudition()}>{t("取消生成／暂停试听")}</button><button disabled={!auditionBound} onClick={()=>controller.stop()}>{t("回到文档开头")}</button></div>
         <p className="hint">{t("参考音色按演奏秒、音高、力度与 CC64 基础延音发声，用于校订比对；CC67 弱音踏板保留供 MIDI／谱面导出，参考音色暂不模拟。音色不模拟钢琴、古筝或 MIDI 指定乐器。原录音不随音符修改变化。编排页的 WAV 导出保存工程音轨混音。")}</p>
         {!audition?.sourceAvailable&&<p className="hint">{m((audition?.sourceReason)??'')}</p>}
-        {doc.durationSec>180&&<p className="hint">{t("文档超过3分钟，请定位后分段试听；完整试听不会截短作品。")}</p>}
+        {doc.durationSec>600&&<p className="hint">{say('文档超过10分钟，请定位后分段试听；完整试听不会截短作品。','Over 10 minutes; seek and play 30-second segments.','Más de 10 minutos; reproduce por segmentos.')}</p>}
         {audition?.lastRange&&<p className="hint">{t("最近实际排程：{value0}  · 文档 {value1}—{value2}  秒 · 来源帧 {value3}—{value4} / {value5} Hz{value6}",{value0:audition.lastRange.mode==='source'?t("原录音"):t("参考音色"),value1:audition.lastRange.documentStartSec.toFixed(6),value2:audition.lastRange.documentEndSec.toFixed(6),value3:audition.lastRange.sourceStartFrame,value4:audition.lastRange.sourceEndFrame,value5:audition.lastRange.sampleRate,value6:audition.lastRange.silent===true?t(" · 此段参考音色为静音"):''})}</p>}
         {audition?.error&&<p role="alert" className="nr-error">{m((audition.error)??'')}</p>}
       </section>

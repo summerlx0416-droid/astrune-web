@@ -2,7 +2,7 @@ import {sanitizeNotationSvg} from './svg-safety';
 /** Call only from an explicit print action. No popup, remote page or server PDF. */
 export async function printNotationPages(pages: readonly string[], title: string,signal?:AbortSignal): Promise<void> {
   if(signal?.aborted)throw new DOMException('Cancelled','AbortError');
-  if (!Array.isArray(pages) || pages.length < 1 || pages.length > 32 || pages.reduce((bytes, page) => bytes + new TextEncoder().encode(page).length, 0) > 8 * 1024 * 1024) throw Error('本机谱面最多支持 32 页。');
+  if (!Array.isArray(pages) || pages.length < 1 || pages.length > 64 || pages.reduce((bytes, page) => bytes + new TextEncoder().encode(page).length, 0) > 16 * 1024 * 1024) throw Error('本机谱面最多支持 64 页。');
   const {watermarkImages}=await import('./score-watermark');
   const safePages = pages.map((page, index) => sanitizeNotationSvg(page, `printp${index + 1}_`,watermarkImages));
   const document = window.document, frame = document.createElement('iframe');
