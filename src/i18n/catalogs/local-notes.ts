@@ -1,6 +1,10 @@
 import type {MessageCatalog} from '../core';
 
 const messages:MessageCatalog={
+  '旧工程未记录预处理方式，请选择本次重跑模式。':['This older project did not record its preprocessing mode. Choose one for this rerun.','Este proyecto anterior no registró el preprocesamiento. Elige un modo para repetirlo.'],
+  '选择处理方式':['Choose a mode','Elegir un modo'],
+  '完整混音':['Full mix','Mezcla completa'],
+  '人声聚焦':['Vocal focus','Enfoque vocal'],
   '音频、计算与结果均留在当前浏览器，不上传服务器。工程保存在此浏览器，清除网站数据会移除；下载工程包可备份。关闭页面会中止计算。':[
     'Audio, processing and results stay in this browser and are not uploaded. Projects are saved in this browser; clearing site data removes them. Download a project package for backup. Closing the page stops processing.',
     'El audio, el procesamiento y los resultados permanecen en este navegador y no se suben al servidor. Los proyectos se guardan en este navegador; borrar los datos del sitio los elimina. Descarga un paquete del proyecto como copia de seguridad. Cerrar la página detiene el procesamiento.'

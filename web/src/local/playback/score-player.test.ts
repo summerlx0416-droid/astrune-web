@@ -172,9 +172,9 @@ describe('ScorePlayer and ringUntilRepeat', () => {
 
   it('validates score input parameters and publishes clean error state on failure', async () => {
     const player = new ScorePlayer();
-    await expect(player.play({kind: 'piano', durationSec: 2, events: []})).rejects.toThrow('1至12000个音符');
+    await expect(player.play({kind: 'piano', durationSec: 2, events: []})).rejects.toThrow('1至50000个音符');
     expect(player.snapshot.playing).toBe(false);
-    expect(player.snapshot.error).toContain('1至12000个音符');
+    expect(player.snapshot.error).toContain('1至50000个音符');
 
     await expect(player.play({kind: 'piano', durationSec: 1, events: [{pitch: 60, startSec: .8, durationSec: .5}]})).rejects.toThrow('超出固定乐谱时长');
     await expect(player.play({kind: 'piano', durationSec: 2, events: [{pitch: 128, startSec: 0, durationSec: .5}]})).rejects.toThrow('0至127');

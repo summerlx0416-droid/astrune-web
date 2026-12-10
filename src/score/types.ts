@@ -1,3 +1,6 @@
+/** Maximum performance events in one persisted note document. */
+export const MAX_PERFORMANCE_NOTES = 50_000;
+
 /** Contract owned by Root. Seconds are performance time; score ticks never replace them. */
 export interface PerformanceNote {
   id: string;

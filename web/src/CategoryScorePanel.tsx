@@ -9,7 +9,7 @@ import {TranscriptionLoading} from '../../src/features/TranscriptionLoading';
 import {GAME_PRESETS} from '../../src/score/game-presets';
 import {ScorePlayer, ringUntilRepeat} from './local/playback/score-player';
 import {publishStarCue} from './star-cue';
-import {generateCategoryScore, type CategoryScore} from './local/exports/category-score';
+import {engraveCategoryScore, generateCategoryScore, type CategoryScore} from './local/exports/category-score';
 import type {CategorySettings, ScoreCategory} from './local/exports/category-core';
 import type {LocalDownloads} from './local/downloads';
 import {CategoryIcon} from './CategoryIcons';
@@ -21,13 +21,12 @@ import {WaveformTrimmer} from './WaveformTrimmer';
 import './category-score.css';
 import './category-stage.css';
 
-interface StoredScore {binding: string; score: CategoryScore}
+interface StoredScore {binding:string; score:CategoryScore; paper:'pending'|'ready'|'failed'; paperError?:string}
 type DownloadKind = 'midi' | 'package' | 'musicxml' | 'mp3';
 const RATE_STEPS = [0.5, 0.75, 1, 1.25] as const;
 
 const errorText = (e: unknown) => e instanceof Error ? e.message : String(e);
-// Rounded down so the default end never exceeds the decoded audio length.
-const segmentEnd = (seconds: number) => String(Math.floor(Math.min(600, seconds) * 100) / 100);
+const segmentEnd = (seconds: number) => String(Math.min(600, seconds));
 
 function noteSource(project: Project): {document: NoteDocument; revisionId: string} | undefined {
   const current = working(project).noteDocument;
@@ -37,18 +36,16 @@ function noteSource(project: Project): {document: NoteDocument; revisionId: stri
 }
 
 function resolveTranscriptionOrigin(project: Project, revisionId?: string, doc?: NoteDocument): {assetId: string; rangeStartSec: number} | undefined {
-  if (doc?.source.kind === 'transcription') {
-    return {assetId: doc.source.assetId, rangeStartSec: doc.source.rangeStartSec};
+  if (doc) {
+    return doc.source.kind === 'transcription'
+      ? {assetId: doc.source.assetId, rangeStartSec: doc.source.rangeStartSec}
+      : undefined;
   }
   if (revisionId) {
     const rev = project.revisions.find(r => r.id === revisionId)?.composition.noteDocument;
     if (rev?.source.kind === 'transcription') {
       return {assetId: rev.source.assetId, rangeStartSec: rev.source.rangeStartSec};
     }
-  }
-  const latestRaw = project.revisions.filter(r => r.kind === 'snapshot' && r.composition.noteDocument?.source.kind === 'transcription').at(-1)?.composition.noteDocument;
-  if (latestRaw?.source.kind === 'transcription') {
-    return {assetId: latestRaw.source.assetId, rangeStartSec: latestRaw.source.rangeStartSec};
   }
   return undefined;
 }
@@ -132,9 +129,9 @@ export function CategoryScorePanel({
   const current = useRef({projectId: project.id, target});
   current.current = {projectId: project.id, target};
 
-  // O(1) versioned binding key avoids repeated JSON.stringify of up to 12000 notes during render.
+  // Use the saved project version instead of serializing the notes on each render.
   const source = noteSource(project);
-  const defaultMelodyFocus = target === 'game' || target === 'guzheng' || (target === 'piano' && (!source || source.document.source.kind === 'transcription'));
+  const defaultMelodyFocus = target !== 'notes' && (!source || source.document.source.kind === 'transcription');
   const melodyFocus = melodyFocusOverrides[target] ?? defaultMelodyFocus;
   const effectiveSettings = useMemo<CategorySettings>(() => ({...settings, melodyFocus}), [settings, melodyFocus]);
   const sourceKey = source
@@ -144,6 +141,32 @@ export function CategoryScorePanel({
   const stored = results[target];
   const score = stored?.score;
   const isStale = !!stored && stored.binding !== binding;
+  const awaitingPaper = active && !isStale && stored?.paper === 'pending' ? score : undefined;
+
+  useEffect(() => {
+    if (!awaitingPaper) return;
+    const job = new AbortController();
+    const category = awaitingPaper.category;
+    async function engrave(fixed:CategoryScore) {
+      try {
+        const notation = await engraveCategoryScore(fixed,job.signal);
+        if (job.signal.aborted) return;
+        setResults(previous => {
+          const row = previous[category];
+          if (row?.score !== fixed) return previous;
+          return {...previous,[category]:{...row,paper:'ready',paperError:undefined,score:{...fixed,...notation}}};
+        });
+      } catch (cause) {
+        if (job.signal.aborted) return;
+        setResults(previous => {
+          const row = previous[category];
+          return row?.score===fixed ? {...previous,[category]:{...row,paper:'failed',paperError:errorText(cause)}} : previous;
+        });
+      }
+    }
+    void engrave(awaitingPaper);
+    return () => job.abort();
+  }, [awaitingPaper]);
 
   const originInfo = useMemo(
     () => resolveTranscriptionOrigin(project, score?.sourceRevisionId ?? source?.revisionId, source?.document),
@@ -187,7 +210,7 @@ export function CategoryScorePanel({
         ? say('一键生成钢琴谱', 'Generate piano score', 'Generar partitura de piano')
         : say('一键生成古筝谱', 'Generate guzheng score', 'Generar partitura de guzheng');
 
-  const playbackKey = useRef<CategoryScore | null>(null);
+  const playbackKey = useRef<NoteDocument | null>(null);
 
   useEffect(() => {onBusyChange(busy); return () => onBusyChange(false);}, [busy, onBusyChange]);
 
@@ -211,10 +234,10 @@ export function CategoryScorePanel({
 
   const activePlaying = audioMode === 'source' && hasSourceAudio
     ? sourcePlaying
-    : playbackKey.current === score && playback.playing;
+    : playbackKey.current === score?.document && playback.playing;
   const activePositionSec = audioMode === 'source' && hasSourceAudio
     ? sourcePositionSec
-    : playbackKey.current === score
+    : playbackKey.current === score?.document
       ? playback.positionSec
       : idleSeekSec;
   const activeRate = playback.playbackRate;
@@ -303,7 +326,20 @@ export function CategoryScorePanel({
       const generation = activeProj.version;
       const fixedDocId = selected.document.id;
       const fixedNoteLen = selected.document.notes.length;
-      const result = await generateCategoryScore(selected.document, category, activeProj.name, fixedSettings, selected.revisionId, abort.signal);
+      const doc=selected.document;
+      const origin=doc.source;
+      let recording:AudioBuffer|undefined;
+      if(fixedSettings.melodyFocus && origin.kind==='transcription'){
+        recording=controller.engine.buffers.get(origin.assetId);
+        const blob=controller.blobs.get(origin.assetId);
+        if(!recording && blob){
+          try{recording=await controller.engine.decode(origin.assetId,blob);}
+          catch{/* Previously saved notes can still be arranged without the original recording. */}
+        }
+        check();
+      }
+      const raw=activeProj.revisions.find(r=>r.id===selected.revisionId)?.composition.noteDocument;
+      const result = await generateCategoryScore(doc, category, activeProj.name, fixedSettings, selected.revisionId, abort.signal, recording,raw??undefined);
       check();
       const latestProj = controller.state.project!;
       const latestSource = noteSource(latestProj);
@@ -311,7 +347,7 @@ export function CategoryScorePanel({
         throw Error('音符已经修改，请重新生成。');
       const fixedKey = `${latestProj.id}:${latestProj.version}:${selected.revisionId}:${fixedDocId}:${fixedNoteLen}`;
       const fixedBinding = `${fixedKey}\n${JSON.stringify(fixedSettings)}`;
-      setResults(previous => ({...previous, [category]: {binding: fixedBinding, score: result}}));
+      setResults(previous => ({...previous, [category]: {binding: fixedBinding, score: result, paper:category==='notes'?'ready':'pending'}}));
       setIdleSeekSec(0);
       setView('result');
     } catch (e) {
@@ -362,8 +398,7 @@ export function CategoryScorePanel({
   const startSynthFrom = useCallback(async (offsetSec?: number) => {
     if (!score) return;
     const dur = score.document.durationSec;
-    if (playbackKey.current !== score) {
-      playbackKey.current = score;
+    if (playbackKey.current !== score.document) {
       await player.play({
         kind: target === 'notes' ? 'piano' : target,
         events: target === 'game' ? ringUntilRepeat(score.document.notes, dur) : score.document.notes,
@@ -371,6 +406,7 @@ export function CategoryScorePanel({
         tempoMap: score.document.tempoMap,
         timeSignatures: score.document.timeSignatures,
       });
+      playbackKey.current = score.document;
       const startAt = offsetSec ?? (idleSeekSec > 0 && idleSeekSec < dur - 0.04 ? idleSeekSec : 0);
       if (startAt > 0.01) await player.seek(startAt);
     } else if (offsetSec !== undefined) {
@@ -396,7 +432,7 @@ export function CategoryScorePanel({
         }
       } else {
         stopSourceAudio(false);
-        if (playbackKey.current === score && playback.playing) {
+        if (playbackKey.current === score.document && playback.playing) {
           player.pause();
         } else {
           await startSynthFrom();
@@ -418,7 +454,7 @@ export function CategoryScorePanel({
         if (sourceAudioRef.current) {
           sourceAudioRef.current.currentTime = sourceRangeStart + clamped;
         }
-      } else if (playbackKey.current === score) {
+      } else if (playbackKey.current === score.document) {
         await player.seek(clamped);
       } else {
         setIdleSeekSec(clamped);
@@ -462,7 +498,7 @@ export function CategoryScorePanel({
         setIdleSeekSec(pos);
         if (wasPlaying) {
           await startSynthFrom(pos);
-        } else if (playbackKey.current === score) {
+        } else if (playbackKey.current === score.document) {
           await player.seek(pos);
         }
       }
@@ -533,6 +569,7 @@ export function CategoryScorePanel({
   const progress = phase === 'transcribing' && session?.binding.projectId === project.id ? session.job.progress ?? undefined : undefined;
   const copy = categoryCopy[target][locale];
   const needsAudio = !source?.document.notes.length && audio.length > 0;
+  const hasPlayableNotes = !!score?.document.notes.length;
   const stage = busy && phase !== 'download' ? 'busy' : score ? 'result' : needsAudio ? 'audio' : 'ready';
 
   const presetName = (id: string) => id === 'genshin-windsong-lyre'
@@ -591,7 +628,7 @@ export function CategoryScorePanel({
       {target === 'guzheng' && <label>{say('简谱主音与21弦调式', 'Numbered-score tonic and tuning', 'Tónica y afinación de 21 cuerdas')}<select value={settings.tonicMidi} disabled={lock} onChange={e => update('tonicMidi', Number(e.target.value))}><option value={62}>D</option><option value={60}>C</option><option value={65}>F</option><option value={67}>G</option></select></label>}
       {target === 'game' && <label>{say('整体移调，让升降音落到键位', 'Transpose the whole piece onto the keys', 'Transponer la pieza a las teclas')}<input type="checkbox" checked={settings.keyFit} disabled={lock} onChange={e => update('keyFit', e.target.checked)}/></label>}
       {target === 'game' && <label>{say('音域不合时就近折八度', 'Fit notes to the nearest octave', 'Adaptar a la octava más cercana')}<input type="checkbox" checked={settings.octaveFit} disabled={lock} onChange={e => update('octaveFit', e.target.checked)}/></label>}
-      {target !== 'notes' && <label>{say('突出主旋律，抑制低音贝斯与密集伴奏', 'Focus lead melody and suppress dense bass/accompaniment', 'Priorizar la melodía principal y reducir el acompañamiento denso')}<input type="checkbox" checked={melodyFocus} disabled={lock} onChange={e => setMelodyFocusOverrides(prev => ({...prev, [target]: e.target.checked}))}/></label>}
+      {target !== 'notes' && <label>{say('优先保留主旋律，精简重叠伴奏', 'Prioritize the melody and simplify overlapping accompaniment', 'Priorizar la melodía principal y reducir el acompañamiento denso')}<input type="checkbox" checked={melodyFocus} disabled={lock} onChange={e => setMelodyFocusOverrides(prev => ({...prev, [target]: e.target.checked}))}/></label>}
       <p>{say('没有速度信息时，暂按120 BPM与4/4排版；可修改。默认值不是自动识别，原曲音符不会被改写。', 'Without timing metadata, layout defaults to 120 BPM and 4/4. These are editable assumptions; source notes stay intact.', 'Sin metadatos se usan 120 BPM y 4/4 para la maquetación. Son supuestos editables; se conserva el origen.')}</p>
     </div></details>
     <div className="category-stage" ref={stageHost}>
@@ -616,12 +653,12 @@ export function CategoryScorePanel({
               maxSpanSec={600}
               disabled={lock}
               onChange={(nextStart, nextEnd) => {
-                setStart(String(Math.round(nextStart * 100) / 100));
-                setEnd(String(Math.round(nextEnd * 100) / 100));
+                setStart(String(nextStart));
+                setEnd(String(Math.min(nextEnd,selectedAudioAsset.durationSec)));
               }}
             />
           )}
-          {stage === 'audio' && <div className="category-segment"><label>{say('原音频', 'Source audio', 'Audio de origen')}<select disabled={lock} value={audioId} onChange={e => {setAudioId(e.target.value); setStart('0'); setEnd(segmentEnd(project.assets[e.target.value].durationSec));}}>{audio.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label><label>{say('开始 / 秒', 'Start / seconds', 'Inicio / segundos')}<input type="number" min={0} step="any" value={start} disabled={lock} onChange={e => setStart(e.target.value)}/></label><label>{say('结束 / 秒（单次最多600秒）', 'End / seconds (max 600)', 'Final / segundos (máximo 600)')}<input type="number" min={0} step="any" value={end} disabled={lock} onChange={e => setEnd(e.target.value)}/></label><label style={{gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '8px'}}><input type="checkbox" checked={vocalFocus} disabled={lock} onChange={e => setVocalFocus(e.target.checked)}/><span>{say('突出人声主旋律（立体声中置聚焦 + 滤除超低频鼓贝斯，适合流行混音整曲）', 'Focus center vocal/lead melody (Mid/Side focus + sub-bass filter for full-mix songs)', 'Priorizar voz/melodía central y filtrar subgraves para canciones mezcladas')}</span></label></div>}
+          {stage === 'audio' && <div className="category-segment"><label>{say('原音频', 'Source audio', 'Audio de origen')}<select disabled={lock} value={audioId} onChange={e => {setAudioId(e.target.value); setStart('0'); setEnd(segmentEnd(project.assets[e.target.value].durationSec));}}>{audio.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label><label>{say('开始 / 秒', 'Start / seconds', 'Inicio / segundos')}<input type="number" min={0} step="any" value={start} disabled={lock} onChange={e => setStart(e.target.value)}/></label><label>{say('结束 / 秒（单次最多600秒）', 'End / seconds (max 600)', 'Final / segundos (máximo 600)')}<input type="number" min={0} step="any" value={end} disabled={lock} onChange={e => setEnd(e.target.value)}/></label><label style={{gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: '8px'}}><input type="checkbox" checked={vocalFocus} disabled={lock} onChange={e => setVocalFocus(e.target.checked)}/><span>{say('突出人声或主旋律（立体声侧重中央声像，多声道保留各声道）', 'Focus vocals or lead melody (center in stereo, all channels in surround)', 'Priorizar la voz o la melodía (centro en estéreo, todos los canales en sonido envolvente)')}</span></label></div>}
           <div className="category-actions"><button className="category-primary" disabled={lock || !source && !audio.length} onClick={() => void generate()}><CategoryIcon kind="generate"/>{mainLabel}</button>
             {source && <button disabled={lock} onClick={() => {stopSourceAudio(false); void player.stop(); onEdit();}}><CategoryIcon kind="edit"/>{say('校对音符', 'Correct notes', 'Corregir notas')}</button>}</div>
         </div>}
@@ -637,7 +674,7 @@ export function CategoryScorePanel({
             </div>
           )}
           <div className="category-finished-heading">
-            <div><span className="category-finished-label">{say('乐谱已就绪', 'Your score is ready', 'Tu partitura está lista')}</span><h3>{project.name}</h3><p>{say('试听、校对，再把这份乐谱带走。', 'Listen, refine, then take your score with you.', 'Escucha, revisa y guarda tu partitura.')}</p></div>
+            <div><span className="category-finished-label">{hasPlayableNotes ? say('音符已就绪', 'Your notes are ready', 'Tus notas están listas') : say('按键对照已就绪','Key mapping is ready','La asignación de teclas está lista')}</span><h3>{project.name}</h3><p>{hasPlayableNotes ? say('试听、校对，再把这份乐谱带走。', 'Listen, refine, then take your score with you.', 'Escucha, revisa y guarda tu partitura.') : say('请调整键位或移调设置，生成可演奏的音符。','Adjust the keys or transposition to generate playable notes.','Ajusta las teclas o la transposición para generar notas que se puedan tocar.')}</p></div>
             <ExportOrbit active={active}/>
           </div>
           <div className="category-toolbar" role="group" aria-label={say('生成后操作', 'Score actions', 'Acciones de partitura')}>
@@ -653,6 +690,14 @@ export function CategoryScorePanel({
             <button aria-pressed={view === 'download'} disabled={lock} onClick={() => {player.pause(); stopSourceAudio(false); setView(view === 'download' ? 'result' : 'download');}}><ExportOrbit compact/>{say('下载与保存', 'Download and save', 'Descargar y guardar')}</button>
             <button disabled={lock} onClick={() => {stopSourceAudio(false); void player.stop(); onEdit();}}><CategoryIcon kind="edit"/>{say('编辑音符', 'Edit notes', 'Editar notas')}</button>
           </div>
+          {stored?.paper==='pending' && !isStale && <p role="status">{hasPlayableNotes ? say('正在排版。现在可以试听或下载 MIDI。','Engraving the pages. Playback and MIDI are available.','Maquetando las páginas. Ya puedes escuchar y descargar el MIDI.') : say('正在排版键位对照。','Engraving the key mapping.','Maquetando la asignación de teclas.')}</p>}
+          {stored?.paper==='failed' && <div className="category-fit-note" role="status">
+            <p>{hasPlayableNotes ? say('纸面暂未生成，音符和 MIDI 已保留。','Pages could not be generated. The notes and MIDI are available.','No se han generado las páginas. Las notas y el MIDI siguen disponibles.') : say('纸面暂未生成。','Pages could not be generated.','No se han generado las páginas.')} {stored.paperError}</p>
+            {!isStale && <button type="button" disabled={lock} onClick={()=>setResults(previous=>{
+              const row=previous[target];
+              return row && row.score===score ? {...previous,[target]:{...row,paper:'pending',paperError:undefined}} : previous;
+            })}>{say('重试排版','Retry engraving','Reintentar la maquetación')}</button>}
+          </div>}
           {target === 'game' && (shift !== 0 || missing > 0) && <div className="category-fit-note" data-missing={missing > 0} role="status">
             {shift !== 0 && <p>{say(`键位只有 C 大调白键，已整体${shift < 0 ? '降' : '升'} ${Math.abs(shift)} 个半音配键；原曲音高未改。`, `Game keys are C-major naturals only, so the piece was moved ${shift < 0 ? 'down' : 'up'} ${Math.abs(shift)} semitone${Math.abs(shift) > 1 ? 's' : ''}; the source keeps its pitches.`, `Las teclas solo tienen naturales de Do mayor; la pieza se movió ${Math.abs(shift)} semitono${Math.abs(shift) > 1 ? 's' : ''} ${shift < 0 ? 'abajo' : 'arriba'}; el origen no cambia.`)}</p>}
             {missing > 0 && <p>{say(`${missing} / ${score!.sourceNoteCount} 个音不在当前键位，谱中标 ?，不进入试听和 MIDI。${settings.keyFit ? '' : '可在“乐谱设置”中开启整体移调。'}`, `${missing} of ${score!.sourceNoteCount} notes have no key; they show as ? and are left out of playback and MIDI.${settings.keyFit ? '' : ' Turn on transposition in Score settings.'}`, `${missing} de ${score!.sourceNoteCount} notas no tienen tecla; aparecen como ? y no suenan ni van al MIDI.${settings.keyFit ? '' : ' Activa la transposición en Ajustes.'}`)}</p>}
@@ -678,7 +723,7 @@ export function CategoryScorePanel({
               {playback.error && <p role="alert">{playback.error}</p>}
             </div>
           )}
-          {view === 'download' && <div className="category-downloads" aria-busy={busy && phase === 'download'}>{files.map(file => <button key={file.kind} className={file.primary ? 'category-file is-primary' : 'category-file'} data-requested={downloaded === file.kind} aria-label={file.label} aria-describedby={`file-${target}-${file.kind}`} disabled={lock || (file.kind === 'midi' || file.kind === 'mp3') && !score!.document.notes.length} onClick={file.run}>
+          {view === 'download' && <div className="category-downloads" aria-busy={busy && phase === 'download'}>{files.map(file => <button key={file.kind} className={file.primary ? 'category-file is-primary' : 'category-file'} data-requested={downloaded === file.kind} aria-label={file.label} aria-describedby={`file-${target}-${file.kind}`} disabled={lock || (file.kind==='print' || file.kind==='package') && !score!.pages.length || (file.kind === 'midi' || file.kind === 'mp3') && !score!.document.notes.length} onClick={file.run}>
             <CategoryIcon kind={file.kind === 'midi' ? 'midi' : file.kind === 'mp3' ? 'listen' : file.kind === 'print' ? 'print' : file.kind === 'backup' ? 'archive' : 'download'}/><span><strong>{file.label}<em>{file.tag}</em></strong><small id={`file-${target}-${file.kind}`}>{file.detail}</small></span></button>)}
             <p>{say('文件在本机生成；生成结果只保留在本次页面，请下载保存。', 'Files are created on this device. Results stay on this page only, so download what you need.', 'Los archivos se crean en este dispositivo. Los resultados solo siguen en esta página; descarga lo que necesites.')}</p></div>}
           {downloaded && <p className="category-download-confirmation" role="status"><span aria-hidden="true">✓</span>{say('已发起下载，可在浏览器下载列表查看。', 'Download requested. Check your browser downloads.', 'Descarga iniciada. Revisa las descargas del navegador.')}</p>}

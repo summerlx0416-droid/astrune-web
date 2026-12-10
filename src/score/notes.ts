@@ -1,3 +1,4 @@
+import {MAX_PERFORMANCE_NOTES} from './types';
 import type {NoteDocument, NoteVoice, PerformanceNote, TempoPoint, TimeSignaturePoint, PedalEvent, LocalNoteAction} from './types';
 
 export class NoteDocumentError extends Error {
@@ -53,7 +54,7 @@ export function validateNoteDocument(value:unknown):asserts value is NoteDocumen
   } else bad('document.source.kind','Unknown source');
   const voices=list(d.voices,'document.voices',16,1).map((v,i)=>{const p=`document.voices[${i}]`,x=obj(v,p);keys(x,['id','name','channel','program'],[],p);id(x.id,p+'.id');text(x.name,p+'.name');number(x.channel,0,15,p+'.channel',true);number(x.program,0,127,p+'.program',true);return x;});
   unique(voices.map(v=>String(v.id)),'document.voices');unique(voices.map(v=>String(v.channel)),'document.voices.channel');const voiceIds=new Set(voices.map(v=>v.id));
-  const notes=list(d.notes,'document.notes',50000).map((n,i)=>{const p=`document.notes[${i}]`,x=obj(n,p);keys(x,['id','pitch','pitchCents','startSec','durationSec','velocity','voiceId','sourceNoteIds'],['localSources'],p);id(x.id,p+'.id');id(x.voiceId,p+'.voiceId');if(!voiceIds.has(x.voiceId))bad(p+'.voiceId','Unknown voice');number(x.pitch,0,127,p+'.pitch',true);number(x.pitchCents,-100,100,p+'.pitchCents');number(x.velocity,0,1,p+'.velocity');const start=number(x.startSec,0,duration,p+'.startSec'),len=number(x.durationSec,0.001,600,p+'.durationSec');if(start+len>duration+1e-9)bad(p+'.durationSec','Note ends after document');const origins=list(x.sourceNoteIds,p+'.sourceNoteIds',32).map((x,j)=>id(x,p+`.sourceNoteIds[${j}]`));unique(origins,p+'.sourceNoteIds');return x;});
+  const notes=list(d.notes,'document.notes',MAX_PERFORMANCE_NOTES).map((n,i)=>{const p=`document.notes[${i}]`,x=obj(n,p);keys(x,['id','pitch','pitchCents','startSec','durationSec','velocity','voiceId','sourceNoteIds'],['localSources'],p);id(x.id,p+'.id');id(x.voiceId,p+'.voiceId');if(!voiceIds.has(x.voiceId))bad(p+'.voiceId','Unknown voice');number(x.pitch,0,127,p+'.pitch',true);number(x.pitchCents,-100,100,p+'.pitchCents');number(x.velocity,0,1,p+'.velocity');const start=number(x.startSec,0,duration,p+'.startSec'),len=number(x.durationSec,0.001,600,p+'.durationSec');if(start+len>duration+1e-9)bad(p+'.durationSec','Note ends after document');const origins=list(x.sourceNoteIds,p+'.sourceNoteIds',32).map((x,j)=>id(x,p+`.sourceNoteIds[${j}]`));unique(origins,p+'.sourceNoteIds');return x;});
   unique(notes.map(n=>String(n.id)),'document.notes');
   if(Object.hasOwn(d,'localAdoptions')){
     if(d.stage!=='corrected'||source.kind!=='transcription')bad('document.localAdoptions','Local adoption requires corrected transcription');
@@ -89,7 +90,7 @@ export function validateNoteDocument(value:unknown):asserts value is NoteDocumen
     // Nearest-grid onset may move forward by half a grid; a short final note
     // still needs one whole grid. Bound the end, rather than each field alone.
     const lastAllowedTick=Math.round(secondsToBeat(tempos,duration)*960/grid)*grid+grid;
-    const ids=new Set(notes.map(n=>n.id)),qn=list(s.notes,'document.score.notes',50000);
+    const ids=new Set(notes.map(n=>n.id)),qn=list(s.notes,'document.score.notes',MAX_PERFORMANCE_NOTES);
     if(qn.length!==notes.length)bad('document.score.notes','Score must explicitly map every note');
     const mapped:string[]=[];
     for(const [i,n]of qn.entries()){

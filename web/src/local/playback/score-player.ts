@@ -1,3 +1,5 @@
+import {MAX_PERFORMANCE_NOTES} from '../../../../src/score/types';
+
 /** Lightweight local reference timbres. These are synthesized sounds, not
  * recorded piano/guzheng samples or any game's original instrument sounds. */
 export type ScoreToneKind = 'piano' | 'guzheng' | 'game';
@@ -65,7 +67,7 @@ interface Voice {
   end: number;
 }
 
-const MAX_NOTES = 12000, MAX_SECONDS = 600, MAX_POLYPHONY = 32, MAX_CLICKS = 8000;
+const MAX_SECONDS = 600, MAX_POLYPHONY = 32, MAX_CLICKS = 8000;
 const LOOKAHEAD_SEC = .12, TICK_MS = 25, MAX_QUEUED_VOICES = 64, MAX_NEW_VOICES = 32, MAX_PREVIEW_VOICES = 12;
 const MIN_RATE = .4, MAX_RATE = 2;
 const MIN_GAIN = .00001;
@@ -174,7 +176,7 @@ function fixInput(input: ScorePlaybackInput): FixedInput {
   requireValue(input && typeof input === 'object', '缺少可播放乐谱');
   requireValue(['piano', 'guzheng', 'game'].includes(input.kind), '不支持的模拟乐器');
   requireValue(Number.isFinite(input.durationSec) && input.durationSec > 0 && input.durationSec <= MAX_SECONDS, '模拟演奏时长必须大于0且不超过600秒');
-  requireValue(Array.isArray(input.events) && input.events.length > 0 && input.events.length <= MAX_NOTES, '模拟演奏需要1至12000个音符');
+  requireValue(Array.isArray(input.events) && input.events.length > 0 && input.events.length <= MAX_PERFORMANCE_NOTES, `模拟演奏需要1至${MAX_PERFORMANCE_NOTES}个音符`);
   const events = input.events.map(event => {
     requireValue(event && typeof event === 'object', '音符事件无效');
     const {pitch, startSec, durationSec} = event, velocity = event.velocity ?? .8;

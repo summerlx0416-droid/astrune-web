@@ -1,5 +1,6 @@
 import type {NoteDocument} from '../../../../src/score/types';
-import {sanitizeNotationSvg} from './svg-safety';
+import {checkPageCount} from './score-page-budget';
+import {validateWorkerPages} from './validated-score-pages';
 
 export interface CategoryKeyRow {noteId: string; key: string | null; pitch: number; startSec: number; durationSec: number}
 export interface CategoryPageInput {
@@ -12,11 +13,11 @@ export interface CategoryPageInput {
   /** The preset's keys, drawn as a legend of numbered buttons over keyboard letters. */
   keyLegend?: {label: string; pitch: number}[];
 }
-const MAX_INPUT = 4 * 1024 * 1024, MAX_OUTPUT = 16 * 1024 * 1024;
+const MAX_INPUT = 4 * 1024 * 1024;
 let active = false;
 const cancelled = () => new DOMException('Cancelled', 'AbortError');
 
-function fixedInput(input: CategoryPageInput): CategoryPageInput {
+function checkInput(input: CategoryPageInput): void {
   if (!input || typeof input !== 'object' || !['game', 'guzheng'].includes(input.kind) ||
     typeof input.title !== 'string' || !input.title.trim() || input.title.length > 200 ||
     !Number.isInteger(input.tonicMidi) || input.tonicMidi < 0 || input.tonicMidi > 127) throw Error('分类谱面的标题、类别或主音无效。');
@@ -27,9 +28,7 @@ function fixedInput(input: CategoryPageInput): CategoryPageInput {
   if (input.kind === 'game' && (!Array.isArray(input.keyRows) || !input.keyRows.length || input.keyRows.length > 5000)) throw Error('按键谱需要1至5000个完整映射事件。');
   let encoded: string;
   try {encoded = JSON.stringify(input);} catch {throw Error('分类谱面输入无法读取。');}
-  if (new TextEncoder().encode(encoded).length > MAX_INPUT) throw Error('分类谱面输入超过2 MiB，请缩短片段。');
-  // Freeze exactly the supplied generated result before the asynchronous job.
-  return JSON.parse(encoded) as CategoryPageInput;
+  if (new TextEncoder().encode(encoded).length > MAX_INPUT) throw Error('分类谱面输入超过 4 MiB。');
 }
 
 export function removeJianpuMetadata(svg: string, documentId: string): string {
@@ -48,7 +47,8 @@ export function removeJianpuMetadata(svg: string, documentId: string): string {
 export async function renderCategoryPages(input: CategoryPageInput, signal?: AbortSignal): Promise<string[]> {
   if (signal?.aborted) throw cancelled();
   if (active) throw Error('已有分类谱面正在生成，请先完成或取消。');
-  const fixed = fixedInput(input);
+  checkInput(input);
+  const kind = input.kind, documentId = input.document.id;
   active = true;
   try {
     return await new Promise<string[]>((resolve, reject) => {
@@ -62,28 +62,25 @@ export async function renderCategoryPages(input: CategoryPageInput, signal?: Abo
       signal?.addEventListener('abort', cancel, {once: true});
       worker.onerror = () => fail(Error('分类谱面生成失败，请检查已生成音符和速度设置。'));
       worker.onmessageerror = () => fail(Error('分类谱面返回了无效消息。'));
-      worker.onmessage = event => {
+      worker.onmessage = async event => {
         const message: unknown = event.data;
         try {
           if (!message || typeof message !== 'object' || Array.isArray(message)) throw Error('分类谱面返回了无效消息。');
           const value = message as {type?: unknown; pages?: unknown; message?: unknown};
           if (value.type === 'error' && Object.keys(value).sort().join(',') === 'message,type' && typeof value.message === 'string') throw Error(value.message.slice(0, 1000));
-          if (value.type !== 'done' || Object.keys(value).sort().join(',') !== 'pages,type' ||
-            !Array.isArray(value.pages) || value.pages.length < 1 || value.pages.length > 64) throw Error('分类谱面返回了无效页面。');
-          let bytes = 0, sanitizedBytes = 0;
-          const pages = value.pages.map((page: unknown, index) => {
-            if (typeof page !== 'string' || (bytes += new TextEncoder().encode(page).length) > MAX_OUTPUT) throw Error('分类谱面超过8 MiB，未返回部分页面。');
-            const cleaned = fixed.kind === 'guzheng' ? removeJianpuMetadata(page, fixed.document.id) : page;
-            const safe = sanitizeNotationSvg(cleaned, `categoryp${index + 1}_`);
-            if ((sanitizedBytes += new TextEncoder().encode(safe).length) > MAX_OUTPUT) throw Error('分类谱面超过8 MiB，未返回部分页面。');
-            return safe;
-          });
-          if (signal?.aborted) throw cancelled();
+          if (value.type !== 'done' || Object.keys(value).sort().join(',') !== 'pages,type') throw Error('分类谱面返回了无效页面。');
+          const pages = value.pages;
+          checkPageCount(pages);
+          worker?.terminate(); clearTimeout(timer);
+          await validateWorkerPages(pages, 'categoryp', page =>
+            kind === 'guzheng' ? removeJianpuMetadata(page, documentId) : page, signal);
+          if (settled) return;
           settled = true; cleanup(); resolve(pages);
         } catch (error) {fail(error instanceof Error ? error : Error('分类谱面返回了无效页面。'));}
       };
       if (signal?.aborted) {cancel(); return;}
-      try {worker.postMessage(fixed);} catch {fail(Error('分类谱面输入无法传递到本机处理器。'));}
+      // postMessage takes its snapshot synchronously, before the caller can edit the input.
+      try {worker.postMessage(input);} catch {fail(Error('分类谱面输入无法传递到本机处理器。'));}
     });
   } finally {active = false;}
 }

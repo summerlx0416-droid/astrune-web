@@ -5,6 +5,7 @@ import './game-keypad.css';
 
 export interface GameKeyPadMapping {
   noteId: string;
+  sharedWith?: string;
   key: string | null;
   pitch: number;
   startSec: number;
@@ -133,7 +134,7 @@ export function GameKeyPad({presetId, mappings, playing, positionSec, onTriggerN
   const {hits, usedLabels} = useMemo(() => {
     const used = new Set<string>();
     const valid = mappings
-      .filter((m): m is GameKeyPadMapping & {key: string} => m.key !== null && Number.isFinite(m.startSec))
+      .filter((m): m is GameKeyPadMapping & {key: string} => !m.sharedWith && m.key !== null && Number.isFinite(m.startSec))
       .sort((a, b) => a.startSec - b.startSec || a.pitch - b.pitch || a.noteId.localeCompare(b.noteId));
 
     const nextSameKey = new Map<string, number>();

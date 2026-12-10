@@ -1,3 +1,6 @@
+import type {TranscriptionFocusMode} from '../../../../src/score/transcription';
+export type {TranscriptionFocusMode} from '../../../../src/score/transcription';
+
 /** Use ordinary task boundaries, including for timers and cancellation.
  * Prioritized scheduler continuations can starve ordinary timer tasks during
  * repeated yields even while rendering remains active. */
@@ -8,8 +11,6 @@ export async function yieldToInterface(): Promise<void> {
 function checkAbort(signal?: AbortSignal): void {
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
 }
-
-export type TranscriptionFocusMode = 'full' | 'vocal-focus';
 
 /** The returned mono buffer is newly owned and may be transferred to a Worker.
  * Channel views are borrowed once, never detached or copied from the decoder.
@@ -51,7 +52,7 @@ export async function prepareTranscriptionPcm(
   for (let start = 0; start < samples.length; start += 4096) {
     const end = Math.min(start + 4096, samples.length);
     if (mode === 'vocal-focus') {
-      const hasStereo = channels.length >= 2;
+      const hasStereo = channels.length === 2;
       for (let i = start; i < end; i++) {
         let mid = 0;
         if (hasStereo) {
@@ -68,7 +69,10 @@ export async function prepareTranscriptionPcm(
           const av = Math.abs(v);
           if (av > peak) peak = av;
         } else {
-          mid = channels[0][from + i];
+          // AudioBuffer does not expose a speaker mask. Fold all channels for
+          // non-stereo inputs so centre dialogue and discrete stems survive.
+          for (const channel of channels) mid += channel[from + i];
+          mid /= channels.length;
           const hp = b0 * mid + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
           x2 = x1; x1 = mid; y2 = y1; y1 = hp;
           samples[i] = hp;

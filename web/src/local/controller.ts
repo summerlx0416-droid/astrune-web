@@ -481,6 +481,7 @@ export class BrowserWorkbenchController extends WorkbenchController {
           artifactAssetId: artifactId,
           artifactSha256: "0".repeat(64),
           parameters: {
+            focusMode,
             onsetThreshold: 0.5,
             frameThreshold: 0.3,
             minimumNoteFrames: 11,

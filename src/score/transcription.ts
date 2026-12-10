@@ -2,6 +2,7 @@ import type { Project } from '../domain/model';
 import type { NoteDocument } from './types';
 
 export const TRANSCRIPTION_MIME = 'application/vnd.shengxu.transcription+zip';
+export type TranscriptionFocusMode = 'full' | 'vocal-focus';
 export const TRANSCRIPTION_LIMITS = { artifactBytes: 64 * 1024 * 1024, rangeSec: 600, durationSec: 600, timeEpsilon: 1e-9 } as const;
 export interface TranscriptionRecord {
   format: 'shengxu-transcription/1' | 'shengxu-browser-transcription/1';
@@ -22,6 +23,7 @@ export interface TranscriptionRecord {
   parameters: {
     onsetThreshold: 0.5; frameThreshold: 0.3; minimumNoteFrames: 11;
     inferOnsets: true; melodiaTrick: true; includePitchBends: boolean; multiplePitchBends: false;
+    focusMode?: TranscriptionFocusMode;
   };
 }
 export class TranscriptionRecordError extends Error {
@@ -70,9 +72,19 @@ export function parseTranscriptionRecord(input: unknown): TranscriptionRecord {
       Math.abs(start - Math.round(start * rate) / rate) > epsilon || Math.abs(end - Math.round(end * rate) / rate) > epsilon) bad(`${p}.pcm`, 'PCM duration/range must match actual source frame boundaries (1e-9 seconds)');
   const params = object(r.parameters, `${p}.parameters`);
   const expected = { onsetThreshold: 0.5, frameThreshold: 0.3, minimumNoteFrames: 11, inferOnsets: true, melodiaTrick: true, includePitchBends: !browser, multiplePitchBends: false };
-  keys(params, Object.keys(expected), `${p}.parameters`);
+  const fields = Object.keys(expected);
+  if (browser && r.backendVersion === '0.4.0-web3' && Object.hasOwn(params,'focusMode')) {
+    fields.push('focusMode');
+    if (params.focusMode !== 'full' && params.focusMode !== 'vocal-focus') bad(`${p}.parameters.focusMode`, 'Unknown preprocessing mode');
+  }
+  keys(params, fields, `${p}.parameters`);
   for (const [k, v] of Object.entries(expected)) if (params[k] !== v) bad(`${p}.parameters.${k}`, 'Unsupported inference parameter');
   return structuredClone(input) as TranscriptionRecord;
+}
+export function recordedFocusMode(record?:TranscriptionRecord):TranscriptionFocusMode|undefined {
+  if (!record || record.format!=='shengxu-browser-transcription/1') return undefined;
+  // Browser versions 1 and 2 always used the full mix. Early v3 files did not record the choice.
+  return record.parameters.focusMode ?? (record.backendVersion==='0.4.0-web3' ? undefined : 'full');
 }
 const canonical = (value: unknown): string => JSON.stringify(value, (_key, v: unknown) =>
   v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v);

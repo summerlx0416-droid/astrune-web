@@ -4,6 +4,7 @@ import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {uid,working,type Project,type Revision} from '../domain/model';
 import {sourceFrameAt} from '../audio/coordinates';
 import {localNoteIdentity} from '../score/local-adoption';
+import {recordedFocusMode,type TranscriptionFocusMode} from '../score/transcription';
 import {compareLocalNotes,type LocalNoteComparison as ComparisonResult} from '../score/local-comparison';
 import type {LocalNoteAction,NoteDocument,PerformanceNote} from '../score/types';
 import type {WorkbenchController} from './controller';
@@ -99,6 +100,7 @@ export function LocalNoteComparison({project,controller,disabled,onBusyChange}:{
   const [choices,setChoices]=useState<Record<string,BaseChoice>>({}),[additions,setAdditions]=useState<Record<string,AddChoice>>({});
   const [name,setName]=useState(''),[message,setMessage]=useState(''),[localBusy,setLocalBusy]=useState(false);
   const [rerunJobId,setRerunJobId]=useState(''),[suggestionPage,setSuggestionPage]=useState(0);
+  const [legacyFocus,setLegacyFocus]=useState<TranscriptionFocusMode|''>('');
   const mounted=useRef(true),operation=useRef(0);
   const pendingSubmit=useRef<{identity:string;adoptionId:string;resultRevisionId:string;documentId:string}|null>(null);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;operation.current++;onBusyChange(false);};},[onBusyChange]);
@@ -109,6 +111,9 @@ export function LocalNoteComparison({project,controller,disabled,onBusyChange}:{
   const issue=unsupported(project),doc=working(project).noteDocument;
   let baseIssue='',rangeIssue='',range:LocalRange|null=null,baseDoc:NoteDocument|null=null;
   if(base)try{baseDoc=fixedRevision(project,base).composition.noteDocument!;}catch(error){baseIssue=errorText(error);}
+  const baseRecord=baseDoc && project.revisions.find(r=>r.id===baseDoc?.sourceRawRevisionId)?.transcriptionImport;
+  const inheritedFocus=recordedFocusMode(baseRecord??undefined);
+  const chooseLegacyFocus=controller.localBrowser && !!baseDoc && !inheritedFocus;
   if(base&&!baseIssue)try{range=actualRange(project,base,start,end);}catch(error){rangeIssue=errorText(error);}
   const rawCandidates=project.revisions.filter(revision=>revision.kind==='snapshot'&&revision.transcriptionImport&&
     revision.composition.noteDocument?.stage==='raw'&&revision.composition.noteDocument.source.kind==='transcription');
@@ -167,7 +172,7 @@ export function LocalNoteComparison({project,controller,disabled,onBusyChange}:{
         throw Error('保存期间工程、分支或完整草稿已变化；快照保留，请重新固定。');
       const document=revision.composition.noteDocument;if(!document)throw Error('固定快照没有音符文档。');
       setBase({projectId,branchId,revisionId:id,documentId:document.id,revisionIdentity:localNoteIdentity(revision),compositionIdentity});
-      setComparison(null);setCandidateId('');clearChoices();setStart('0');setEnd('');setName('');setRerunJobId('');
+      setComparison(null);setCandidateId('');clearChoices();setStart('0');setEnd('');setName('');setRerunJobId('');setLegacyFocus('');
       setMessage('基准已固定。请填写文档内的局部范围，再明确提交同源转录。');
     }catch(error){if(currentOperation(token))setMessage(errorText(error));}finally{finish(token);}
   }
@@ -178,7 +183,9 @@ export function LocalNoteComparison({project,controller,disabled,onBusyChange}:{
       const fixed=fixedRevision(current,base).composition.noteDocument!,actual=actualRange(current,base,start,end);
       if(fixed.source.kind!=='transcription')throw Error('固定基准没有原音来源。');
       invalidate();setCandidateId('');
-      const submitted=await controller.startNoteTranscription(fixed.source.assetId,actual.sourceStartSec,actual.sourceEndSec);
+      const mode=inheritedFocus || legacyFocus || undefined;
+      if(controller.localBrowser && !mode)throw Error(t('旧工程未记录预处理方式，请选择本次重跑模式。'));
+      const submitted=await controller.startNoteTranscription(fixed.source.assetId,actual.sourceStartSec,actual.sourceEndSec,mode);
       if(!currentOperation(token))return;
       fixedRevision(liveProject(),base);
       if(!submitted)throw Error(controller.state.error||'局部转录未提交。');
@@ -306,7 +313,11 @@ export function LocalNoteComparison({project,controller,disabled,onBusyChange}:{
       <fieldset disabled={blocked||!!baseIssue} className="config-fields"><legend>{t("2. 明确选择文档内的局部范围")}</legend>
         <label className="field">{t("文档开始 / 秒")}<input aria-label={t("局部文档开始秒")} type="number" min="0" max={baseDoc?.durationSec} step="any" value={start} onChange={event=>{setStart(event.target.value);setCandidateId('');invalidate();}}/></label>
         <label className="field">{t("文档结束 / 秒")}<input aria-label={t("局部文档结束秒")} type="number" min="0" max={baseDoc?.durationSec} step="any" value={end} onChange={event=>{setEnd(event.target.value);setCandidateId('');invalidate();}}/></label>
-        <button disabled={!localCapable||!backendReady||!!rangeIssue||!range||activeJob} onClick={()=>void rerun()}>{controller.localBrowser?t("在本机重跑所选局部片段"):t("按此范围提交同源局部转录")}</button>
+        {chooseLegacyFocus && <label className="field">{t('旧工程未记录预处理方式，请选择本次重跑模式。')}
+          <select value={legacyFocus} onChange={e=>setLegacyFocus(e.target.value as TranscriptionFocusMode|'')}>
+            <option value="">{t('选择处理方式')}</option><option value="full">{t('完整混音')}</option><option value="vocal-focus">{t('人声聚焦')}</option>
+          </select></label>}
+        <button disabled={!localCapable||!backendReady||!!rangeIssue||!range||activeJob||(chooseLegacyFocus&&!legacyFocus)} onClick={()=>void rerun()}>{controller.localBrowser?t("在本机重跑所选局部片段"):t("按此范围提交同源局部转录")}</button>
       </fieldset>
       {range&&<p className="hint">{t("实际文档范围 [{value0}, {value1}) 秒；对应原音 {value2}—{value3}  秒，原音偏移只加一次。比较与采纳使用同一采样范围。",{value0:seconds(range.startSec),value1:seconds(range.endSec),value2:seconds(range.sourceStartSec),value3:seconds(range.sourceEndSec)})}</p>}
       {rangeIssue&&!baseIssue&&<p className="hint">{m(rangeIssue)}</p>}
