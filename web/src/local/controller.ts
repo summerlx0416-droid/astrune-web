@@ -186,12 +186,16 @@ export class BrowserWorkbenchController extends WorkbenchController {
     const id = uid(),
       hash = await sha256(file),
       duration = kind === "audio" ? await audioMetadata(file) : 0;
-    if (kind === "midi")
+    if (kind === "midi") {
       readMidi(new Uint8Array(await file.arrayBuffer()), {
         documentId: uid(),
         assetId: id,
         sha256: hash,
       });
+    } else if (this.state.noteBackend?.state === "ready") {
+      // Choosing a file and dropping one meet here, before the user trims the range.
+      void import("./transcription").then(module => module.preloadTranscriptionAssets()).catch(() => {});
+    }
     this.selected = { id, file, kind };
     return {
       asset_id: id,

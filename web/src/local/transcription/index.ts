@@ -1,4 +1,5 @@
 import {yieldToInterface} from './prepare';
+import {sharedFiles} from './public/basic-pitch-0.4.0-ort-1.31.1-v3/runtime-manifest.json';
 
 export interface LocalTranscriptionNote {
   pitch: number;
@@ -28,6 +29,29 @@ export const LOCAL_TRANSCRIPTION_WEIGHTS_SHA256 = '2c3c1d144bfa61ad236e92e169c13
 const WORKER_URL = '/assets/runtime-local/transcription/basic-pitch-0.4.0-ort-1.31.1-v3/worker.mjs';
 const STAGES = new Set(['resampling', 'loading-runtime', 'loading-model', 'transcribing', 'postprocessing']);
 let busy = false;
+let preload: Promise<void> | undefined;
+
+async function cacheRuntimeAsset(url: URL): Promise<void> {
+  // Use the inference worker's request options so the browser can share an in-flight download.
+  const response = await fetch(url, {credentials: 'omit', cache: 'force-cache', redirect: 'error'});
+  if (!response.ok || !response.body) {
+    await response.body?.cancel();
+    throw new Error('LOCAL_RUNTIME_DOWNLOAD');
+  }
+  // Drain the response into the HTTP cache without retaining a second WASM buffer on the page.
+  await response.body.pipeTo(new WritableStream<Uint8Array>());
+}
+
+/** After an audio selection, warm the browser cache. The worker still checks each asset before use. */
+export function preloadTranscriptionAssets(): Promise<void> {
+  if ((navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return Promise.resolve();
+  if (!preload) {
+    const workerUrl = new URL(WORKER_URL, location.origin);
+    preload = Promise.allSettled(sharedFiles.map(file => cacheRuntimeAsset(new URL(file.relativeUrl, workerUrl))))
+      .then(results => {if (results.some(result => result.status === 'rejected')) preload = undefined;});
+  }
+  return preload;
+}
 
 function validateInput(input: LocalTranscriptionInput): void {
   const {samples, sampleRate, durationSec} = input;
